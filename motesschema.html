@@ -27,6 +27,7 @@ button{
 }
 button i{margin-right:6px}
 button:hover{background:#f6f7f7}
+button:disabled{opacity:.45;cursor:default;background:#fff}
 button.primary{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
 button.primary:hover{background:var(--green-dark)}
 button.danger{color:var(--danger)}
@@ -58,10 +59,10 @@ td[contenteditable="true"]{outline:none;cursor:text}
 td[contenteditable="true"]:focus{box-shadow:inset 0 0 0 2px #5f9de4;background:#f8fbff}
 td.date-cell{cursor:pointer;white-space:nowrap;font-size:calc(var(--table-font-size) - 2px);line-height:1.28;padding:2px 3px;overflow-wrap:normal;word-break:normal}
 td.date-cell.five-dates{font-size:calc(var(--table-font-size) - 4px);line-height:1.15}
-td.date-cell sup{font-size:.62em;line-height:0;margin-left:1px}
+td.date-cell sup{font-size:.62em;line-height:0;margin-left:1px;vertical-align:baseline;position:relative;top:-.85em}
 td.date-cell.five-dates sup{font-size:.58em;margin-left:0}
 .date-lines{display:inline-grid;gap:2px;justify-items:center;vertical-align:middle}
-.date-line{display:flex;justify-content:center;align-items:center;gap:0;white-space:nowrap}
+.date-line{display:block;text-align:center;white-space:nowrap}
 td.date-cell:hover{background:#f3f7f3}
 .row-menu{position:relative;left:-8px}
 .row-menu>button{padding:3px 7px;border:none;background:transparent;font-size:20px;line-height:1;color:#687278}
@@ -71,9 +72,11 @@ td.date-cell:hover{background:#f3f7f3}
 .menu button:hover{background:#f2f4f5}
 .menu button.delete{color:var(--danger)}
 .add-row-bottom{margin-top:var(--add-row-gap);align-self:flex-start}
-#footnotes{margin-top:var(--footnote-gap);font-size:var(--footnote-size);line-height:var(--footnote-line);text-align:left;column-count:var(--footnote-cols,1);column-gap:18px}
+#footnotes{margin-top:var(--footnote-gap);font-size:var(--footnote-size);line-height:var(--footnote-line);text-align:left;display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--note-rows,4),auto);grid-auto-columns:max-content;column-gap:2.4em;row-gap:1px;justify-content:start}
 #footnotes:empty{display:none}
-#footnotes .note{margin:0 0 3px;break-inside:avoid}
+#footnotes .note{margin:0;white-space:nowrap}
+/* Fotnotssiffran får fast bredd (lika många siffror som den högsta noten) och högerjusteras, så att alla kommentarer börjar på samma ställe. */
+#footnotes sup{display:inline-block;width:calc(var(--note-digits,1)*1ch);text-align:right;margin-right:.35em}
 sup{font-size:9px;vertical-align:super}
 
 .popover{
@@ -121,13 +124,15 @@ sup{font-size:9px;vertical-align:super}
 
 @media(max-width:800px){body{padding:10px}.sheet{margin:0;width:1120px}.toolbar{align-items:flex-start}}
 @media print{
-  @page{size:A4 landscape;margin:8mm}
-  body{padding:0;background:#fff}
-  .toolbar,.actions,.add-row-bottom,.reset-modal{display:none!important}
+  @page{size:A4 landscape;margin:0}
+  html,body{padding:0;margin:0;min-height:0;height:209mm;overflow:hidden;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .toolbar,.actions,.add-row-bottom,.reset-modal,.popover{display:none!important}
   .sheet-wrap{overflow:visible;padding:0}
-  .sheet{box-shadow:none;width:100%;min-height:auto;padding:0}
-  .sheet h1{margin-bottom:12px}
+  .sheet{box-shadow:none;margin:0;break-inside:avoid;break-after:avoid}
+  .table-wrap{width:100%}
 }
+/* Vid export döljs radmenyn – tabellen ska då exakt fylla arkets innerbredd, annars hamnar högerkanten i marginalen. */
+.exporting .table-wrap{width:100%}
 .exporting .actions,.exporting .add-row-bottom{display:none!important}
 .exporting .sheet{box-shadow:none}
 .exporting .date-cell:hover{background:#fff}
@@ -141,6 +146,7 @@ sup{font-size:9px;vertical-align:super}
       <span class="hint">Klicka direkt i namn och plats och tid. Klicka på en månad för datum.</span>
     </div>
     <div class="toolbar-right">
+      <button id="undoBtn" title="Ångra (Ctrl+Z)" disabled><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>Ångra</button>
       <button id="exportPng"><i class="fa-regular fa-image" aria-hidden="true"></i>Exportera som bild (A4)</button>
       <button id="exportPdf"><i class="fa-regular fa-file-pdf" aria-hidden="true"></i>Exportera som PDF (A4)</button>
       <button id="resetBtn" class="danger">Återställ</button>
@@ -216,6 +222,7 @@ const resetModal=document.getElementById('resetModal');
 const resetBtn=document.getElementById('resetBtn');
 const cancelReset=document.getElementById('cancelReset');
 const confirmReset=document.getElementById('confirmReset');
+const undoBtn=document.getElementById('undoBtn');
 
 function freshState(){return {year:new Date().getFullYear(),rows:structuredClone(DEFAULT_ROWS)}}
 function loadState(){
@@ -271,19 +278,18 @@ function clampDay(value,maxDay){
 function render(){
   yearInput.value=state.year; yearTitle.textContent=state.year;
   tbody.innerHTML='';
-  const notes=[];
-  state.rows.forEach((row,ri)=>{
+  // Fotnoter numreras månad för månad, dag för dag, rad för rad.
+  const ordered=[];
+  state.rows.forEach((row,ri)=>row.dates.forEach((entries,mi)=>entries.forEach(e=>{if(e.comment) ordered.push({ri,mi,e})})));
+  ordered.sort((a,b)=>a.mi-b.mi||a.e.day-b.e.day||a.ri-b.ri);
+  const noteNumber=new Map(ordered.map((n,i)=>[n.e,i+1]));
+  state.rows.forEach(row=>{
     const tr=document.createElement('tr'); tr.dataset.id=row.id;
     const name=document.createElement('td'); name.contentEditable='true'; name.textContent=row.name; name.dataset.field='name'; tr.append(name);
-    const pt=document.createElement('td'); pt.contentEditable='true'; pt.innerText=formatPlace(row); pt.dataset.field='place'; tr.append(pt);
+    const pt=document.createElement('td'); pt.contentEditable='true'; pt.textContent=formatPlace(row); pt.dataset.field='place'; tr.append(pt);
     row.dates.forEach((entries,mi)=>{
-      const td=document.createElement('td'); td.className='date-cell'; td.dataset.month=mi;
-      const parts=[];
-      entries.slice().sort((a,b)=>a.day-b.day).forEach(e=>{
-        let txt=String(e.day);
-        if(e.comment){notes.push({row:ri,month:mi,day:e.day,text:e.comment}); txt+=`<sup data-note-key="${row.id}-${mi}-${e.day}-${notes.length-1}"></sup>`}
-        parts.push(txt);
-      });
+      const td=document.createElement('td'); td.className='date-cell'; td.dataset.month=mi; td.title=`${months[mi]} – klicka för att ändra datum`;
+      const parts=entries.slice().sort((a,b)=>a.day-b.day).map(e=>e.comment?`${e.day}<sup>${noteNumber.get(e)}</sup>`:String(e.day));
       td.classList.toggle('five-dates',parts.length>=5);
       td.innerHTML=formatDateParts(parts); tr.append(td);
     });
@@ -291,22 +297,10 @@ function render(){
     action.innerHTML=`<div class="row-menu"><button aria-label="Radmeny">⋮</button><div class="menu"><button data-action="up">Flytta upp</button><button data-action="down">Flytta ned</button><button data-action="duplicate">Duplicera</button><button class="delete" data-action="delete">Ta bort</button></div></div>`;
     tr.append(action); tbody.append(tr);
   });
-  notes.sort((a,b)=>a.month-b.month||a.day-b.day||a.row-b.row);
-  const noteMap=new Map(); notes.forEach((n,i)=>noteMap.set(`${state.rows[n.row].id}-${n.month}-${n.day}-${notes.indexOf(n)}`,i+1));
-  // Assign by matching row/month/day/comment occurrence instead, robustly
-  let counter=0; const ordered=[];
-  state.rows.forEach((row,ri)=>row.dates.forEach((entries,mi)=>entries.forEach(e=>{if(e.comment) ordered.push({row,ri,mi,e})})));
-  ordered.sort((a,b)=>a.mi-b.mi||a.e.day-b.e.day||a.ri-b.ri);
-  const keyNumbers=new Map(); ordered.forEach((n,i)=>{ keyNumbers.set(`${n.row.id}|${n.mi}|${n.e.day}|${n.e.comment}`,i+1); });
-  tbody.querySelectorAll('.date-cell').forEach(td=>{
-    const row=state.rows.find(r=>r.id===td.parentElement.dataset.id); const mi=Number(td.dataset.month);
-    const parts=row.dates[mi].slice().sort((a,b)=>a.day-b.day).map(e=>{
-      const num=e.comment?keyNumbers.get(`${row.id}|${mi}|${e.day}|${e.comment}`):null;
-      return e.comment?`${e.day}<sup>${num}</sup>`:String(e.day);
-    }); td.classList.toggle('five-dates',parts.length>=5); td.innerHTML=formatDateParts(parts);
-  });
   footnotes.style.setProperty('--footnote-cols',noteColumnCount(ordered.length));
-  footnotes.innerHTML=ordered.map((n,i)=>`<div class="note"><sup>${i+1}</sup> ${escapeHtml(limitComment(n.e.comment))}</div>`).join('');
+  footnotes.style.setProperty('--note-digits',String(ordered.length).length);
+  footnotes.innerHTML=ordered.map((n,i)=>`<div class="note"><sup>${i+1}</sup>${escapeHtml(limitComment(n.e.comment))}</div>`).join('');
+  undoBtn.disabled=!undoStack.length;
   fitForA4();
 }
 function escapeHtml(s){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
@@ -327,6 +321,20 @@ function applyA4Packing(cfg){
   sheet.style.setProperty('--footnote-line',cfg.noteLine);
   sheet.style.setProperty('--footnote-cols',cfg.noteCols);
   sheet.style.setProperty('--add-row-gap',cfg.addRowGap+'px');
+  layoutNotes();
+}
+// Fotnoterna läggs i kolumner som fylls uppifrån och ned, högst fyra noter per kolumn.
+// Blir det för brett för sidan läggs fler noter i varje kolumn tills allt får plats.
+function layoutNotes(){
+  const count=footnotes.children.length;
+  if(!count) return;
+  const cols=Math.ceil(count/4);
+  let rows=Math.ceil(count/cols);
+  footnotes.style.setProperty('--note-rows',rows);
+  while(footnotes.scrollWidth>footnotes.clientWidth+1&&rows<count){
+    rows++;
+    footnotes.style.setProperty('--note-rows',rows);
+  }
 }
 function fitSingleLineColumns(){
   const baseSize=parseFloat(getComputedStyle(document.getElementById('scheduleTable')).fontSize);
@@ -355,9 +363,9 @@ function fitForA4(){
     cellPad:Math.max(2,10-extraRows*.55),
     rowHeight:Math.max(20,52-extraRows*1.7),
     tableLine:Math.max(1.05,1.2-extraRows*.01),
-    noteSize:Math.max(8,12-extraNotes*.18),
+    noteSize:12,
     noteGap:Math.max(5,16-extraRows*.65),
-    noteLine:Math.max(1.08,1.35-extraNotes*.015),
+    noteLine:1.35,
     noteCols:noteColumnCount(noteCount),
     addRowGap:Math.max(4,10-extraRows*.35)
   };
@@ -374,7 +382,7 @@ function fitForA4(){
     cfg.sheetPadTop=Math.max(8,cfg.sheetPadTop-.8);
     cfg.sheetPadBottom=Math.max(8,cfg.sheetPadBottom-.8);
     cfg.tableLine=Math.max(1,cfg.tableLine-.01);
-    cfg.noteSize=Math.max(7,cfg.noteSize-.25);
+    if(i>=8) cfg.noteSize=Math.max(9,cfg.noteSize-.25); // fotnoterna krymps bara som sista utväg
     cfg.noteGap=Math.max(2,cfg.noteGap-.8);
     cfg.noteLine=Math.max(1.02,cfg.noteLine-.015);
     cfg.addRowGap=Math.max(2,cfg.addRowGap-.5);
@@ -393,7 +401,7 @@ function fitForA4(){
     cfg.cellPad=0;
     cfg.rowHeight=Math.max(10,cfg.rowHeight-Math.ceil(overflow/rows)-1);
     cfg.tableLine=1;
-    cfg.noteSize=Math.max(6,cfg.noteSize-.8);
+    cfg.noteSize=Math.max(8,cfg.noteSize-.5);
     cfg.noteGap=1;
     cfg.noteLine=1;
     cfg.noteCols=noteCount?4:1;
@@ -422,6 +430,7 @@ function openDates(td){
   let left=Math.min(window.innerWidth-332,Math.max(8,r.left)); let top=r.bottom+6;
   if(top+300>window.innerHeight) top=Math.max(8,r.top-300);
   pop.style.left=left+'px';pop.style.top=top+'px';pop.classList.add('open');
+  dateList.querySelector('input[type=number]')?.focus();
 }
 function renderDateEditor(){
   dateList.innerHTML='';
@@ -470,8 +479,27 @@ tbody.addEventListener('click',e=>{
 tbody.addEventListener('focusout',e=>{
   const td=e.target.closest('td[contenteditable=true]');if(!td)return;const row=state.rows.find(r=>r.id===td.parentElement.dataset.id);if(!row)return;
   const old=JSON.stringify(row); if(td.dataset.field==='name')row.name=td.innerText.trim(); else Object.assign(row,parsePlace(td.innerText));
-  if(old!==JSON.stringify(row)){undoStack.push(JSON.stringify({...state,rows:state.rows.map(r=>r.id===row.id?JSON.parse(old):r)}));persist();render()}
+  if(old!==JSON.stringify(row)){
+    undoStack.push(JSON.stringify({...state,rows:state.rows.map(r=>r.id===row.id?JSON.parse(old):r)}));if(undoStack.length>40)undoStack.shift();
+    // Kom ihåg vilken cell som får fokus härnäst (t.ex. vid Tab), eftersom render() bygger om tabellen.
+    const next=e.relatedTarget?.closest?.('td[contenteditable=true]');
+    const nextKey=next&&tbody.contains(next)?{id:next.parentElement.dataset.id,field:next.dataset.field}:null;
+    persist();render();
+    if(nextKey){const cell=tbody.querySelector(`tr[data-id="${nextKey.id}"] td[data-field="${nextKey.field}"]`);if(cell){cell.focus();placeCaretAtEnd(cell)}}
+  }
 });
+tbody.addEventListener('keydown',e=>{
+  const td=e.target.closest('td[contenteditable=true]');if(!td)return;
+  if(e.key==='Enter'){e.preventDefault();td.blur()}
+  if(e.key==='Escape'){e.preventDefault();render()}
+});
+tbody.addEventListener('paste',e=>{
+  const td=e.target.closest('td[contenteditable=true]');if(!td)return;
+  e.preventDefault();
+  const text=(e.clipboardData||window.clipboardData).getData('text').replace(/\s+/g,' ').trim();
+  document.execCommand('insertText',false,text);
+});
+function placeCaretAtEnd(el){const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}
 
 document.getElementById('addDate').addEventListener('click',e=>{if(e.isTrusted && editing.temp.length>=5){alert('Högst fem datum per månadscell.');return} if(editing.temp.length<5) editing.temp.push({day:'',comment:''}); renderDateEditor()});
 dateList.addEventListener('pointerleave',()=>dateList.classList.remove('suppress-remove-hover'));
@@ -484,6 +512,21 @@ document.addEventListener('click',e=>{if(pop.classList.contains('open')&&!pop.co
 
 document.getElementById('addRowBottom').onclick=()=>addRow(state.rows.length-1);
 yearInput.addEventListener('change',()=>{const y=Number(yearInput.value);if(y>=2000&&y<=9999){snapshot();state.year=y;persist();render()}else{yearInput.value=state.year}});
+function undo(){
+  if(!undoStack.length)return;
+  closePopover();state=JSON.parse(undoStack.pop());persist();render();
+}
+undoBtn.onclick=undo;
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){
+    if(e.target.closest?.('input,[contenteditable=true]'))return; // låt webbläsarens egen ångra gälla i textfält
+    e.preventDefault();undo();
+  }
+});
+pop.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();closePopover()}
+  else if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();document.getElementById('saveDates').click()}
+});
 function openResetModal(){resetModal.setAttribute('aria-hidden','false');cancelReset.focus()}
 function closeResetModal(){resetModal.setAttribute('aria-hidden','true');resetBtn.focus()}
 resetBtn.onclick=openResetModal;
@@ -493,6 +536,8 @@ resetModal.addEventListener('click',e=>{if(e.target===resetModal)closeResetModal
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&resetModal.getAttribute('aria-hidden')==='false')closeResetModal()});
 
 async function renderA4Canvas(dpi=300){
+  document.activeElement?.blur?.();
+  await new Promise(r=>setTimeout(r,0));
   closePopover();document.body.classList.add('exporting');
   const sheet=document.getElementById('sheet');
   const old={w:sheet.style.width,h:sheet.style.height,minH:sheet.style.minHeight,p:sheet.style.padding};
