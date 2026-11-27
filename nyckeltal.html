@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nyckeltal</title>
+<style>
+  :root{
+    --navy:#00335F; --navy-line:#2B5684; --sec:#E5ECF5; --sec-line:#C5D2E2;
+    --grid:#DDE4ED; --lbl:#F3F6FA; --num:#FBFCFE; --ink:#1E1E1E;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#E9EDF2;font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+  header.bar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #D3DAE3;
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 18px}
+  header.bar .name{font-weight:bold;color:var(--navy);margin-right:10px;font-size:15px}
+  button{font:inherit;font-size:13px;border:1px solid #C3CCD8;background:#fff;color:#123;border-radius:6px;
+    padding:6px 11px;cursor:pointer}
+  button:hover{background:#F0F4F9}
+  button.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+  button.primary:hover{background:#0B4478}
+  .nav{display:flex;align-items:center;gap:4px;border:1px solid #C3CCD8;border-radius:8px;padding:2px}
+  .nav button{border:none;font-size:18px;line-height:1;padding:4px 11px;color:var(--navy)}
+  .nav .yr{font-weight:bold;color:var(--navy);min-width:74px;text-align:center;font-size:15px}
+  .sep{width:1px;height:24px;background:#D3DAE3;margin:0 4px}
+
+  .sheet{background:#fff;max-width:1060px;margin:22px auto 60px;padding:44px 56px 40px 56px;
+    box-shadow:0 2px 14px rgba(0,30,60,.10);border-radius:4px}
+  h1{font-size:44px;font-weight:normal;margin:0 0 22px;letter-spacing:-.5px}
+  .foot{font-size:12px;color:#555;margin-top:10px}
+
+  table{border-collapse:collapse;width:100%;font-size:15px;table-layout:fixed}
+  col.c-lbl{width:28%}
+  col.c-num{width:calc(72% / 7)}
+  thead th{background:var(--navy);color:#fff;font-weight:bold;padding:11px 6px;text-align:center;
+    border-left:1px solid var(--navy-line)}
+  thead th.corner{border-left:none}
+  tr.sec td{background:var(--sec);color:var(--navy);font-weight:bold;padding:13px 7px;
+    border-top:2px solid var(--sec-line);border-bottom:2px solid var(--sec-line);font-size:16px}
+  tr.row td{border-bottom:1px solid var(--grid);border-right:1px solid var(--grid);padding:10px 7px}
+  td.lbl{background:var(--lbl);min-width:220px}
+  td.num{background:var(--num);text-align:right;min-width:78px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  td.num.neg{color:#C8102E}
+
+
+  #modal{position:fixed;inset:0;background:rgba(10,25,45,.45);z-index:50;display:flex;align-items:center;justify-content:center}
+  #modal[hidden]{display:none}
+  .box{background:#fff;border-radius:10px;padding:24px 26px;max-width:860px;width:calc(100% - 40px);
+    max-height:calc(100vh - 40px);overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  .box h2{margin:0 0 14px;font-size:20px;color:var(--navy)}
+  .box p{font-size:14px;line-height:1.5}
+  .box .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+  .exp{display:grid;grid-template-columns:260px 1fr;gap:24px}
+  .opts fieldset{border:none;padding:0;margin:0 0 14px}
+  .opts legend{font-weight:bold;font-size:13px;color:#345;margin-bottom:6px}
+  .opts label{display:block;font-size:14px;margin:4px 0;cursor:pointer}
+  .opts select{font:inherit;font-size:14px;padding:4px}
+  .prev{background:#E9EDF2;border-radius:6px;padding:14px;display:flex;flex-direction:column;align-items:center}
+  .prev canvas{background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.15);max-width:100%}
+  #pinfo{font-size:12.5px;color:#4A5B6E;margin:10px 0 0}
+  @media (max-width:760px){.exp{grid-template-columns:1fr}.sheet{padding:24px 16px}}
+  #user{margin-left:auto;font-size:12.5px;color:#56677A;display:flex;align-items:center;gap:10px}
+  #status{font-size:12px;color:#6A7C90}
+  #status.err{color:#C8102E;font-weight:bold}
+  td.num.ed, #pu.ed{cursor:pointer}
+  td.num.ed:hover, #pu.ed:hover{background:#FFF6DD!important;box-shadow:inset 0 0 0 1px #E9C46A}
+  #pu{border-radius:3px}
+  td.num.locked{cursor:default}
+
+  /* ändringsrutan */
+  .box.edit{max-width:480px;padding:0;overflow:hidden}
+  .edit .head{background:var(--navy);color:#fff;padding:20px 26px 18px;position:relative}
+  .edit .eyebrow{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:#A9C1DA;font-weight:bold}
+  .edit .head h2{color:#fff;margin:4px 0 10px;font-size:22px;font-weight:bold}
+  .edit .chip{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);
+    border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:bold;letter-spacing:.02em}
+  .edit .x{position:absolute;top:12px;right:12px;background:none;border:none;color:#C9D7E6;font-size:22px;line-height:1;padding:4px 8px}
+  .edit .x:hover{color:#fff;background:rgba(255,255,255,.1)}
+  .edit .body{padding:22px 26px 20px}
+  .edit .cmp{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:end}
+  .edit .lab{font-size:12px;color:#5A6B7E;margin-bottom:6px;font-weight:bold}
+  .edit .old{font-size:22px;color:#6A7888;padding:9px 0;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .edit .old.empty{font-size:15px;font-style:italic;padding:13px 0}
+  .edit .arrow{font-size:22px;color:#A0ACBA;padding-bottom:11px}
+  .edit input.val{font:inherit;font-size:22px;font-weight:bold;color:var(--navy);padding:8px 12px;width:100%;
+    border:2px solid #C3CCD8;border-radius:8px;text-align:right;font-variant-numeric:tabular-nums;outline:none}
+  .edit input.val:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(0,51,95,.12)}
+  .edit input.val.txt{text-align:left;font-size:17px}
+  .edit .neg, .edit input.val.neg{color:#C8102E}
+  .edit .diff{margin-top:14px;min-height:22px;font-size:14px;color:#5A6B7E}
+  .edit .diff b{font-variant-numeric:tabular-nums}
+  .edit .diff .up{color:#2E7D32}.edit .diff .down{color:#C8102E}
+  .edit .warn{color:#B26A00}
+  .edit .foot{display:flex;justify-content:flex-end;gap:8px;padding:14px 26px;background:#F5F7FA;border-top:1px solid #E3E8EE}
+  .edit .foot button{padding:8px 16px;font-size:14px}
+  .edit .foot button.primary:disabled{background:#9DB0C4;border-color:#9DB0C4;opacity:1}
+  .foot .ph{color:#A0A8B3;font-style:italic}
+  td.num:empty::after{content:"\200B"}
+  body.locked header.bar .nav, body.locked #bExport, body.locked #user, body.locked .sheet{display:none}
+  #login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#E9EDF2;z-index:40}
+  #login[hidden]{display:none}
+  #login form{background:#fff;padding:34px 36px 28px;border-radius:10px;box-shadow:0 4px 24px rgba(0,30,60,.12);width:340px}
+  #login h2{margin:0 0 20px;font-size:26px;font-weight:normal;color:#000}
+  #login label{display:block;font-size:13px;color:#456;margin:12px 0 4px}
+  #login input{width:100%;font:inherit;font-size:15px;padding:9px 10px;border:1px solid #C3CCD8;border-radius:6px}
+  #login button.primary{width:100%;margin-top:20px;padding:10px;font-size:15px}
+  #login .link{background:none;border:none;color:#0B4478;text-decoration:underline;padding:0;margin-top:14px;font-size:13px}
+  #lmsg{font-size:13px;margin:12px 0 0;min-height:18px;color:#C8102E}
+  #lmsg.ok{color:#2E7D32}
+  /* markering av redigerbara kolumner */
+  .tablewrap{position:relative;padding:4px 4px 6px;margin:0 -4px}
+  .edframe{position:absolute;pointer-events:none;border:2.5px solid #F2A93B;border-radius:7px;
+    box-shadow:0 0 0 4px rgba(242,169,59,.16)}
+  td.num.ed{background:#FFFCF4}
+  thead tr:nth-child(2) th{position:relative}
+  /* raddialog: tre värden som kort */
+  .box.edit.row3{max-width:660px}
+  .row3 .head{padding:20px 26px 18px}
+  .row3 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .row3 .card{min-width:0}
+  .row3 .card{border:1.5px solid #DDE4ED;border-radius:12px;padding:14px 14px 12px;background:#fff;
+    transition:border-color .12s, box-shadow .12s, background .12s;position:relative}
+  .row3 .card.focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(0,51,95,.10)}
+  .row3 .card.done{background:#FBFDF9}
+  .row3 .card.missing{border-color:#C8102E;background:#FFF7F8;box-shadow:0 0 0 3px rgba(200,16,46,.08)}
+  .row3 .kind{font-size:11px;font-weight:bold;letter-spacing:.09em;text-transform:uppercase;color:#5A6B7E;display:flex;justify-content:space-between;align-items:center}
+  .row3 .yr{font-size:26px;font-weight:bold;color:var(--navy);margin:2px 0 10px;letter-spacing:-.5px}
+  .row3 .chk{width:18px;height:18px;border-radius:50%;border:1.5px solid #C3CCD8;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:transparent}
+  .row3 .card.done .chk{background:#2E7D32;border-color:#2E7D32;color:#fff}
+  .row3 .card.missing .chk{border-color:#C8102E}
+  .row3 .inrow{display:flex;gap:6px;align-items:stretch}
+  .row3 input.val{flex:1;min-width:0;width:auto;font-size:20px;padding:8px 10px;border-width:1.5px;border-radius:8px}
+  .row3 .trash{flex:none;width:38px;padding:0;display:flex;align-items:center;justify-content:center;border:1.5px solid #DDE4ED;border-radius:8px;
+    color:#7A8796;background:#fff}
+  .row3 .trash:hover{color:#C8102E;border-color:#F3B9C1;background:#FFF5F6}
+  .row3 .trash:disabled{opacity:.35;cursor:default;background:#fff;color:#7A8796;border-color:#DDE4ED}
+  .row3 .clearall{margin-top:12px;display:inline-flex;align-items:center;gap:6px;background:none;border:none;padding:4px 2px;color:#7A8796;font-size:13px}
+  .row3 .clearall:hover{color:#C8102E;background:none;text-decoration:underline}
+  .row3 .notice{margin-top:14px;padding:11px 14px;border-radius:10px;background:#FFF4E0;border:1px solid #F1D29A;color:#6B4A00;font-size:14px;line-height:1.45}
+  .row3 .notice[hidden]{display:none}
+  .row3 .foot button.danger{background:#C8102E;border-color:#C8102E;color:#fff}
+  .row3 .foot button.danger:hover{background:#A50D25}
+  .row3 .card.missing input.val{border-color:#C8102E}
+  .row3 .meta{margin-top:9px;font-size:12px;color:#6A7888;line-height:1.5;min-height:36px;
+    display:grid;grid-template-columns:max-content max-content;column-gap:10px;justify-content:start;align-content:start}
+  .row3 .meta span{white-space:nowrap}
+  .row3 .meta b{color:#3A4A5C;font-weight:bold;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .row3 .meta .neg{color:#C8102E}
+  .row3 .alert{margin-top:16px;padding:11px 14px 11px 40px;border-radius:10px;background:#FDECEE;border:1px solid #F3B9C1;color:#8A0E22;font-size:14px;line-height:1.45;position:relative}
+  .row3 .alert::before{content:"!";position:absolute;left:13px;top:11px;width:18px;height:18px;border-radius:50%;background:#C8102E;color:#fff;font-weight:bold;font-size:12px;display:flex;align-items:center;justify-content:center}
+  .row3 .alert[hidden]{display:none}
+  .row3 .foot{justify-content:space-between;align-items:center}
+  .row3 .progress{display:flex;align-items:center;gap:8px;font-size:13px;color:#5A6B7E}
+  .row3 .dots{display:flex;gap:4px}
+  .row3 .dots i{width:9px;height:9px;border-radius:50%;background:#D3DAE3;display:block}
+  .row3 .dots i.on{background:#2E7D32}
+  .row3 .foot .btns2{display:flex;gap:8px}
+  @media (max-width:640px){.row3 .cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="locked">
+
+<header class="bar">
+  <span class="name">Nyckeltal</span>
+  <div class="nav">
+    <button id="prev" title="Föregående år (←)">‹</button>
+    <span class="yr" id="yr"></span>
+    <button id="next" title="Nästa år (→)">›</button>
+  </div>
+  <button class="primary" id="bExport">Exportera</button>
+  <div id="user"><span id="status"></span><span id="who"></span><button id="bLogout">Logga ut</button></div>
+</header>
+
+<div id="login">
+  <form id="lform" autocomplete="on">
+    <h2>Nyckeltal</h2>
+    <label for="lmail">E-post</label>
+    <input id="lmail" type="email" autocomplete="username" required>
+    <label for="lpw">Lösenord</label>
+    <input id="lpw" type="password" autocomplete="current-password" required>
+    <button class="primary" type="submit" id="lbtn">Logga in</button>
+    <button class="link" type="button" id="lforgot">Glömt lösenordet?</button>
+    <p id="lmsg"></p>
+  </form>
+</div>
+
+<div class="sheet">
+  <h1>Nyckeltal</h1>
+  <div class="tablewrap" id="tw"><table id="t"></table></div>
+  <div class="foot" id="foot"></div>
+</div>
+
+<div id="modal" hidden></div>
+
+<script type="module">
+/* =====================================================================
+   FIREBASE – uppgifterna från Firebase-konsolen
+   (Projektinställningar → Dina appar → SDK-konfiguration)
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDeRTtGWD4NUv1eQ7LtrRU7bVXl08ph1F4",
+  authDomain: "kulturen-nyckeltal.firebaseapp.com",
+  projectId: "kulturen-nyckeltal",
+  storageBucket: "kulturen-nyckeltal.firebasestorage.app",
+  messagingSenderId: "321087305571",
+  appId: "1:321087305571:web:7524a069c75009460e8556"
+};
+const COLLECTION = "nyckeltal";
+
+/* ============ Fasta rader (ändras aldrig vid bläddring) ============ */
+const STRUCT = [
+  {title:"Verksamhetsbesök", rows:[["verk_alla","Alla besöksmål"],["verk_kil","Kulturen i Lund"],["verk_kil018","Kulturen i Lund 0–18 år"]]},
+  {title:"Anläggningsbesök", rows:[["anl_alla","Alla besöksmål"],["anl_kil","Kulturen i Lund"]]},
+  {title:"Webbesök", rows:[["webb","Webb + Carlotta"]]},
+  {title:"Ekonomi (kkr)", rows:[["entre","Entréintäkter"],["forsaljning","Försäljning"],["medlemsavg","Medlemsavgifter"],["uppdrag","Uppdrag kulturmiljö"],["lon","Lönekostnader"],["resultat","Ekonomiskt resultat"]]},
+  {title:"Nettoomsättning per årsverke", rows:[["netto_med","Med medlemsavgift"],["netto_utan","Utan medlemsavgift"]]},
+  {title:"Medlemmar", rows:[["medlemmar","Antal"]]},
+  {title:"Medarbetare", rows:[["arsverken","Årsverken"],["sjuk_tot","Sjukfrånvaro totalt %"],["sjuk_kort","Sjukfrånvaro korttid %"]]}
+];
+
+/* ============ Kolumner för ett planår ============
+   planår P:  Utfall P-5 … P-2 | P-1 Mål, P-1 Prognos | P Mål          */
+function colMap(P){
+  return [
+    {year:P-5, field:"utfall"}, {year:P-4, field:"utfall"}, {year:P-3, field:"utfall"}, {year:P-2, field:"utfall"},
+    {year:P-1, field:"mal"}, {year:P-1, field:"prognos"}, {year:P, field:"mal"}
+  ];
+}
+
+/* ============ Tillstånd ============ */
+let YEARS = {};              // {"2025": {utfall:{}, mal:{}, prognos:{}, prognosUtford:""}} – hämtas från Firebase
+const MIN_PY = 2020;                          // tidigaste VP man kan bläddra till (utfall från 2015)
+const THIS_YEAR = new Date().getFullYear();   // innevarande år styr vilken VP som visas
+const MAX_PY = THIS_YEAR + 1;                 // man kan bläddra högst ett år framåt
+// Redigering: bara i vyn för nästa års VP (den som tas fram under innevarande år), och där bara
+//   kolumn 3 = utfall för fjolåret, kolumn 5 = prognos för innevarande år, kolumn 6 = mål för nästa år.
+// Mål för innevarande år (kolumn 4) spikades redan i fjol och är låst.
+const EDITABLE_COLS = [3, 5, 6];
+const canEdit = k => PY === MAX_PY && EDITABLE_COLS.includes(k);
+let PY = Math.max(MIN_PY, THIS_YEAR);         // sidan öppnas alltid på innevarande års VP
+let D;                         // vy-objekt som layoutmotorn ritar
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const yd = y => YEARS[String(y)] || {};
+
+function buildView(){
+  const cm = colMap(PY);
+  const p1 = yd(PY-1).prognosUtford || "";
+  D = {
+    title: "Nyckeltal",
+    footnote: p1 ? `Prognos utförd i ${p1}.` : "",
+    groups: [
+      {label:"Utfall", cols:[0,1,2,3].map(i => ({label:String(cm[i].year)}))},
+      {label:String(PY-1), cols:[{label:"Mål"},{label:"Prognos"}]},
+      {label:String(PY), cols:[{label:"Mål"}]}
+    ],
+    sections: STRUCT.map(s => ({title:s.title, rows:s.rows.map(([key,label]) => ({
+      key, label, values: cm.map(c => ((yd(c.year)[c.field] || {})[key]) ?? "")
+    }))}))
+  };
+}
+const ncols = () => D.groups.reduce((a,g) => a + g.cols.length, 0);
+const allRows = () => D.sections.flatMap((s,si) => s.rows.map((r,ri) => ({s:si, r:ri, row:r})));
+
+/* ============ Talformat ============ */
+function norm(t){
+  const s = String(t).replace(/[\s\u00A0\u202F\u2009]/g,"").replace(/[\u2212\u2013\u2014]/g,"-");
+  if(/^-?\d+([.,]\d+)?$/.test(s)) return s.replace(".",",");
+  return String(t).trim();
+}
+const isNeg = v => /^-\d/.test(v ?? "");
+function fmt(v){
+  const m = /^(-?)(\d+)(,\d+)?$/.exec(v ?? "");
+  if(!m) return v ?? "";
+  return (m[1] ? "-" : "") + m[2].replace(/\B(?=(\d{3})+(?!\d))/g, " ") + (m[3] || "");
+}
+
+/* ============ Rendering ============ */
+function render(){
+  buildView();
+  $("#yr").textContent = "VP " + PY;
+  $("#prev").disabled = PY <= MIN_PY;
+  $("#next").disabled = PY >= MAX_PY;
+  const n = ncols(), cm = colMap(PY);
+  let h = `<colgroup><col class="c-lbl">${'<col class="c-num">'.repeat(n)}</colgroup><thead><tr><th class="corner" rowspan="2"></th>`;
+  D.groups.forEach(g => h += `<th colspan="${g.cols.length}">${esc(g.label)}</th>`);
+  h += '</tr><tr>';
+  let kk = 0;
+  D.groups.forEach(g => g.cols.forEach(c => { h += `<th>${esc(c.label)}</th>`; kk++; }));
+  h += '</tr></thead><tbody>';
+  D.sections.forEach(s => {
+    h += `<tr class="sec"><td colspan="${n+1}">${esc(s.title)}</td></tr>`;
+    s.rows.forEach(r => {
+      h += `<tr class="row"><td class="lbl">${esc(r.label)}</td>`;
+      r.values.forEach((v,k) => { const ok = canEdit(k);
+        h += `<td class="num ${ok ? "ed" : "locked"}${isNeg(v)?" neg":""}" data-key="${r.key}" data-k="${k}"${ok ? ' title="Klicka för att ändra"' : ""}>${esc(fmt(v))}</td>`; });
+      h += '</tr>';
+    });
+  });
+  h += '</tbody>';
+  $("#t").innerHTML = h;
+  renderFoot();
+  drawFrames();
+}
+
+/* Inramning av de kolumner som går att redigera */
+const COL_TAG = {3:"Utfall", 5:"Prognos", 6:"Mål"};
+function drawFrames(){
+  const tw = $("#tw"); tw.querySelectorAll(".edframe").forEach(f => f.remove());
+  const on = PY === MAX_PY;   // ramarna ritas alltid på samma plats – osynliga där redigering inte är tillåten
+  const head = $("#t thead tr:nth-child(2)"), base = tw.getBoundingClientRect(), tb = $("#t").getBoundingClientRect();
+  EDITABLE_COLS.forEach(k => {
+    const th = head.cells[k], r = th.getBoundingClientRect();
+    const f = document.createElement("div"); f.className = "edframe"; if(!on) f.style.visibility = "hidden";
+    f.style.left = (r.left - base.left + 2) + "px"; f.style.width = (r.width - 4) + "px";
+    f.style.top = (r.top - base.top + 2) + "px"; f.style.height = (tb.bottom - r.top - 1) + "px";
+    tw.appendChild(f);
+  });
+}
+window.addEventListener("resize", () => { if(D) drawFrames(); });
+function renderFoot(){
+  const v = yd(PY-1).prognosUtford || "", ok = PY === MAX_PY;
+  if(!ok){ $("#foot").textContent = v ? `Prognos utförd i ${v}.` : ""; return; }
+  $("#foot").innerHTML = `Prognos utförd i <span id="pu" class="ed" title="Klicka för att ändra">${v ? esc(v) : '<span class="ph">månad år</span>'}</span>.`;
+}
+
+/* ============ Redigering – alltid med bekräftelse ============ */
+const FIELD_NAME = {utfall:"Utfall", mal:"Mål", prognos:"Prognos"};
+T_click();
+function T_click(){
+  $("#t").addEventListener("click", e => {
+    const td = e.target.closest("td.num.ed"); if(!td) return;
+    const c = colMap(PY)[+td.dataset.k], key = td.dataset.key;
+    const sec = STRUCT.find(s => s.rows.some(r => r[0] === key)), label = sec.rows.find(r => r[0] === key)[1];
+    const cur = ((yd(c.year)[c.field] || {})[key]) ?? "";
+    if(!canEdit(+td.dataset.k)) return;   // låst
+    rowDialog(key, sec.title, label, +td.dataset.k);
+  });
+  $("#foot").addEventListener("click", e => {
+    if(!e.target.closest("#pu.ed")) return;
+    const cur = yd(PY-1).prognosUtford || "";
+    editDialog({
+      section: "Fotnot", what: "Prognos utförd i …", when: `Prognos ${PY-1}`, cur, numeric: false,
+      save: nv => write(PY-1, {prognosUtford: nv.replace(/\.$/,"")})
+    });
+  });
+}
+/* Raddialog: alla tre redigerbara värden för en rad – alla måste anges för att kunna spara */
+function rowDialog(key, section, label, focusK){
+  const cm = colMap(PY), get = (y, f) => ((yd(y)[f] || {})[key]) ?? "";
+  const F = EDITABLE_COLS.map(k => ({k, year: cm[k].year, field: cm[k].field,
+    name: {utfall:"utfall", prognos:"prognos", mal:"mål"}[cm[k].field], cur: get(cm[k].year, cm[k].field)}));
+  // jämförelsevärden som stöd när man fyller i
+  const ref = f => {
+    const show = (t, v) => v === "" ? "" : `<span>${t}:</span><b class="${isNeg(v) ? "neg" : ""}">${esc(fmt(v))}</b>`;
+    const r = f.field === "utfall" ? [show(`Prognos ${f.year}`, get(f.year, "prognos")), show(`Mål ${f.year}`, get(f.year, "mal"))]
+            : f.field === "prognos" ? [show(`Mål ${f.year}`, get(f.year, "mal")), show(`Utfall ${f.year - 1}`, get(f.year - 1, "utfall"))]
+            : [show(`Mål ${f.year - 1}`, get(f.year - 1, "mal"))];
+    return r.filter(Boolean).join("");
+  };
+  const m = $("#modal");
+  m.innerHTML = `<div class="box edit row3" role="dialog" aria-modal="true">
+    <div class="head">
+      <button class="x" id="x" title="Stäng (Esc)">×</button>
+      <div class="eyebrow">${esc(section)}</div>
+      <h2>${esc(label)}</h2>
+      <span class="chip">VP ${PY}</span>
+    </div>
+    <div class="body">
+      <div class="cards">
+        ${F.map((f,i) => `
+        <div class="card" data-i="${i}">
+          <div class="kind">${FIELD_NAME[f.field]}<span class="chk">✓</span></div>
+          <div class="yr">${f.year}</div>
+          <div class="inrow">
+            <input class="val${isNeg(f.cur) ? " neg" : ""}" data-i="${i}" value="${esc(fmt(f.cur))}" inputmode="decimal" autocomplete="off">
+            <button class="trash" data-i="${i}" type="button" title="Radera värdet"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm4 2v8h2v-8h-2zm4 0v8h2v-8h-2z"/></svg></button>
+          </div>
+          <div class="meta">${f.cur !== "" ? `<span>Nuvarande:</span><b class="${isNeg(f.cur) ? "neg" : ""}">${esc(fmt(f.cur))}</b>` : ""}${ref(f)}</div>
+        </div>`).join("")}
+      </div>
+      <button class="clearall" id="clearall" type="button"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm4 2v8h2v-8h-2zm4 0v8h2v-8h-2z"/></svg> Töm alla tre värden</button>
+      <div class="notice" id="notice" hidden></div>
+      <div class="alert" id="alert" hidden></div>
+    </div>
+    <div class="foot">
+      <div class="progress"><span class="dots">${F.map(() => "<i></i>").join("")}</span><span id="cnt"></span></div>
+      <div class="btns2"><button id="cancel">Avbryt</button><button class="primary" id="ok">Spara</button></div>
+    </div>
+  </div>`;
+  m.hidden = false;
+  const ins = [...m.querySelectorAll("input.val")], cards = [...m.querySelectorAll(".card")], alert = m.querySelector("#alert");
+  const vals = () => ins.map(i => norm(i.value));
+  const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " och " + a[a.length - 1];
+  const progress = () => {
+    const v = vals(), n = v.filter(x => x !== "").length;
+    cards.forEach((c,i) => c.classList.toggle("done", v[i] !== ""));
+    m.querySelectorAll(".dots i").forEach((d,i) => d.classList.toggle("on", v[i] !== ""));
+    m.querySelector("#cnt").textContent = `${n} av ${F.length} ifyllda`;
+    m.querySelectorAll(".trash").forEach((t,i) => t.disabled = v[i] === "");
+    m.querySelector("#clearall").style.visibility = n ? "visible" : "hidden";
+    // alla tre tomma och raden hade värden = radera raden
+    const delMode = n === 0 && F.some(f => f.cur !== "");
+    const ok = m.querySelector("#ok");
+    ok.textContent = delMode ? "Töm raden" : "Spara";
+    ok.classList.toggle("danger", delMode); ok.classList.toggle("primary", !delMode);
+    const nt = m.querySelector("#notice");
+    nt.hidden = !delMode;
+    if(delMode){ nt.innerHTML = `Alla tre värden för <b>${esc(label)}</b> kommer att tas bort. Klicka <b>Töm raden</b> för att bekräfta.`; alert.hidden = true; cards.forEach(c => c.classList.remove("missing")); }
+  };
+  ins.forEach((inp,i) => {
+    inp.addEventListener("focus", () => cards[i].classList.add("focus"));
+    inp.addEventListener("blur", () => { cards[i].classList.remove("focus"); const v = norm(inp.value); if(/^-?\d+(,\d+)?$/.test(v)) inp.value = fmt(v); });
+    inp.addEventListener("input", () => {
+      inp.classList.toggle("neg", isNeg(norm(inp.value)));
+      if(inp.value.trim()) cards[i].classList.remove("missing");
+      progress();
+    });
+    inp.addEventListener("keydown", e => {
+      if(e.key !== "Enter") return; e.preventDefault();
+      if(i < ins.length - 1) ins[i + 1].focus(); else m.querySelector("#ok").click();
+    });
+  });
+  m.querySelectorAll(".trash").forEach(t => t.onclick = () => {
+    const i = +t.dataset.i; ins[i].value = ""; ins[i].classList.remove("neg"); progress(); ins[i].focus();
+  });
+  m.querySelector("#clearall").onclick = () => { ins.forEach(i => { i.value = ""; i.classList.remove("neg"); }); progress(); };
+  m.querySelector("#cancel").onclick = closeModal;
+  m.querySelector("#x").onclick = closeModal;
+  m.querySelector("#ok").onclick = () => {
+    const v = vals();
+    const missing = F.filter((f,i) => v[i] === "");
+    if(missing.length === F.length){            // töm hela raden
+      const had = F.filter(f => f.cur !== "");
+      closeModal();
+      if(!had.length) return;
+      const byYear = {};
+      had.forEach(f => { ((byYear[f.year] ||= {})[f.field] ||= {})[key] = ""; });
+      for(const [y, patch] of Object.entries(byYear)) write(+y, patch);
+      return;
+    }
+    cards.forEach((c,i) => c.classList.toggle("missing", v[i] === ""));
+    if(missing.length){
+      alert.innerHTML = `Du har inte angett ${list(missing.map(f => `${f.name} för ${f.year}`))}. Du måste ange samtliga tre värden för att kunna spara.`;
+      alert.hidden = false; ins[F.indexOf(missing[0])].focus(); return;
+    }
+    const bad = F.filter((f,i) => !/^-?\d+(,\d+)?$/.test(v[i]));
+    if(bad.length){
+      cards.forEach((c,i) => c.classList.toggle("missing", !/^-?\d+(,\d+)?$/.test(v[i])));
+      alert.innerHTML = `Värdet för ${list(bad.map(f => `${f.name} ${f.year}`))} är inte ett tal.`;
+      alert.hidden = false; return;
+    }
+    const changed = F.filter((f,i) => v[i] !== f.cur);
+    closeModal();
+    if(!changed.length) return;
+    const byYear = {};
+    changed.forEach(f => { ((byYear[f.year] ||= {})[f.field] ||= {})[key] = v[F.indexOf(f)]; });
+    for(const [y, patch] of Object.entries(byYear)) write(+y, patch);
+  };
+  progress();
+  const fi = Math.max(0, EDITABLE_COLS.indexOf(focusK));
+  ins[fi].focus(); ins[fi].select();
+}
+
+function editDialog(o){
+  const m = $("#modal");
+  m.innerHTML = `<div class="box edit" role="dialog" aria-modal="true">
+    <div class="head">
+      <button class="x" id="x" title="Stäng (Esc)">×</button>
+      <div class="eyebrow">${esc(o.section)}</div>
+      <h2>${esc(o.what)}</h2>
+      <span class="chip">${esc(o.when)}</span>
+    </div>
+    <div class="body">
+      ${o.numeric ? `
+      <div class="cmp">
+        <div><div class="lab">Nuvarande</div><div class="old${o.cur === "" ? " empty" : ""}${isNeg(o.cur) ? " neg" : ""}">${o.cur === "" ? "Inget värde" : esc(fmt(o.cur))}</div></div>
+        <div class="arrow">→</div>
+        <div><div class="lab">Nytt värde</div><input class="val" id="nv" value="${esc(fmt(o.cur))}" inputmode="decimal" autocomplete="off"></div>
+      </div>` : `
+      <div class="lab">Nuvarande: <span style="font-weight:normal">${o.cur ? esc(o.cur) : "<i>inget</i>"}</span></div>
+      <div class="lab" style="margin-top:14px">Nytt värde</div>
+      <input class="val txt" id="nv" value="${esc(o.cur)}" autocomplete="off" placeholder="t.ex. november 2026">`}
+      <div class="diff" id="diff"></div>
+    </div>
+    <div class="foot"><button id="cancel">Avbryt</button><button class="primary" id="ok" disabled>Spara ändring</button></div>
+  </div>`;
+  m.hidden = false;
+  const inp = m.querySelector("#nv"), ok = m.querySelector("#ok"), diff = m.querySelector("#diff");
+  const num = v => +String(v).replace(",", ".");
+  const val = () => o.numeric ? norm(inp.value) : inp.value.trim().replace(/\.$/,"");
+  const upd = () => {
+    const nv = val(), changed = nv !== o.cur;
+    ok.disabled = !changed;
+    if(o.numeric) inp.classList.toggle("neg", isNeg(nv));
+    if(!changed){ diff.innerHTML = ""; return; }
+    if(o.numeric && nv !== "" && !/^-?\d+(,\d+)?$/.test(nv)){ diff.innerHTML = `<span class="warn">Obs! Värdet är inte ett tal.</span>`; return; }
+    if(o.numeric && nv === ""){ diff.innerHTML = `<span class="warn">Värdet töms.</span>`; return; }
+    if(o.numeric && /^-?\d+(,\d+)?$/.test(o.cur)){
+      const d = num(nv) - num(o.cur), dec = Math.max((o.cur.split(",")[1]||"").length, (nv.split(",")[1]||"").length);
+      const ds = fmt((d < 0 ? "-" : "") + Math.abs(d).toFixed(dec).replace(".", ","));
+      const pct = num(o.cur) !== 0 ? ` (${d > 0 ? "+" : ""}${(d / Math.abs(num(o.cur)) * 100).toFixed(1).replace(".", ",")} %)` : "";
+      diff.innerHTML = `Förändring: <b class="${d > 0 ? "up" : d < 0 ? "down" : ""}">${d > 0 ? "+" : ""}${ds}${pct}</b>`;
+    } else diff.innerHTML = "";
+  };
+  inp.addEventListener("input", upd);
+  inp.addEventListener("blur", () => { if(o.numeric){ const nv = norm(inp.value); if(/^-?\d+(,\d+)?$/.test(nv)) inp.value = fmt(nv); } });
+  inp.addEventListener("keydown", e => { if(e.key === "Enter" && !ok.disabled){ e.preventDefault(); ok.click(); } });
+  m.querySelector("#cancel").onclick = closeModal;
+  m.querySelector("#x").onclick = closeModal;
+  ok.onclick = () => { const nv = val(); closeModal(); o.save(nv); };
+  upd(); inp.focus(); inp.select();
+}
+
+/* ============ Bläddring ============ */
+function go(d){ if(document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur(); if(PY + d < MIN_PY || PY + d > MAX_PY) return; PY += d; render(); }
+$("#prev").onclick = () => go(-1);
+$("#next").onclick = () => go(1);
+document.addEventListener("keydown", e => {
+  if(!$("#modal").hidden || document.body.classList.contains("locked")) return;
+  const a = document.activeElement;
+  if(a && (a.isContentEditable || a.tagName === "INPUT")) return;
+  if(e.key === "ArrowLeft") go(-1);
+  if(e.key === "ArrowRight") go(1);
+});
+
+/* ============ Modal ============ */
+function modal(html, ready){ const m = $("#modal"); m.innerHTML = `<div class="box">${html}</div>`; m.hidden = false; ready && ready(m); }
+function closeModal(){ $("#modal").hidden = true; $("#modal").innerHTML = ""; }
+window.closeModal = closeModal;
+$("#modal").addEventListener("mousedown", e => { if(e.target.id === "modal") closeModal(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("#modal").hidden) closeModal(); });
+const lastYear = () => "VP" + PY;
+
+/* ============ Layoutmotor (enhet: punkter, 72 per tum) ============ */
+const PAL = {navy:"#00335F", navyLine:"#2B5684", sec:"#E5ECF5", secLine:"#C5D2E2", grid:"#DDE4ED",
+             lbl:"#F3F6FA", num:"#FBFCFE", ink:"#1E1E1E", neg:"#C8102E", grey:"#555555", white:"#FFFFFF"};
+const FONT = "Arial, Helvetica, sans-serif";
+const mctx = document.createElement("canvas").getContext("2d");
+function measure(t, size, bold){ mctx.font = `${bold?"bold ":""}${size}px ${FONT}`; return mctx.measureText(t).width; }
+
+function layout(o){
+  const n = ncols();
+  const A4W = 595.28, A4H = 841.89;
+  let k = 1;
+  const base = {hdr:23.5, sec:25, row:21.5, fs:8, sfs:9, hfs:8};
+  const nRows = allRows().length, nSecs = D.sections.length;
+  const W = 466;
+  let x0, top, pageW, pageH;
+  const showTitle = false;   // rubriken tas aldrig med vid export
+  if(o.mode === "page"){
+    x0 = 64.5; pageW = A4W; pageH = A4H;
+    top = showTitle ? 118 : 72;
+    const need = 2*base.hdr + nSecs*base.sec + nRows*base.row;
+    const avail = A4H - top - (o.foot ? 66 : 52);
+    k = Math.min(1, avail / need);
+  } else {
+    x0 = 20; top = showTitle ? 20 + 34 : 20;
+  }
+  const H = {hdr:base.hdr*k, sec:base.sec*k, row:base.row*k}, fs = base.fs*Math.max(k,.75), sfs = base.sfs*Math.max(k,.75), hfs = base.hfs*Math.max(k,.75);
+  const pad = 5;
+  let maxL = 0; allRows().forEach(x => maxL = Math.max(maxL, measure(x.row.label, fs, false)));
+  let labelW = Math.max(122, maxL + 2*pad + 6);
+  let colW = (W - labelW) / n;
+  // se till att talen får plats
+  let maxN = 0; allRows().forEach(x => x.row.values.forEach(v => maxN = Math.max(maxN, measure(fmt(v), fs, false))));
+  D.groups.forEach(g => g.cols.forEach(c => maxN = Math.max(maxN, measure(c.label, hfs, true))));
+  if(colW < maxN + 2*pad){ colW = maxN + 2*pad; labelW = Math.max(maxL + 2*pad + 6, W - colW*n); }
+  const TW = labelW + colW*n;
+
+  const bg = [], ln = [], tx = [];
+  const R = (x,y,w,h,fill) => bg.push({k:"r",x,y,w,h,fill});
+  const L = (x1,y1,x2,y2,w,c) => ln.push({k:"l",x1,y1,x2,y2,w,c});
+  const X = (t,x,y,size,bold,color,align) => tx.push({k:"t",t:String(t),x,y,size,bold,color,align:align||"left"});
+  const bl = (y,h,s) => y + h/2 + s*0.36;
+
+  if(showTitle){
+    if(o.mode === "page") X(D.title, x0, 98, 27, false, "#000000");
+    else X(D.title, x0, 20 + 19, 20, false, "#000000");
+  }
+
+  // Huvud
+  let y = top;
+  R(x0, y, TW, 2*H.hdr, PAL.navy);
+  let cx = x0 + labelW;
+  L(cx, y, cx, y + 2*H.hdr, .75, PAL.navyLine);
+  D.groups.forEach((g, gi) => {
+    const gw = g.cols.length * colW;
+    X(g.label, cx + gw/2, bl(y, H.hdr, hfs) + 2*k, hfs, true, PAL.white, "center");
+    g.cols.forEach((c, ci) => {
+      const xx = cx + ci*colW;
+      if(ci > 0) L(xx, y + H.hdr, xx, y + 2*H.hdr, .75, PAL.navyLine);
+      X(c.label, xx + colW/2, bl(y + H.hdr, H.hdr, hfs) - 1*k, hfs, true, PAL.white, "center");
+    });
+    if(gi > 0) L(cx, y, cx, y + 2*H.hdr, .75, PAL.navyLine);
+    cx += gw;
+  });
+  y += 2*H.hdr;
+
+  // Sektioner och rader
+  D.sections.forEach(s => {
+    R(x0, y, TW, H.sec, PAL.sec);
+    L(x0, y, x0 + TW, y, 1.5, PAL.secLine);
+    L(x0, y + H.sec, x0 + TW, y + H.sec, 1.5, PAL.secLine);
+    X(s.title, x0 + pad, bl(y, H.sec, sfs), sfs, true, PAL.navy);
+    y += H.sec;
+    s.rows.forEach((r, ri) => {
+      R(x0, y, labelW, H.row, PAL.lbl);
+      R(x0 + labelW, y, colW*n, H.row, PAL.num);
+      if(ri < s.rows.length - 1) L(x0, y + H.row, x0 + TW, y + H.row, .5, PAL.grid);
+      for(let i=0; i<=n; i++){ const xx = x0 + labelW + i*colW; L(xx, y, xx, y + H.row, .5, PAL.grid); }
+      L(x0, y, x0, y + H.row, .5, PAL.grid);
+      X(r.label, x0 + pad, bl(y, H.row, fs), fs, false, PAL.ink);
+      for(let i=0; i<n; i++){
+        const v = fmt(r.values[i]);
+        if(v) X(v, x0 + labelW + (i+1)*colW - pad, bl(y, H.row, fs), fs, false, isNeg(r.values[i]) ? PAL.neg : PAL.ink, "right");
+      }
+      y += H.row;
+    });
+  });
+  // avslutande linje
+  L(x0, y, x0 + TW, y, .5, PAL.grid);
+
+  if(o.foot && D.footnote){ X(D.footnote, x0, y + 13, 6.5, false, PAL.grey); }
+  if(o.mode !== "page"){ pageW = TW + 2*x0; pageH = y + (o.foot && D.footnote ? 18 : 0) + 20; }
+  return {w:pageW, h:pageH, ops:[...bg, ...ln, ...tx]};
+}
+
+/* ============ Rita på canvas ============ */
+function drawCanvas(Lo, scale, cv){
+  cv.width = Math.round(Lo.w * scale); cv.height = Math.round(Lo.h * scale);
+  const c = cv.getContext("2d");
+  c.setTransform(scale,0,0,scale,0,0);
+  c.fillStyle = "#fff"; c.fillRect(0,0,Lo.w,Lo.h);
+  c.textBaseline = "alphabetic";
+  for(const op of Lo.ops){
+    if(op.k==="r"){ c.fillStyle = op.fill; c.fillRect(op.x, op.y, op.w, op.h); }
+    else if(op.k==="l"){ c.strokeStyle = op.c; c.lineWidth = op.w; c.beginPath(); c.moveTo(op.x1, op.y1); c.lineTo(op.x2, op.y2); c.stroke(); }
+    else { c.fillStyle = op.color; c.font = `${op.bold?"bold ":""}${op.size}px ${FONT}`; c.textAlign = op.align; c.fillText(op.t, op.x, op.y); }
+  }
+  return cv;
+}
+
+/* ============ PNG med dpi-information ============ */
+const CRC = (() => { const t = new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320 ^ (c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(b){ let c = 0xFFFFFFFF; for(const x of b) c = CRC[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+async function pngBlob(Lo, dpi){
+  const cv = drawCanvas(Lo, dpi/72, document.createElement("canvas"));
+  const blob = await new Promise(r => cv.toBlob(r, "image/png"));
+  const src = new Uint8Array(await blob.arrayBuffer());
+  const ppm = Math.round(dpi / 0.0254);
+  const chunk = new Uint8Array(21), dv = new DataView(chunk.buffer);
+  dv.setUint32(0, 9); chunk.set([0x70,0x48,0x59,0x73], 4); dv.setUint32(8, ppm); dv.setUint32(12, ppm); chunk[16] = 1;
+  dv.setUint32(17, crc32(chunk.subarray(4, 17)));
+  const out = new Uint8Array(src.length + 21);
+  out.set(src.subarray(0, 33)); out.set(chunk, 33); out.set(src.subarray(33), 54);
+  return {blob: new Blob([out], {type:"image/png"}), w: cv.width, h: cv.height};
+}
+
+/* ============ Vektor-PDF (Helvetica, WinAnsi) ============ */
+const WIN = {"–":0x96,"—":0x97,"‘":0x91,"’":0x92,"“":0x93,"”":0x94,"•":0x95,"…":0x85,"€":0x80," ":0x20," ":0x20,"−":0x96};
+function pdfStr(s){
+  let o = "";
+  for(const ch of s){
+    let c = WIN[ch] ?? ch.charCodeAt(0);
+    if(c > 255) c = 0x3F;
+    const x = String.fromCharCode(c);
+    o += (x==="(" || x===")" || x==="\\") ? "\\" + x : x;
+  }
+  return o;
+}
+function rgb(hex){ const n = parseInt(hex.slice(1),16); return [(n>>16)&255,(n>>8)&255,n&255].map(v => (v/255).toFixed(3)).join(" "); }
+function makePDF(Lo){
+  const f = v => (+v).toFixed(2), Hh = Lo.h;
+  let c = "";
+  for(const op of Lo.ops){
+    if(op.k==="r") c += `${rgb(op.fill)} rg ${f(op.x)} ${f(Hh-op.y-op.h)} ${f(op.w)} ${f(op.h)} re f\n`;
+    else if(op.k==="l") c += `${rgb(op.c)} RG ${f(op.w)} w ${f(op.x1)} ${f(Hh-op.y1)} m ${f(op.x2)} ${f(Hh-op.y2)} l S\n`;
+    else {
+      const w = measure(op.t, op.size, op.bold);
+      const x = op.align==="right" ? op.x - w : op.align==="center" ? op.x - w/2 : op.x;
+      c += `BT /${op.bold?"F2":"F1"} ${f(op.size)} Tf ${rgb(op.color)} rg 1 0 0 1 ${f(x)} ${f(Hh-op.y)} Tm (${pdfStr(op.t)}) Tj ET\n`;
+    }
+  }
+  const objs = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(Lo.w)} ${f(Lo.h)}] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>`,
+    `<< /Length ${c.length} >>\nstream\n${c}endstream`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
+    `<< /Title (${pdfStr(D.title || "Nyckeltal")}) /Producer (Nyckeltal – Kulturen) >>`
+  ];
+  let out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
+  const offs = [];
+  objs.forEach((o,i) => { offs.push(out.length); out += `${i+1} 0 obj\n${o}\nendobj\n`; });
+  const xref = out.length;
+  out += `xref\n0 ${objs.length+1}\n0000000000 65535 f \n` + offs.map(o => String(o).padStart(10,"0") + " 00000 n \n").join("");
+  out += `trailer\n<< /Size ${objs.length+1} /Root 1 0 R /Info 7 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  const bytes = new Uint8Array(out.length);
+  for(let i=0;i<out.length;i++) bytes[i] = out.charCodeAt(i) & 255;
+  return new Blob([bytes], {type:"application/pdf"});
+}
+
+function download(blob, name){
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/* ============ Exportdialog ============ */
+let EXP = {fmt:"pdf", mode:"page", foot:true, dpi:300};
+$("#bExport").onclick = () => {
+  if(document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur();
+  const chk = (n,v) => `<label><input type="radio" name="${n}" value="${v}" ${EXP[n]===v?"checked":""}> `;
+  const box = n => `<label><input type="checkbox" name="${n}" ${EXP[n]?"checked":""}> `;
+  modal(`<h2>Exportera</h2>
+  <div class="exp">
+    <div class="opts">
+      <fieldset><legend>Format</legend>
+        ${chk("fmt","pdf")}PDF – vektor, skarp i alla storlekar</label>
+        ${chk("fmt","png")}PNG – bild</label></fieldset>
+      <fieldset><legend>Utformning</legend>
+        ${chk("mode","page")}Hel A4-sida (som i VP)</label>
+        ${chk("mode","table")}Bara tabellen (tät beskärning)</label></fieldset>
+      <fieldset><legend>Ta med</legend>
+        ${box("foot")}Fotnot</label></fieldset>
+      <fieldset id="dpiSet"><legend>Upplösning (PNG)</legend>
+        <select name="dpi">
+          ${[150,300,600].map(d => `<option value="${d}" ${EXP.dpi==d?"selected":""}>${d} dpi${d==300?" – tryck":d==600?" – extra skarp":" – skärm"}</option>`).join("")}
+        </select></fieldset>
+    </div>
+    <div class="prev"><canvas id="pv"></canvas><p id="pinfo"></p></div>
+  </div>
+  <div class="btns">
+    <button onclick="closeModal()">Stäng</button>
+    <button id="bCopy">Kopiera bild</button>
+    <button class="primary" id="bDl">Ladda ner</button>
+  </div>`, m => {
+    const read = () => {
+      EXP.fmt = m.querySelector('[name=fmt]:checked').value;
+      EXP.mode = m.querySelector('[name=mode]:checked').value;
+      ["foot"].forEach(k => EXP[k] = m.querySelector(`[name=${k}]`).checked);
+      EXP.dpi = +m.querySelector('[name=dpi]').value;
+    };
+    const update = () => {
+      read();
+      m.querySelector("#dpiSet").style.display = EXP.fmt==="png" ? "" : "none";
+      const Lo = layout(EXP);
+      const maxW = 440, maxH = 560, sc = Math.min(maxW/Lo.w, maxH/Lo.h);
+      const cv = m.querySelector("#pv"), dpr = window.devicePixelRatio || 1;
+      drawCanvas(Lo, sc*dpr, cv);
+      cv.style.width = (Lo.w*sc) + "px"; cv.style.height = (Lo.h*sc) + "px";
+      const mm = v => Math.round(v/72*25.4);
+      const size = EXP.mode==="page" ? "A4 (210 × 297 mm)" : `${mm(Lo.w)} × ${mm(Lo.h)} mm`;
+      m.querySelector("#pinfo").textContent = EXP.fmt==="pdf"
+        ? `PDF · ${size} · vektorgrafik`
+        : `PNG · ${size} · ${Math.round(Lo.w*EXP.dpi/72)} × ${Math.round(Lo.h*EXP.dpi/72)} px · ${EXP.dpi} dpi`;
+    };
+    m.querySelectorAll("input,select").forEach(i => i.addEventListener("change", update));
+    update();
+    const base = () => `Nyckeltal_${lastYear()}${EXP.mode==="table" ? "_tabell" : ""}`;
+    m.querySelector("#bDl").onclick = async () => {
+      read(); const Lo = layout(EXP);
+      if(EXP.fmt==="pdf") download(makePDF(Lo), base() + ".pdf");
+      else { const p = await pngBlob(Lo, EXP.dpi); download(p.blob, `${base()}_${EXP.dpi}dpi.png`); }
+    };
+    m.querySelector("#bCopy").onclick = async e => {
+      read(); const btn = e.target;
+      try{
+        const p = await pngBlob(layout(EXP), EXP.dpi);
+        await navigator.clipboard.write([new ClipboardItem({"image/png": p.blob})]);
+        btn.textContent = "Kopierad ✓";
+      }catch(err){ btn.textContent = "Gick inte – använd Ladda ner"; }
+      setTimeout(() => btn.textContent = "Kopiera bild", 2200);
+    };
+  });
+};
+
+
+/* ============ Firebase: inloggning och lagring ============ */
+const status = (t, err) => { const s = $("#status"); s.textContent = t; s.classList.toggle("err", !!err); };
+const lmsg = (t, ok) => { const m = $("#lmsg"); m.textContent = t; m.classList.toggle("ok", !!ok); };
+function merge(dst, src){ for(const [k,v] of Object.entries(src)){ if(v && typeof v === "object" && !Array.isArray(v)){ dst[k] ||= {}; merge(dst[k], v); } else dst[k] = v; } return dst; }
+let write = () => {};
+const AUTH_ERR = {
+  "auth/invalid-credential":"Fel e-post eller lösenord.", "auth/wrong-password":"Fel e-post eller lösenord.",
+  "auth/user-not-found":"Fel e-post eller lösenord.", "auth/invalid-email":"Ogiltig e-postadress.",
+  "auth/too-many-requests":"För många försök. Vänta en stund och försök igen.",
+  "auth/network-request-failed":"Ingen kontakt med servern. Kontrollera nätverket.",
+  "auth/user-disabled":"Kontot är avstängt."
+};
+
+async function start(){
+  if(!FIREBASE_CONFIG.apiKey){ lmsg("Firebase-uppgifterna saknas i filen (FIREBASE_CONFIG)."); $("#lbtn").disabled = true; return; }
+  const V = "10.12.2";
+  const {initializeApp} = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+  const A = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+  const F = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+  const app = initializeApp(FIREBASE_CONFIG);
+  const auth = A.getAuth(app);
+  // long polling: fungerar även bakom brandväggar/proxyer som stoppar Firestores vanliga strömmande anslutning
+  const db = F.initializeFirestore(app, {experimentalForceLongPolling: true});
+  const col = F.collection(db, COLLECTION);
+  let unsub = null;
+
+  $("#lform").addEventListener("submit", async e => {
+    e.preventDefault(); lmsg(""); $("#lbtn").disabled = true;
+    try{ await A.signInWithEmailAndPassword(auth, $("#lmail").value.trim(), $("#lpw").value); }
+    catch(err){ lmsg(AUTH_ERR[err.code] || "Inloggningen misslyckades (" + err.code + ")."); }
+    $("#lbtn").disabled = false;
+  });
+  $("#lforgot").onclick = async () => {
+    const mail = $("#lmail").value.trim();
+    if(!mail){ lmsg("Skriv din e-postadress först."); return; }
+    try{ await A.sendPasswordResetEmail(auth, mail); lmsg("Ett mejl för att välja nytt lösenord har skickats.", true); }
+    catch(err){ lmsg(AUTH_ERR[err.code] || "Det gick inte att skicka mejlet (" + err.code + ")."); }
+  };
+  $("#bLogout").onclick = () => A.signOut(auth);
+
+  A.onAuthStateChanged(auth, user => {
+    if(unsub){ unsub(); unsub = null; }
+    if(!user){
+      YEARS = {}; document.body.classList.add("locked"); $("#login").hidden = false; $("#lpw").value = "";
+      return;
+    }
+    document.body.classList.remove("locked"); $("#login").hidden = true;
+    $("#who").textContent = user.email; status("Hämtar …");
+    let gotServer = false;
+    setTimeout(() => { if(!gotServer) status("Ingen kontakt med databasen – kontrollera nätverket och ladda om sidan", true); }, 20000);
+    unsub = F.onSnapshot(col, async snap => {
+      if(!snap.metadata.fromCache) gotServer = true;
+      if(snap.metadata.fromCache && snap.empty){ status("Ansluter till databasen …"); return; }
+      YEARS = {}; snap.forEach(d => YEARS[d.id] = d.data());
+      render();
+      if(!snap.metadata.hasPendingWrites) status("Sparat");
+    }, err => status(err.code === "permission-denied" ? "Saknar behörighet till datan" : "Fel: " + err.code, true));
+  });
+
+  write = async (year, patch) => {
+    merge(YEARS[String(year)] ||= {}, patch);
+    status("Sparar …");
+    try{ await F.setDoc(F.doc(db, COLLECTION, String(year)), patch, {merge:true}); status("Sparat"); }
+    catch(err){ status(err.code === "permission-denied" ? "Ändringen sparades inte – saknar behörighet" : "Kunde inte spara: " + err.code, true); }
+  };
+}
+start().catch(err => { console.error(err); lmsg("Kunde inte ansluta till Firebase. Kontrollera nätverket."); });
+</script>
+</body>
+</html>
