@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nyckeltal</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
   :root{
     --navy:#00335F; --navy-line:#2B5684; --sec:#E5ECF5; --sec-line:#C5D2E2;
@@ -41,6 +42,45 @@
   td.lbl{background:var(--lbl);min-width:220px}
   td.num{background:var(--num);text-align:right;min-width:78px;font-variant-numeric:tabular-nums;white-space:nowrap}
   td.num.neg{color:#C8102E}
+  .goal-tooltip{
+    display:grid;position:fixed;z-index:30;
+    --goal-column-gap:18px;
+    grid-template-columns:auto auto;column-gap:var(--goal-column-gap);row-gap:5px;
+    padding:11px 15px;border-radius:10px;background:#000;color:#fff;
+    box-shadow:0 5px 16px rgba(0,0,0,.2);
+    font-size:13px;font-weight:normal;line-height:1.35;pointer-events:none;
+    text-align:left;white-space:nowrap;
+    opacity:0;visibility:hidden;transform:translateY(6px);
+    transition:opacity .16s ease,transform .16s ease,visibility 0s linear .16s
+  }
+  .goal-tooltip.is-visible{
+    opacity:1;visibility:visible;transform:translateY(0);
+    transition:opacity .16s ease,transform .16s ease
+  }
+  @media (prefers-reduced-motion:reduce){.goal-tooltip,.goal-tooltip.is-visible{transition:none}}
+  .goal-tooltip .goal-value{text-align:right}
+  .goal-tooltip .goal-waiting{text-align:center;transform:translateX(calc(var(--goal-column-gap) / 2))}
+  .goal-tooltip .goal-heading{grid-column:1 / -1;font-weight:700;margin-bottom:3px}
+  .goal-tooltip.is-visible.is-editable{pointer-events:auto}
+  .goal-tooltip.is-editable{padding-bottom:24px}
+  .goal-tooltip.is-editable::after{
+    content:"";position:absolute;top:100%;left:0;width:100%;height:20px
+  }
+  .goal-tooltip.is-editable.is-below::after{top:auto;bottom:100%;height:8px}
+  .goal-edit{
+    position:absolute;z-index:1;bottom:0;left:50%;transform:translate(-50%,50%);
+    display:grid;place-items:center;
+    width:45px;height:45px;padding:0;border:0;border-radius:50%;
+    background:#000;color:#fff;font-size:19px;line-height:1
+  }
+  .goal-edit svg{display:block;width:29px;height:29px;overflow:visible}
+  .goal-edit-face{fill:#19763d}
+  .goal-edit:hover,.goal-edit:focus-visible{background:#000;color:#fff}
+  .goal-edit:hover svg,.goal-edit:focus-visible svg{transform:scale(calc(33 / 29))}
+  .goal-edit:hover .goal-edit-face,.goal-edit:focus-visible .goal-edit-face{fill:#238849}
+  @media (prefers-reduced-motion:no-preference){
+    .goal-edit svg{transition:transform .15s ease}
+  }
 
 
   #modal{position:fixed;inset:0;background:rgba(10,25,45,.45);z-index:50;display:flex;align-items:center;justify-content:center}
@@ -48,6 +88,12 @@
   .box{background:#fff;border-radius:10px;padding:24px 26px;max-width:860px;width:calc(100% - 40px);
     max-height:calc(100vh - 40px);overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.25)}
   .box h2{margin:0 0 14px;font-size:20px;color:var(--navy)}
+  .box.about{position:relative;max-width:520px}
+  .box.about h2{padding-right:34px}
+  .about-close{
+    position:absolute;top:12px;right:12px;width:32px;height:32px;
+    padding:0;border:0;background:transparent;font-size:24px;line-height:1
+  }
   .box p{font-size:14px;line-height:1.5}
   .box .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
   .exp{display:grid;grid-template-columns:260px 1fr;gap:24px}
@@ -63,7 +109,9 @@
   #status{font-size:12px;color:#6A7C90}
   #status.err{color:#C8102E;font-weight:bold}
   td.num.ed, #pu.ed{cursor:pointer}
-  td.num.ed:hover, #pu.ed:hover{background:#FFF6DD!important;box-shadow:inset 0 0 0 1px #E9C46A}
+  td.num.ed:hover, #pu.ed:hover, td[data-goal-tooltip]:hover{
+    background:#FFF6DD!important;box-shadow:inset 0 0 0 1px #E9C46A
+  }
   #pu{border-radius:3px}
   td.num.locked{cursor:default}
 
@@ -96,7 +144,8 @@
   .edit .foot button.primary:disabled{background:#9DB0C4;border-color:#9DB0C4;opacity:1}
   .foot .ph{color:#A0A8B3;font-style:italic}
   td.num:empty::after{content:"\200B"}
-  body.locked header.bar .nav, body.locked #bExport, body.locked #user, body.locked .sheet{display:none}
+  body.locked header.bar .nav, body.locked #bExport, body.locked #bAbout,
+  body.locked #user, body.locked .sheet{display:none}
   #login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#E9EDF2;z-index:40}
   #login[hidden]{display:none}
   #login form{background:#fff;padding:34px 36px 28px;border-radius:10px;box-shadow:0 4px 24px rgba(0,30,60,.12);width:340px}
@@ -104,13 +153,12 @@
   #login label{display:block;font-size:13px;color:#456;margin:12px 0 4px}
   #login input{width:100%;font:inherit;font-size:15px;padding:9px 10px;border:1px solid #C3CCD8;border-radius:6px}
   #login button.primary{width:100%;margin-top:20px;padding:10px;font-size:15px}
-  #login .link{background:none;border:none;color:#0B4478;text-decoration:underline;padding:0;margin-top:14px;font-size:13px}
   #lmsg{font-size:13px;margin:12px 0 0;min-height:18px;color:#C8102E}
   #lmsg.ok{color:#2E7D32}
   /* markering av redigerbara kolumner */
   .tablewrap{position:relative;padding:4px 4px 6px;margin:0 -4px}
-  .edframe{position:absolute;pointer-events:none;border:2.5px solid #F2A93B;border-radius:7px;
-    box-shadow:0 0 0 4px rgba(242,169,59,.16)}
+  .edframe{position:absolute;pointer-events:none;border:2.5px solid;border-radius:7px}
+  .edframe{border-color:#F2A93B;box-shadow:0 0 0 4px rgba(242,169,59,.16)}
   td.num.ed{background:#FFFCF4}
   thead tr:nth-child(2) th{position:relative}
   /* raddialog: tre värden som kort */
@@ -156,9 +204,62 @@
   .row3 .dots i.on{background:#2E7D32}
   .row3 .foot .btns2{display:flex;gap:8px}
   @media (max-width:640px){.row3 .cards{grid-template-columns:1fr}}
+#screenBlocker {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: #2f2f2f;
+  color: #ffffff;
+  z-index: 99999;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 30px;
+  text-align: center;
+  box-sizing: border-box;
+}
+#screenBlocker i {
+  font-size: 48px;
+  color: #f28c28;
+  margin-bottom: 20px;
+}
+#screenBlocker h2 {
+  font-size: 24px;
+  margin: 0 0 12px 0;
+  letter-spacing: -0.02em;
+}
+#screenBlocker p {
+  font-size: 16px;
+  color: #ccc;
+  margin: 0;
+  max-width: 400px;
+  line-height: 1.5;
+}
+
+/* Aktiveras för skärmar mindre än 1024px (täcker mobiler och de flesta surfplattor i stående läge) */
+@media (max-width: 1024px) {
+  #screenBlocker {
+    display: flex;
+  }
+  body {
+    overflow: hidden !important;
+  }
+}
+#screenBlocker {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
 </style>
 </head>
 <body class="locked">
+<!-- BLOCKERARE FÖR SMÅ SKÄRMAR -->
+<div id="screenBlocker">
+  <i class="fa-solid fa-display"></i>
+  <h2>Skärmen är för liten</h2>
+  <p>Denna sida är ej avsedd för mobiltelefoner och surfplattor (tablets). Vänligen använd en större skärm.</p>
+</div>
 
 <header class="bar">
   <span class="name">Nyckeltal</span>
@@ -168,6 +269,7 @@
     <button id="next" title="Nästa år (→)">›</button>
   </div>
   <button class="primary" id="bExport">Exportera</button>
+  <button type="button" id="bAbout" aria-haspopup="dialog">Om denna sida</button>
   <div id="user"><span id="status"></span><span id="who"></span><button id="bLogout">Logga ut</button></div>
 </header>
 
@@ -179,7 +281,6 @@
     <label for="lpw">Lösenord</label>
     <input id="lpw" type="password" autocomplete="current-password" required>
     <button class="primary" type="submit" id="lbtn">Logga in</button>
-    <button class="link" type="button" id="lforgot">Glömt lösenordet?</button>
     <p id="lmsg"></p>
   </form>
 </div>
@@ -190,6 +291,7 @@
   <div class="foot" id="foot"></div>
 </div>
 
+<div id="goalTooltip" class="goal-tooltip" role="tooltip"></div>
 <div id="modal" hidden></div>
 
 <script type="module">
@@ -273,11 +375,96 @@ const isNeg = v => /^-\d/.test(v ?? "");
 function fmt(v){
   const m = /^(-?)(\d+)(,\d+)?$/.exec(v ?? "");
   if(!m) return v ?? "";
-  return (m[1] ? "-" : "") + m[2].replace(/\B(?=(\d{3})+(?!\d))/g, " ") + (m[3] || "");
+  return (m[1] ? "-" : "") + m[2].replace(/\B(?=(\d{3})+(?!\d))/g, " ") + (m[3] || "");
 }
+
+function renderGoalTooltip(column, key, isEconomy){
+  const heading = isEconomy ? '<strong class="goal-heading">OBS! Anges i tusentals kronor</strong>' : "";
+  const yearData = yd(column.year);
+  const numberPattern = /^-?\d+(,\d+)?$/;
+
+  const goalText = norm(yearData.mal?.[key]);
+  const outcomeText = norm(yearData.utfall?.[key]);
+  const toNumber = text => numberPattern.test(text) ? Number(text.replace(",", ".")) : NaN;
+  const target = toNumber(goalText);
+  const actual = toNumber(outcomeText);
+  if(!Number.isFinite(actual)) return '<span class="goal-waiting">Inväntar utfall.</span>';
+  const difference = actual - target;
+
+  const signed = (value, decimals) => {
+    const rounded = Number(value.toFixed(decimals));
+    return (rounded > 0 ? "+" : "") + fmt((rounded === 0 ? 0 : value).toFixed(decimals).replace(".", ","));
+  };
+  const decimals = Math.max(goalText.split(",")[1]?.length ?? 0, outcomeText.split(",")[1]?.length ?? 0);
+  const percent = target === 0 ? NaN : difference / Math.abs(target) * 100;
+  const relativeDifference = Number.isFinite(percent) ? signed(percent, 1) + " %" : "–";
+  const absoluteDifference = Number.isFinite(difference) ? signed(difference, Math.min(decimals, 20)) : "–";
+  return `${heading}<span>Mål:</span><span class="goal-value">${Number.isFinite(target) ? esc(fmt(goalText)) : "–"}</span>
+    <span>Utfall:</span><span class="goal-value">${esc(fmt(outcomeText))}</span>
+    <span>Avvikelse absoluta tal:</span><span class="goal-value">${absoluteDifference}</span>
+    <span>Avvikelse procent:</span><span class="goal-value">${relativeDifference}</span>`;
+}
+
+/* Tooltipen ligger utanför tabellen och placeras mot målcellen. */
+const goalTooltip = $("#goalTooltip");
+let activeTooltipCell = null;
+function hideGoalTooltip(){
+  activeTooltipCell = null;
+  goalTooltip.classList.remove("is-visible");
+}
+
+function showGoalTooltip(event){
+  if(event.target.closest("#goalTooltip")){
+    if(event.target.closest(".goal-edit")) editTooltipCell(activeTooltipCell);
+    return;
+  }
+  const cell = event.target.closest("td[data-goal-tooltip]");
+  if(!cell || cell === activeTooltipCell){ hideGoalTooltip(); return; }
+  activeTooltipCell = cell;
+  const editable = canEdit(Number(cell.dataset.k));
+  goalTooltip.innerHTML = cell.dataset.goalTooltip;
+  goalTooltip.classList.toggle("is-editable", editable);
+  if(editable){
+    goalTooltip.insertAdjacentHTML("beforeend", `
+      <button class="goal-edit" type="button" aria-label="Redigera">
+        <svg viewBox="0 0 29 29" aria-hidden="true" focusable="false">
+          <circle cx="14.5" cy="14.5" r="14.5" fill="none" stroke="#F2A93B" stroke-opacity=".16" stroke-width="8"/>
+          <circle class="goal-edit-face" cx="14.5" cy="14.5" r="13.25" stroke="#F2A93B" stroke-width="2.5"/>
+          <path d="M9 20l1-4 8-8 3 3-8 8-4 1zm7-10 3 3" fill="none" stroke="#fff"
+            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>`);
+  }
+  const cellRect = cell.getBoundingClientRect();
+  const width = goalTooltip.offsetWidth;
+  const centered = cellRect.left + (cellRect.width - width) / 2;
+  const above = cellRect.top - goalTooltip.offsetHeight - (editable ? 20 : 8);
+  const below = editable && above < 8;
+  goalTooltip.classList.toggle("is-below", below);
+  goalTooltip.style.top = (below ? cellRect.bottom + 8 : above) + "px";
+  goalTooltip.style.left = Math.max(8, Math.min(centered, window.innerWidth - width - 8)) + "px";
+  goalTooltip.classList.add("is-visible");
+}
+
+document.addEventListener("click", showGoalTooltip);
+$("#t").addEventListener("mouseout", event => {
+  if(activeTooltipCell?.contains(event.target) && !activeTooltipCell.contains(event.relatedTarget)){
+    if(goalTooltip.classList.contains("is-editable") && goalTooltip.contains(event.relatedTarget)) return;
+    hideGoalTooltip();
+  }
+});
+goalTooltip.addEventListener("mouseleave", event => {
+  if(!activeTooltipCell?.contains(event.relatedTarget)) hideGoalTooltip();
+});
+document.addEventListener("keydown", event => {
+  if(event.key === "Escape") hideGoalTooltip();
+});
+window.addEventListener("scroll", hideGoalTooltip, {passive:true});
+window.addEventListener("resize", hideGoalTooltip);
 
 /* ============ Rendering ============ */
 function render(){
+  hideGoalTooltip();
   buildView();
   $("#yr").textContent = "VP " + PY;
   $("#prev").disabled = PY <= MIN_PY;
@@ -293,8 +480,13 @@ function render(){
     h += `<tr class="sec"><td colspan="${n+1}">${esc(s.title)}</td></tr>`;
     s.rows.forEach(r => {
       h += `<tr class="row"><td class="lbl">${esc(r.label)}</td>`;
-      r.values.forEach((v,k) => { const ok = canEdit(k);
-        h += `<td class="num ${ok ? "ed" : "locked"}${isNeg(v)?" neg":""}" data-key="${r.key}" data-k="${k}"${ok ? ' title="Klicka för att ändra"' : ""}>${esc(fmt(v))}</td>`; });
+      r.values.forEach((v,k) => {
+        const ok = canEdit(k);
+        const tooltip = ok || /^-?\d+(,\d+)?$/.test(norm(v))
+          ? renderGoalTooltip(cm[k], r.key, s.title === "Ekonomi (kkr)") : "";
+        const tooltipAttrs = tooltip ? ` tabindex="0" aria-describedby="goalTooltip" data-goal-tooltip="${esc(tooltip)}"` : "";
+        h += `<td class="num ${ok ? "ed" : "locked"}${isNeg(v) ? " neg" : ""}" data-key="${r.key}" data-k="${k}"${tooltipAttrs}${ok && !tooltip ? ' title="Klicka för att ändra"' : ""}>${esc(fmt(v))}</td>`;
+      });
       h += '</tr>';
     });
   });
@@ -328,15 +520,15 @@ function renderFoot(){
 /* ============ Redigering – alltid med bekräftelse ============ */
 const FIELD_NAME = {utfall:"Utfall", mal:"Mål", prognos:"Prognos"};
 T_click();
+function editTooltipCell(cell){
+  if(!cell || !canEdit(Number(cell.dataset.k))) return;
+  const key = cell.dataset.key;
+  const section = STRUCT.find(s => s.rows.some(r => r[0] === key));
+  const label = section.rows.find(r => r[0] === key)[1];
+  hideGoalTooltip();
+  rowDialog(key, section.title, label, Number(cell.dataset.k));
+}
 function T_click(){
-  $("#t").addEventListener("click", e => {
-    const td = e.target.closest("td.num.ed"); if(!td) return;
-    const c = colMap(PY)[+td.dataset.k], key = td.dataset.key;
-    const sec = STRUCT.find(s => s.rows.some(r => r[0] === key)), label = sec.rows.find(r => r[0] === key)[1];
-    const cur = ((yd(c.year)[c.field] || {})[key]) ?? "";
-    if(!canEdit(+td.dataset.k)) return;   // låst
-    rowDialog(key, sec.title, label, +td.dataset.k);
-  });
   $("#foot").addEventListener("click", e => {
     if(!e.target.closest("#pu.ed")) return;
     const cur = yd(PY-1).prognosUtford || "";
@@ -527,7 +719,13 @@ document.addEventListener("keydown", e => {
 
 /* ============ Modal ============ */
 function modal(html, ready){ const m = $("#modal"); m.innerHTML = `<div class="box">${html}</div>`; m.hidden = false; ready && ready(m); }
-function closeModal(){ $("#modal").hidden = true; $("#modal").innerHTML = ""; }
+function closeModal(){
+  const m = $("#modal");
+  const wasAbout = m.querySelector("#aboutTitle");
+  m.hidden = true;
+  m.innerHTML = "";
+  if(wasAbout) $("#bAbout").focus();
+}
 window.closeModal = closeModal;
 $("#modal").addEventListener("mousedown", e => { if(e.target.id === "modal") closeModal(); });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("#modal").hidden) closeModal(); });
@@ -710,6 +908,20 @@ function download(blob, name){
 
 /* ============ Exportdialog ============ */
 let EXP = {fmt:"pdf", mode:"page", foot:true, dpi:300};
+$("#bAbout").onclick = () => {
+  modal(`<section role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <button type="button" class="about-close" id="closeAbout" aria-label="Stäng">×</button>
+    <h2 id="aboutTitle">Om denna sida</h2>
+    <p>På denna sida visas Kulturens nyckeltal, dvs. de mätetal vi använder för att analysera, värdera och följa upp vår utveckling och ekonomi. Utformningen är exakt densamma som i våra verksamhetsplaner. Vyn ”VP 2027” visar till exempel den tabell som används i VP 2027.</p>
+    <p>Du kan klicka på cellerna och avläsa utfall, mål och avvikelser. Du kan också exportera en vy och använda den i exempelvis PowerPoint eller Word.</p>
+  </section>`, m => {
+    m.querySelector(".box").classList.add("about");
+    const close = m.querySelector("#closeAbout");
+    close.onclick = closeModal;
+    close.focus();
+  });
+};
+
 $("#bExport").onclick = () => {
   if(document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur();
   const chk = (n,v) => `<label><input type="radio" name="${n}" value="${v}" ${EXP[n]===v?"checked":""}> `;
@@ -810,12 +1022,6 @@ async function start(){
     catch(err){ lmsg(AUTH_ERR[err.code] || "Inloggningen misslyckades (" + err.code + ")."); }
     $("#lbtn").disabled = false;
   });
-  $("#lforgot").onclick = async () => {
-    const mail = $("#lmail").value.trim();
-    if(!mail){ lmsg("Skriv din e-postadress först."); return; }
-    try{ await A.sendPasswordResetEmail(auth, mail); lmsg("Ett mejl för att välja nytt lösenord har skickats.", true); }
-    catch(err){ lmsg(AUTH_ERR[err.code] || "Det gick inte att skicka mejlet (" + err.code + ")."); }
-  };
   $("#bLogout").onclick = () => A.signOut(auth);
 
   A.onAuthStateChanged(auth, user => {
