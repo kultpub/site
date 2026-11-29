@@ -20,9 +20,19 @@
   button:hover{background:#F0F4F9}
   button.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
   button.primary:hover{background:#0B4478}
-  .nav{display:flex;align-items:center;gap:4px;border:1px solid #C3CCD8;border-radius:8px;padding:2px}
+  #bAbout{padding-block:6.5px}
+  .nav{position:relative;display:flex;align-items:center;gap:4px;border:1px solid #C3CCD8;border-radius:8px;padding:2px}
   .nav button{border:none;font-size:18px;line-height:1;padding:4px 11px;color:var(--navy)}
   .nav .yr{font-weight:bold;color:var(--navy);min-width:74px;text-align:center;font-size:15px}
+  .view-hint{
+    position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);
+    padding:9px 12px;border-radius:8px;background:#000;color:#fff;
+    box-shadow:0 5px 16px rgba(0,0,0,.2);font-size:13px;white-space:nowrap
+  }
+  .view-hint::before{
+    content:"";position:absolute;bottom:100%;left:50%;transform:translateX(-50%);
+    border:6px solid transparent;border-bottom-color:#000
+  }
   .sep{width:1px;height:24px;background:#D3DAE3;margin:0 4px}
 
   .sheet{background:#fff;max-width:1060px;margin:22px auto 60px;padding:44px 56px 40px 56px;
@@ -266,6 +276,7 @@
   <div class="nav">
     <button id="prev" title="Föregående år (←)">‹</button>
     <span class="yr" id="yr"></span>
+    <span class="view-hint" id="viewHint" role="status" hidden>Växla vy här till annan verksamhetsplan.</span>
     <button id="next" title="Nästa år (→)">›</button>
   </div>
   <button class="primary" id="bExport">Exportera</button>
@@ -286,7 +297,7 @@
 </div>
 
 <div class="sheet">
-  <h1>Nyckeltal</h1>
+  <h1 id="sheetTitle">Nyckeltal</h1>
   <div class="tablewrap" id="tw"><table id="t"></table></div>
   <div class="foot" id="foot"></div>
 </div>
@@ -463,10 +474,38 @@ window.addEventListener("scroll", hideGoalTooltip, {passive:true});
 window.addEventListener("resize", hideGoalTooltip);
 
 /* ============ Rendering ============ */
+const viewHint = $("#viewHint");
+const screenBlocked = window.matchMedia("(max-width: 1024px)");
+const viewHintKey = "nyckeltal.viewHintSeen";
+let viewHintSeen = false;
+
+function showViewHint(){
+  if(!D || viewHintSeen || screenBlocked.matches || document.body.classList.contains("locked")) return;
+  viewHintSeen = true;
+  try{
+    if(sessionStorage.getItem(viewHintKey)) return;
+    sessionStorage.setItem(viewHintKey, "1");
+  }catch{
+    // Lokala filer kan sakna åtkomst till sessionslagring.
+  }
+  viewHint.hidden = false;
+}
+function hideViewHint(){ viewHint.hidden = true; }
+screenBlocked.addEventListener("change", () => {
+  if(screenBlocked.matches) hideViewHint();
+  else showViewHint();
+});
+document.addEventListener("pointerdown", hideViewHint);
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape" || e.key === "ArrowLeft" || e.key === "ArrowRight") hideViewHint();
+});
+
 function render(){
   hideGoalTooltip();
   buildView();
-  $("#yr").textContent = "VP " + PY;
+  const viewLabel = "VP " + PY;
+  $("#yr").textContent = viewLabel;
+  $("#sheetTitle").textContent = "Nyckeltal i " + viewLabel;
   $("#prev").disabled = PY <= MIN_PY;
   $("#next").disabled = PY >= MAX_PY;
   const n = ncols(), cm = colMap(PY);
@@ -494,6 +533,7 @@ function render(){
   $("#t").innerHTML = h;
   renderFoot();
   drawFrames();
+  showViewHint();
 }
 
 /* Inramning av de kolumner som går att redigera */
@@ -1027,6 +1067,7 @@ async function start(){
   A.onAuthStateChanged(auth, user => {
     if(unsub){ unsub(); unsub = null; }
     if(!user){
+      hideViewHint();
       YEARS = {}; document.body.classList.add("locked"); $("#login").hidden = false; $("#lpw").value = "";
       return;
     }
