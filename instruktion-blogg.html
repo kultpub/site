@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Från historisk person till berättelse – blogginlägg</title>
+  <meta name="description" content="Skrivhandledning för studenter som ska skriva blogginlägg om historiska personer.">
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f5f0;
+      --panel: #ffffff;
+      --panel-soft: #fbfaf7;
+      --text: #20201d;
+      --muted: #64615b;
+      --line: #ded9cf;
+      --accent: #0d6f73;
+      --accent-strong: #064f54;
+      --example: #f1ece1;
+      --shadow: 0 24px 70px rgba(32, 32, 29, 0.12);
+      --radius: 8px;
+      --content: min(100% - 40px, 920px);
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body.dark {
+      color-scheme: dark;
+      --bg: #151615;
+      --panel: #20211f;
+      --panel-soft: #191a19;
+      --text: #f2eee5;
+      --muted: #beb8ad;
+      --line: #393a35;
+      --accent: #76c7c5;
+      --accent-strong: #a5e5e0;
+      --example: #2a2a26;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.32);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    html {
+      scroll-behavior: smooth;
+      scrollbar-gutter: stable;
+      overflow-y: scroll;
+    }
+    body {
+      margin: 0;
+      padding-top: 74px;
+      background:
+        linear-gradient(180deg, rgba(13, 111, 115, 0.08), transparent 420px),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 17px;
+      line-height: 1.68;
+      overflow-x: hidden;
+      transition: background-color 240ms ease, color 240ms ease;
+    }
+    a {
+      color: var(--accent);
+      text-decoration-thickness: 0.09em;
+      text-underline-offset: 0.18em;
+    }
+    a:hover {
+      color: var(--accent-strong);
+    }
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      backdrop-filter: blur(18px);
+      background: color-mix(in srgb, var(--bg) 84%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+    }
+    body.menu-open .topbar {
+      z-index: 60;
+      pointer-events: none;
+      background: transparent;
+      border-bottom-color: transparent;
+      backdrop-filter: none;
+    }
+    .topbar-inner {
+      width: var(--content);
+      margin: 0 auto;
+      min-height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .site-title {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      margin: 0;
+      overflow: hidden;
+      color: var(--text);
+      font-family: var(--serif);
+      font-size: clamp(1.08rem, 2vw, 1.28rem);
+      font-weight: 600;
+      line-height: 1.1;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 0 0 auto;
+    }
+    body.menu-open .site-title,
+    body.menu-open .theme-toggle {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .theme-toggle {
+      position: relative;
+      width: 68px;
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color 180ms ease, background-color 180ms ease;
+    }
+    .theme-toggle i {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.84rem;
+      pointer-events: none;
+    }
+    .theme-toggle .fa-sun {
+      left: 11px;
+      color: #b87910;
+    }
+    .theme-toggle .fa-moon {
+      right: 11px;
+      color: #6d7786;
+    }
+    .theme-toggle::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+      transition: transform 220ms ease, background-color 180ms ease;
+    }
+    body.dark .theme-toggle::after {
+      transform: translateX(32px);
+    }
+    .hamburger {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--panel);
+      cursor: pointer;
+    }
+    body.menu-open .hamburger {
+      pointer-events: auto;
+    }
+    .hamburger-lines {
+      position: relative;
+      width: 19px;
+      height: 14px;
+    }
+    .hamburger-lines span {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      border-radius: 999px;
+      background: var(--text);
+      transition: transform 220ms ease, opacity 160ms ease, top 220ms ease;
+    }
+    .hamburger-lines span:nth-child(1) { top: 0; }
+    .hamburger-lines span:nth-child(2) { top: 6px; }
+    .hamburger-lines span:nth-child(3) { top: 12px; }
+    body.menu-open .hamburger-lines span:nth-child(1) {
+      top: 6px;
+      transform: rotate(45deg);
+    }
+    body.menu-open .hamburger-lines span:nth-child(2) {
+      opacity: 0;
+      transform: translateX(5px);
+    }
+    body.menu-open .hamburger-lines span:nth-child(3) {
+      top: 6px;
+      transform: rotate(-45deg);
+    }
+    .scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(0, 0, 0, 0.32);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease;
+    }
+    body.menu-open .scrim {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 40;
+      width: min(86vw, 370px);
+      height: 100dvh;
+      padding: 30px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      transform: translateX(105%);
+      transition: transform 260ms cubic-bezier(.2, .8, .2, 1);
+      overflow-y: auto;
+    }
+    body.menu-open .drawer {
+      transform: translateX(0);
+    }
+    .drawer h2 {
+      margin: 0 0 18px;
+      font-family: var(--serif);
+      font-size: 1.55rem;
+      line-height: 1.15;
+    }
+    .drawer-group {
+      margin-top: 26px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+    }
+    .drawer-label {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+    .drawer nav,
+    .link-list {
+      display: grid;
+      gap: 4px;
+    }
+    .drawer a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 9px 0;
+      color: var(--text);
+      text-decoration: none;
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    }
+    .drawer a:hover {
+      color: var(--accent-strong);
+    }
+    .drawer i {
+      color: var(--accent);
+      font-size: 0.84rem;
+    }
+    .hero {
+      width: var(--content);
+      margin: 0 auto;
+      padding: clamp(54px, 9vw, 98px) 0 clamp(34px, 6vw, 62px);
+    }
+    .eyebrow {
+      margin: 0 0 15px;
+      color: var(--accent-strong);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 820px;
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(2.55rem, 6.2vw, 5.35rem);
+      font-weight: 500;
+      line-height: 0.98;
+      letter-spacing: 0;
+    }
+    .intro {
+      max-width: 720px;
+      margin: 28px 0 0;
+      color: var(--muted);
+      font-size: clamp(1.05rem, 2.2vw, 1.24rem);
+      line-height: 1.58;
+    }
+    .quote-block {
+      max-width: 75%;
+      margin: 28px 0 0;
+      padding: 16px 20px;
+      border-left: 3px solid var(--accent);
+      background: var(--panel-soft);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      font-family: var(--serif);
+      font-size: 1.3rem;
+      color: var(--text);
+      font-style: italic;
+    }
+    .quote-block span {
+      display: block;
+      margin-top: 6px;
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      font-style: normal;
+      color: var(--muted);
+    }
+    main {
+      width: var(--content);
+      margin: 0 auto;
+      padding-bottom: 76px;
+    }
+    .content-shell {
+      display: grid;
+      gap: 18px;
+    }
+    section {
+      scroll-margin-top: 96px;
+      padding: clamp(24px, 4vw, 38px);
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+    }
+    section h2 {
+      margin: 0 0 13px;
+      font-family: var(--serif);
+      font-size: clamp(1.55rem, 2.6vw, 2rem);
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+    p {
+      margin: 0 0 16px;
+    }
+    p:last-child,
+    ul:last-child {
+      margin-bottom: 0;
+    }
+    ul {
+      margin: 12px 0 0;
+      padding-left: 1.35rem;
+    }
+    li {
+      margin: 8px 0;
+      padding-left: 0.25rem;
+    }
+    /* Extra luft och ordning för ingångarnas listpunkter */
+    #ingangar ul li {
+      margin-bottom: 24px;
+    }
+    #ingangar ul li:last-child {
+      margin-bottom: 0;
+    }
+    strong {
+      font-weight: 760;
+    }
+    em {
+      font-style: italic;
+    }
+    .example {
+	  max-width: 75%;
+      margin: 18px 0 0;
+      padding: 18px 18px 18px 20px;
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      background: var(--example);
+    }
+    .example-label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--accent-strong);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+    .example p,
+    .example blockquote {
+      margin: 10px 0 0;
+      color: var(--text);
+      font-family: var(--serif);
+      font-size: 1.18rem;
+      line-height: 1.5;
+    }
+    .footer {
+      width: var(--content);
+      margin: 0 auto;
+      padding: 0 0 54px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      text-align: center;
+    }
+    @media (max-width: 720px) {
+      :root {
+        --content: min(100% - 24px, 920px);
+      }
+      body {
+        font-size: 16px;
+        padding-top: 64px;
+      }
+      .topbar-inner {
+        min-height: 64px;
+      }
+      .site-title {
+        max-width: 46vw;
+        font-size: 1rem;
+      }
+      .theme-toggle {
+        width: 62px;
+        height: 34px;
+      }
+      body.dark .theme-toggle::after {
+        transform: translateX(28px);
+      }
+      .theme-toggle::after {
+        width: 24px;
+        height: 24px;
+      }
+      .hero {
+        padding-top: 48px;
+      }
+      section {
+        padding: 23px 18px;
+      }
+      .drawer {
+        padding: 24px;
+      }
+      .quote-block {
+        max-width: 100%;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <p class="site-title">Att skriv ett blogginlägg</p>
+      <div class="actions">
+        <button class="theme-toggle" type="button" id="themeToggle" aria-label="Växla mörkt läge" aria-pressed="false">
+          <i class="fa-solid fa-sun" aria-hidden="true"></i>
+          <i class="fa-solid fa-moon" aria-hidden="true"></i>
+        </button>
+        <button class="hamburger" type="button" id="menuToggle" aria-label="Öppna meny" aria-expanded="false" aria-controls="drawer">
+          <span class="hamburger-lines" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="scrim" id="scrim" hidden></div>
+
+  <aside class="drawer" id="drawer" aria-label="Sidomeny" aria-hidden="true">
+    <h2>Innehåll</h2>
+    <nav aria-label="Navigationslänkar">
+      <a href="#introduktion">Vad ska ett blogginlägg innehålla? <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <a href="#sec-1-ber-tta-livet-fr-n-b-rjan-till-slut">1. Berätta livet – från början till slut <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <a href="#sec-2-tre-gonblick-ur-ett-liv">2. Tre ögonblick ur ett liv <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <a href="#sec-3-b-rja-med-en-scen">3. Börja med en scen <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <a href="#sec-4-b-rja-med-musiken">4. Börja med musiken <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <a href="#sec-5-f-rem-let-ber-ttar-historien">5. Föremålet berättar historien <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <a href="#sec-6-platsen-d-r-musikern-levde">6. Platsen där musikern levde <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <a href="#sec-7-personen-genom-andras-gon">7. Personen genom andras ögon <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <a href="#sec-8-fr-n-d-tid-till-nutid">8. Från dåtid till nutid <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <a href="#sec-9-b-rja-med-n-got-ov-ntat">9. Börja med något oväntat <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <a href="#sec-10-l-t-en-k-lla-ppna-ber-ttelsen">10. Låt en källa öppna berättelsen <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <a href="#sec-hitta-en-bra-ing-ng">Hitta en bra ingång <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <a href="#sec-t-nk-som-en-bloggare">Tänk som en bloggare <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <a href="#sec-t-nk-p-k-llorna">Tänk på källorna <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </nav>
+  </aside>
+
+  <div id="top" class="hero">
+    <p class="eyebrow">Skrivhandledning för kulturhistoriska blogginlägg</p>
+    <h1>Från historisk person till berättelse</h1>
+    <p>Att skriva om en historisk person handlar inte bara om att samla fakta om när personen föddes, var hen bodde och vad hen gjorde. Ett bra blogginlägg ska också <strong>berätta något</strong>. Det ska väcka nyfikenhet och hjälpa läsaren att förstå vem personen var och vilken värld hen levde i.
+I det här projektet ska du skriva ett blogginlägg om en folkmusiker från södra Sverige. Du behöver därför välja ut det som är mest intressant och relevant – du behöver inte berätta hela personens liv.
+Tänk på blogginlägget som en möjlighet att svara på en fråga:
+<strong>Vad är det som gör just den här personen intressant att berätta om idag?</strong>
+Det finns många olika sätt att bygga upp ett blogginlägg. Här är några idéer som du kan använda som inspiration. Du behöver inte följa någon av modellerna exakt – kombinera gärna olika idéer och hitta en struktur som passar just din person och ditt material.</p>
+    <div class="quote-block">
+      ”Vad vill jag att läsaren ska vara nyfiken på när hen börjar läsa – och vad vill jag att läsaren ska ha förstått när hen har läst klart?”
+    </div>
+  </div>
+
+  <main>
+    <div class="content-shell">
+      <section id="introduktion">
+        <h2>Vad ska ett blogginlägg innehålla?</h2>
+        <p>Ett blogginlägg kan till exempel innehålla:</p>
+<ul>
+<li>en <strong>rubrik</strong> som väcker nyfikenhet</li>
+<li>en <strong>inledning</strong> som fångar läsarens intresse</li>
+<li>en tydlig berättelse eller fråga som för texten framåt</li>
+<li><strong>mellanrubriker</strong> som hjälper läsaren att följa med</li>
+<li>historiska fakta och sammanhang</li>
+<li>exempel från personens liv</li>
+<li>bilder, fotografier eller andra historiska källor</li>
+<li>korta förklaringar av sådant som kan vara främmande för en nutida läsare</li>
+<li>en <strong>avslutning</strong> som knyter ihop berättelsen</li>
+</ul>
+<p>Kom ihåg att du skriver för en läsare som kanske <strong>inte vet någonting om personen från början</strong>. Förklara därför det som behövs för att läsaren ska kunna följa med.</p>
+<hr/>
+      </section>
+      <section id="sec-1-ber-tta-livet-fr-n-b-rjan-till-slut">
+        <h2>1. Berätta livet – från början till slut</h2>
+        <h3>Passar för:</h3>
+<p>En person vars liv innehåller en tydlig utveckling eller flera viktiga händelser.
+Det enklaste sättet att bygga upp ett blogginlägg är att följa personen genom livet. Börja med uppväxten och gå sedan vidare till de händelser och erfarenheter som gjorde personen till den musiker hen blev.
+Du behöver däremot inte berätta allt kronologiskt. Välj ut de händelser som faktiskt hjälper läsaren att förstå personen.
+<strong>Exempel:</strong></p>
+<h3>Från bondpojke till spelman</h3>
+<ul>
+<li>Var och när föddes personen?</li>
+<li>Hur såg uppväxten ut?</li>
+<li>När kom personen i kontakt med musik?</li>
+<li>Vem lärde personen att spela?</li>
+<li>Hur utvecklades personen som musiker?</li>
+<li>Vilka platser och sammanhang spelade personen i?</li>
+<li>Vad hände senare i livet?</li>
+<li>Hur har personen blivit ihågkommen?</li>
+</ul>
+<p><strong>Tips:</strong> Hoppa gärna över perioder som inte är särskilt intressanta och lägg mer plats på de händelser som berättar något viktigt om personen.</p>
+<hr/>
+      </section>
+      <section id="sec-2-tre-gonblick-ur-ett-liv">
+        <h2>2. Tre ögonblick ur ett liv</h2>
+        <h3>Passar för:</h3>
+<p>När personens liv är långt eller när det finns mycket material att välja mellan.
+Du behöver inte berätta hela personens liv. Välj i stället ut <strong>tre ögonblick</strong> som tillsammans berättar något viktigt.
+Det kan exempelvis vara:
+<strong>Ögonblick 1 – Den första spelningen</strong>
+En händelse från personens ungdom som visar hur musikintresset började.
+<strong>Ögonblick 2 – När spelmannen blev känd</strong>
+Ett tillfälle då personen spelade på en större fest, dans eller spelmansstämma.
+<strong>Ögonblick 3 – Arvet efter musikern</strong>
+Hur personen kom att bli ihågkommen och vilken betydelse musiken fick efter personens död.
+Mellan de tre ögonblicken kan du hoppa flera år eller decennier. Det viktiga är att de tre delarna tillsammans skapar en berättelse.</p>
+<hr/>
+      </section>
+      <section id="sec-3-b-rja-med-en-scen">
+        <h2>3. Börja med en scen</h2>
+        <h3>Passar för:</h3>
+<p>När du har en särskilt intressant händelse, bild eller källa.
+Du behöver inte börja med:</p>
+<blockquote>
+<p>"Nils Andersson föddes år 1887 i..."</p>
+</blockquote>
+<p>Börja i stället mitt i en situation.
+Föreställ dig att läsaren står bredvid musikern. Vad händer?
+Kanske sitter spelmannen på en stol i ett skånskt gillehus och stämmer sitt instrument. Kanske samlas människor kring dansbanan. Kanske spelar personen på ett bröllop, en marknad eller en fest.
+Börja med situationen och förklara sedan:
+<strong>Vem är personen vi möter – och varför är den här stunden intressant?</strong>
+Du kan sedan gå tillbaka i tiden och berätta hur personen hamnade just där.</p>
+<hr/>
+      </section>
+      <section id="sec-4-b-rja-med-musiken">
+        <h2>4. Börja med musiken</h2>
+        <h3>Passar för:</h3>
+<p>En person där själva musiken eller spelstilen är central.
+Låt musiken bli ingången till berättelsen.
+Du kan exempelvis börja med:</p>
+<ul>
+<li>ett musikstycke som personen spelade</li>
+<li>ett instrument</li>
+<li>en särskild spelstil</li>
+<li>en låt eller melodi som förknippas med personen</li>
+<li>en beskrivning av hur personen spelade</li>
+<li>en inspelning eller notuppteckning</li>
+</ul>
+<p>Sedan kan du ställa frågan:
+<strong>Vem var personen bakom musiken?</strong>
+Här kan du låta musiken leda vidare till personens liv, miljö och samtid.</p>
+<hr/>
+      </section>
+      <section id="sec-5-f-rem-let-ber-ttar-historien">
+        <h2>5. Föremålet berättar historien</h2>
+        <h3>Passar för:</h3>
+<p>När det finns ett föremål som kan kopplas till personen.
+Ibland kan ett föremål berätta mer än en vanlig biografisk beskrivning.
+Det kan till exempel vara:</p>
+<ul>
+<li>personens fiol</li>
+<li>ett dragspel</li>
+<li>ett nothäfte</li>
+<li>en spelmansbok</li>
+<li>ett fotografi</li>
+<li>ett brev</li>
+<li>en medalj eller utmärkelse</li>
+<li>en affisch från en spelning</li>
+</ul>
+<p>Börja med föremålet.
+<strong>Exempel:</strong></p>
+<blockquote>
+<p>I dag finns fiolen bevarad, men en gång följde den med sin ägare från gård till gård, från fest till fest och från spelmansstämma till spelmansstämma.</p>
+</blockquote>
+<p>Sedan kan du använda föremålet som en väg in i personens liv.
+Vad kan föremålet berätta om musikern?
+Var användes det?
+Vem ägde det?
+Vad hände med det efter personens död?</p>
+<hr/>
+      </section>
+      <section id="sec-6-platsen-d-r-musikern-levde">
+        <h2>6. Platsen där musikern levde</h2>
+        <h3>Passar för:</h3>
+<p>När personens musik är starkt kopplad till en viss plats eller region.
+Börja inte med personen – börja med <strong>platsen</strong>.
+Det kan vara en by, en gård, en stad, ett landskap eller en plats där personen ofta spelade.
+Beskriv kort platsen och låt sedan musikern träda fram.
+Du kan exempelvis undersöka:</p>
+<ul>
+<li>Hur såg platsen ut under personens livstid?</li>
+<li>Vilka människor bodde där?</li>
+<li>Var spelade människor musik?</li>
+<li>Vilka fester och högtider firades?</li>
+<li>Vilken roll hade musikern i lokalsamhället?</li>
+</ul>
+<p>På så sätt blir personen en del av ett större historiskt sammanhang.</p>
+<hr/>
+      </section>
+      <section id="sec-7-personen-genom-andras-gon">
+        <h2>7. Personen genom andras ögon</h2>
+        <h3>Passar för:</h3>
+<p>När du har flera olika typer av källor om personen.
+I stället för att själv berätta vem personen var kan du låta olika människor och källor ge olika bilder.
+Vad berättar exempelvis:</p>
+<ul>
+<li>tidningsartiklar?</li>
+<li>andra musiker?</li>
+<li>familjemedlemmar?</li>
+<li>föreningar?</li>
+<li>personer som hörde musikern spela?</li>
+<li>fotografier?</li>
+<li>arkivmaterial?</li>
+</ul>
+<p>Kanske beskriver en källa personen som en skicklig spelman medan en annan framför allt berättar om personen som arbetare, förälder eller granne.
+Här kan du låta läsaren upptäcka att en historisk person kan se olika ut beroende på <strong>vem som berättar</strong>.</p>
+<hr/>
+      </section>
+      <section id="sec-8-fr-n-d-tid-till-nutid">
+        <h2>8. Från dåtid till nutid</h2>
+        <h3>Passar för:</h3>
+<p>När personen eller musiken fortfarande finns kvar på något sätt idag.
+Börja med något som finns <strong>idag</strong>.
+Det kan vara:</p>
+<ul>
+<li>en inspelning</li>
+<li>en låt</li>
+<li>ett fotografi</li>
+<li>ett instrument</li>
+<li>en spelmansstämma</li>
+<li>en plats</li>
+<li>en förening</li>
+<li>ett arkiv</li>
+<li>någon som fortfarande spelar personens musik</li>
+</ul>
+<p>Ställ sedan frågan:
+<strong>Hur hamnade vi här?</strong>
+Följ spåret bakåt i tiden och berätta om personen.
+Avsluta sedan med att återvända till nutiden.
+På så sätt kan blogginlägget börja och sluta på samma plats, men läsaren har fått en helt annan förståelse av den.</p>
+<hr/>
+      </section>
+      <section id="sec-9-b-rja-med-n-got-ov-ntat">
+        <h2>9. Börja med något oväntat</h2>
+        <h3>Passar för:</h3>
+<p>När du har hittat en uppgift som bryter mot våra föreställningar om historien.
+En bra bloggtext behöver inte börja med personens födelseår.
+Kanske upptäcker du något oväntat i dina källor:</p>
+<ul>
+<li>Personen spelade på betydligt fler platser än du först trodde.</li>
+<li>Musikern hade ett annat yrke vid sidan av musiken.</li>
+<li>Personen lärde sig spela av någon helt oväntad.</li>
+<li>En melodi som idag förknippas med en region spelades av personen långt tidigare.</li>
+<li>Personen blev känd först långt efter sin död.</li>
+</ul>
+<p>Börja med det oväntade och låt sedan läsaren följa med när du förklarar <strong>hur det hänger ihop</strong>.</p>
+<hr/>
+      </section>
+      <section id="sec-10-l-t-en-k-lla-ppna-ber-ttelsen">
+        <h2>10. Låt en källa öppna berättelsen</h2>
+        <h3>Passar för:</h3>
+<p>När du har hittat ett särskilt intressant fotografi, brev, tidningsklipp, nothäfte eller annan historisk källa.
+Låt källan bli det första läsaren möter.
+Det kan vara ett fotografi av musikern, ett citat ur en tidning eller en uppgift ur ett arkiv.
+Sedan kan du ställa frågor till källan:
+<strong>Vad ser vi?</strong>
+<strong>Vem har skapat källan?</strong>
+<strong>När skapades den?</strong>
+<strong>Vad berättar den om musikern?</strong>
+<strong>Vad berättar den inte?</strong>
+På så sätt blir själva källan en del av berättelsen, samtidigt som du hjälper läsaren att förstå hur vi faktiskt kan veta något om en människa som levde för hundra år sedan.</p>
+<hr/>
+      </section>
+      <section id="sec-hitta-en-bra-ing-ng">
+        <h2>Hitta en bra ingång</h2>
+        <p>Oavsett vilken struktur du väljer behöver du fundera på <strong>hur du ska fånga läsarens intresse</strong>.
+Du kan till exempel börja med:</p>
+<h3>En plats</h3>
+<blockquote>
+<p>På en liten gård i Skåne började en gång en av traktens mest omtalade spelmän sitt musikliv.</p>
+</blockquote>
+<h3>Ett föremål</h3>
+<blockquote>
+<p>Fiolen finns kvar, men mannen som spelade på den har varit död i mer än sjuttio år.</p>
+</blockquote>
+<h3>Ett fotografi</h3>
+<blockquote>
+<p>På fotografiet sitter fyra män på rad. En av dem håller sin fiol i knät.</p>
+</blockquote>
+<h3>En händelse</h3>
+<blockquote>
+<p>Det är fest i byn och snart ska dansen börja. Någon tar fram fiolen.</p>
+</blockquote>
+<h3>En fråga</h3>
+<blockquote>
+<p>Hur blev en lantbrukare från Skåne en av sin tids mest efterfrågade spelmän?</p>
+</blockquote>
+<h3>En oväntad uppgift</h3>
+<blockquote>
+<p>Han var egentligen inte musiker på heltid.</p>
+</blockquote>
+<h3>En källa</h3>
+<blockquote>
+<p>"..."</p>
+</blockquote>
+<p>Om du använder ett citat från en historisk källa ska du självklart berätta <strong>var citatet kommer ifrån</strong>.</p>
+<hr/>
+      </section>
+      <section id="sec-t-nk-som-en-bloggare">
+        <h2>Tänk som en bloggare</h2>
+        <p>Ett blogginlägg behöver inte se ut som en uppsats.
+Tänk gärna:
+<strong>Kortare stycken</strong>
+Långa textblock kan vara svåra att läsa på en skärm.
+<strong>Mellanrubriker</strong>
+Använd rubriker som hjälper läsaren att förstå vad nästa del handlar om.
+<strong>Bilder</strong>
+En historisk bild kan vara en viktig del av berättelsen – inte bara dekoration.
+<strong>Bildtexter</strong>
+Berätta vad bilden föreställer, vem som syns och varifrån bilden kommer.
+<strong>Länkar</strong>
+Om det finns digitaliserade källor, inspelningar eller annat relevant material kan du länka vidare till dem.
+<strong>Berättande språk</strong>
+Skriv så att läsaren vill fortsätta läsa. Men skilj alltid mellan vad källorna faktiskt visar och sådant du själv tolkar eller antar.</p>
+<hr/>
+      </section>
+      <section id="sec-t-nk-p-k-llorna">
+        <h2>Tänk på källorna</h2>
+        <p>Du skriver om en verklig person som har levt. Därför är det viktigt att läsaren kan skilja mellan <strong>vad vi vet och vad vi tolkar</strong>.
+Fundera på:</p>
+<ul>
+<li>Vilka källor bygger berättelsen på?</li>
+<li>Vem har skapat källorna?</li>
+<li>När skapades de?</li>
+<li>Finns det flera olika berättelser om personen?</li>
+<li>Vad kan källorna berätta?</li>
+<li>Vad kan de inte berätta?</li>
+<li>Finns det uppgifter som verkar motsäga varandra?</li>
+</ul>
+<p>Var särskilt försiktig med sådant som kan ha blivit en del av en persons <strong>eftermäle eller legend</strong>. En berättelse om en musiker kan ha förändrats när den har berättats vidare genom generationer.
+Det betyder inte att berättelsen är ointressant – tvärtom. Även berättelserna om personen kan säga något om hur hen har kommit att bli ihågkommen.</p>
+<hr/>
+<h2>Börja med frågan:</h2>
+<p><strong>Vad vill jag att läsaren ska vara nyfiken på när hen börjar läsa – och vad vill jag att läsaren ska ha förstått när hen har läst klart?</strong></p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Att skriv ett blogginlägg</p>
+  </footer>
+
+  <script>
+
+    const body = document.body;
+    const menuToggle = document.getElementById("menuToggle");
+    const themeToggle = document.getElementById("themeToggle");
+    const drawer = document.getElementById("drawer");
+    const scrim = document.getElementById("scrim");
+    const storedTheme = localStorage.getItem("kultur-skriv-theme");
+
+    if (storedTheme === "dark" || (!storedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+      body.classList.add("dark");
+      themeToggle.setAttribute("aria-pressed", "true");
+    }
+
+    function setMenu(open) {
+      body.classList.toggle("menu-open", open);
+      menuToggle.setAttribute("aria-expanded", String(open));
+      menuToggle.setAttribute("aria-label", open ? "Stäng meny" : "Öppna meny");
+      drawer.setAttribute("aria-hidden", String(!open));
+      scrim.hidden = !open;
+    }
+
+    menuToggle.addEventListener("click", () => {
+      setMenu(!body.classList.contains("menu-open"));
+    });
+
+    scrim.addEventListener("click", () => setMenu(false));
+
+    drawer.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => setMenu(false));
+    });
+
+    themeToggle.addEventListener("click", () => {
+      const isDark = body.classList.toggle("dark");
+      themeToggle.setAttribute("aria-pressed", String(isDark));
+      localStorage.setItem("kultur-skriv-theme", isDark ? "dark" : "light");
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && body.classList.contains("menu-open")) {
+        setMenu(false);
+      }
+    });
+  
+  </script>
+</body>
+</html>
