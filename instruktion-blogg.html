@@ -265,6 +265,9 @@
       text-decoration: none;
       border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
     }
+    .drawer a:last-child {
+      border-bottom: 0;
+    }
     .drawer a:hover {
       color: var(--accent-strong);
     }
@@ -328,13 +331,22 @@
     }
     .content-shell {
       display: grid;
-      gap: 18px;
+      gap: 0;
     }
     section {
       scroll-margin-top: 96px;
       padding: clamp(24px, 4vw, 38px);
-      border-bottom: 1px solid var(--line);
       background: transparent;
+    }
+    /* En enda linje mellan sektionerna – ingen linje efter den sista */
+    section + section {
+      border-top: 1px solid var(--line);
+    }
+    hr {
+      height: 0;
+      margin: clamp(28px, 4vw, 38px) 0;
+      border: 0;
+      border-top: 1px solid var(--line);
     }
     section h2 {
       margin: 0 0 13px;
@@ -457,7 +469,7 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <p class="site-title">Att skriv ett blogginlägg</p>
+      <p class="site-title">Att skriva ett blogginlägg</p>
       <div class="actions">
         <button class="theme-toggle" type="button" id="themeToggle" aria-label="Växla mörkt läge" aria-pressed="false">
           <i class="fa-solid fa-sun" aria-hidden="true"></i>
@@ -522,7 +534,6 @@ Det finns många olika sätt att bygga upp ett blogginlägg. Här är några id�
 <li>en <strong>avslutning</strong> som knyter ihop berättelsen</li>
 </ul>
 <p>Kom ihåg att du skriver för en läsare som kanske <strong>inte vet någonting om personen från början</strong>. Förklara därför det som behövs för att läsaren ska kunna följa med.</p>
-<hr/>
       </section>
       <section id="sec-1-ber-tta-livet-fr-n-b-rjan-till-slut">
         <h2>1. Berätta livet – från början till slut</h2>
@@ -543,7 +554,6 @@ Du behöver däremot inte berätta allt kronologiskt. Välj ut de händelser som
 <li>Hur har personen blivit ihågkommen?</li>
 </ul>
 <p><strong>Tips:</strong> Hoppa gärna över perioder som inte är särskilt intressanta och lägg mer plats på de händelser som berättar något viktigt om personen.</p>
-<hr/>
       </section>
       <section id="sec-2-tre-gonblick-ur-ett-liv">
         <h2>2. Tre ögonblick ur ett liv</h2>
@@ -558,7 +568,6 @@ Ett tillfälle då personen spelade på en större fest, dans eller spelmansstä
 <strong>Ögonblick 3 – Arvet efter musikern</strong>
 Hur personen kom att bli ihågkommen och vilken betydelse musiken fick efter personens död.
 Mellan de tre ögonblicken kan du hoppa flera år eller decennier. Det viktiga är att de tre delarna tillsammans skapar en berättelse.</p>
-<hr/>
       </section>
       <section id="sec-3-b-rja-med-en-scen">
         <h2>3. Börja med en scen</h2>
@@ -574,7 +583,6 @@ Kanske sitter spelmannen på en stol i ett skånskt gillehus och stämmer sitt i
 Börja med situationen och förklara sedan:
 <strong>Vem är personen vi möter – och varför är den här stunden intressant?</strong>
 Du kan sedan gå tillbaka i tiden och berätta hur personen hamnade just där.</p>
-<hr/>
       </section>
       <section id="sec-4-b-rja-med-musiken">
         <h2>4. Börja med musiken</h2>
@@ -593,7 +601,6 @@ Du kan exempelvis börja med:</p>
 <p>Sedan kan du ställa frågan:
 <strong>Vem var personen bakom musiken?</strong>
 Här kan du låta musiken leda vidare till personens liv, miljö och samtid.</p>
-<hr/>
       </section>
       <section id="sec-5-f-rem-let-ber-ttar-historien">
         <h2>5. Föremålet berättar historien</h2>
@@ -621,7 +628,6 @@ Vad kan föremålet berätta om musikern?
 Var användes det?
 Vem ägde det?
 Vad hände med det efter personens död?</p>
-<hr/>
       </section>
       <section id="sec-6-platsen-d-r-musikern-levde">
         <h2>6. Platsen där musikern levde</h2>
@@ -639,7 +645,6 @@ Du kan exempelvis undersöka:</p>
 <li>Vilken roll hade musikern i lokalsamhället?</li>
 </ul>
 <p>På så sätt blir personen en del av ett större historiskt sammanhang.</p>
-<hr/>
       </section>
       <section id="sec-7-personen-genom-andras-gon">
         <h2>7. Personen genom andras ögon</h2>
@@ -658,7 +663,6 @@ Vad berättar exempelvis:</p>
 </ul>
 <p>Kanske beskriver en källa personen som en skicklig spelman medan en annan framför allt berättar om personen som arbetare, förälder eller granne.
 Här kan du låta läsaren upptäcka att en historisk person kan se olika ut beroende på <strong>vem som berättar</strong>.</p>
-<hr/>
       </section>
       <section id="sec-8-fr-n-d-tid-till-nutid">
         <h2>8. Från dåtid till nutid</h2>
@@ -682,7 +686,6 @@ Det kan vara:</p>
 Följ spåret bakåt i tiden och berätta om personen.
 Avsluta sedan med att återvända till nutiden.
 På så sätt kan blogginlägget börja och sluta på samma plats, men läsaren har fått en helt annan förståelse av den.</p>
-<hr/>
       </section>
       <section id="sec-9-b-rja-med-n-got-ov-ntat">
         <h2>9. Börja med något oväntat</h2>
@@ -698,7 +701,6 @@ Kanske upptäcker du något oväntat i dina källor:</p>
 <li>Personen blev känd först långt efter sin död.</li>
 </ul>
 <p>Börja med det oväntade och låt sedan läsaren följa med när du förklarar <strong>hur det hänger ihop</strong>.</p>
-<hr/>
       </section>
       <section id="sec-10-l-t-en-k-lla-ppna-ber-ttelsen">
         <h2>10. Låt en källa öppna berättelsen</h2>
@@ -713,7 +715,6 @@ Sedan kan du ställa frågor till källan:
 <strong>Vad berättar den om musikern?</strong>
 <strong>Vad berättar den inte?</strong>
 På så sätt blir själva källan en del av berättelsen, samtidigt som du hjälper läsaren att förstå hur vi faktiskt kan veta något om en människa som levde för hundra år sedan.</p>
-<hr/>
       </section>
       <section id="sec-hitta-en-bra-ing-ng">
         <h2>Hitta en bra ingång</h2>
@@ -748,7 +749,6 @@ Du kan till exempel börja med:</p>
 <p>"..."</p>
 </blockquote>
 <p>Om du använder ett citat från en historisk källa ska du självklart berätta <strong>var citatet kommer ifrån</strong>.</p>
-<hr/>
       </section>
       <section id="sec-t-nk-som-en-bloggare">
         <h2>Tänk som en bloggare</h2>
@@ -766,7 +766,6 @@ Berätta vad bilden föreställer, vem som syns och varifrån bilden kommer.
 Om det finns digitaliserade källor, inspelningar eller annat relevant material kan du länka vidare till dem.
 <strong>Berättande språk</strong>
 Skriv så att läsaren vill fortsätta läsa. Men skilj alltid mellan vad källorna faktiskt visar och sådant du själv tolkar eller antar.</p>
-<hr/>
       </section>
       <section id="sec-t-nk-p-k-llorna">
         <h2>Tänk på källorna</h2>
@@ -783,7 +782,7 @@ Fundera på:</p>
 </ul>
 <p>Var särskilt försiktig med sådant som kan ha blivit en del av en persons <strong>eftermäle eller legend</strong>. En berättelse om en musiker kan ha förändrats när den har berättats vidare genom generationer.
 Det betyder inte att berättelsen är ointressant – tvärtom. Även berättelserna om personen kan säga något om hur hen har kommit att bli ihågkommen.</p>
-<hr/>
+<hr>
 <h2>Börja med frågan:</h2>
 <p><strong>Vad vill jag att läsaren ska vara nyfiken på när hen börjar läsa – och vad vill jag att läsaren ska ha förstått när hen har läst klart?</strong></p>
       </section>
@@ -791,7 +790,7 @@ Det betyder inte att berättelsen är ointressant – tvärtom. Även berättels
   </main>
 
   <footer class="footer">
-    <p>Att skriv ett blogginlägg</p>
+    <p>Att skriva ett blogginlägg</p>
   </footer>
 
   <script>
