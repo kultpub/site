@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inmatningsverktyg - Kulturhistoriska föremål</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen p-3 md:p-4">
+    <form id="objectForm" autocomplete="off" class="max-w-[1920px] mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-4 items-start">
+
+            <!-- ===== Vänsterspalt: uppgifter (följer med vid skrollning) ===== -->
+            <aside class="bg-white rounded-xl shadow-md p-5 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto space-y-4">
+                <header class="border-b pb-3">
+                    <h1 class="text-lg font-bold text-slate-900">RVR-formulär</h1>
+                </header>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Föremålets benämning *</label>
+                    <input type="text" id="name" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="T.ex. Stadssigill">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Inventarienummer (KM-nummer) *</label>
+                    <input type="text" id="kmNumber" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="T.ex. KM 51505">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Bredd (cm) *</label>
+                        <input type="number" step="any" min="0" id="width" required autocomplete="off" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Höjd (cm) *</label>
+                        <input type="number" step="any" min="0" id="height" required autocomplete="off" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Vikt (kg)</label>
+                        <input type="number" step="any" min="0" id="weight" autocomplete="off" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Personer som krävs</label>
+                        <input type="number" id="persons" value="1" min="1" autocomplete="off" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="space-y-3 pt-3 border-t">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Hus</label>
+                        <select id="building" autocomplete="off" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                        <option value="Allmogehallen">Allmogehallen</option>
+                        <option value="Arbetarbostaden">Arbetarbostaden</option>
+                        <option value="Blekingegården">Blekingegården</option>
+                        <option value="Borgarhuset">Borgarhuset</option>
+                        <option value="Bosebo kyrka">Bosebo kyrka</option>
+                        <option value="Bosmålatorpet">Bosmålatorpet</option>
+                        <option value="Herrehuset">Herrehuset</option>
+                        <option value="Lindforska huset">Lindforska huset</option>
+                        <option value="Nordenstedtska huset">Nordenstedtska huset</option>
+                        <option value="Måketorpsboden">Måketorpsboden</option>
+                        <option value="Onsjöstugan">Onsjöstugan</option>
+                        <option value="Schlyterska huset">Schlyterska huset</option>
+                        <option value="Textilhallen">Textilhallen</option>
+                        <option value="Thomanderska huset">Thomanderska huset</option>
+                        <option value="Uranäsboden">Uranäsboden</option>
+                        <option value="Vita huset" selected>Vita huset</option>
+                        <option value="Västra Vrams prästgård">Västra Vrams prästgård</option>
+                        <option value="Wahlbomska huset">Wahlbomska huset</option>
+                    </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Plan</label>
+                        <select id="floor" autocomplete="off" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                            <!-- Fylls dynamiskt av JavaScript -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Lokal/rum (valfritt)</label>
+                        <input type="text" id="room" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="T.ex. Metropolis">
+                    </div>
+                </div>
+
+                <div class="space-y-3 pt-3 border-t">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Hjälpmedel</label>
+                        <textarea id="tools" rows="2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none resize-y"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Anvisning för evakuering</label>
+                        <textarea id="instructions" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none resize-y"></textarea>
+                    </div>
+                </div>
+
+                <!-- PDF-export -->
+                <div class="pt-3 border-t space-y-3">
+                    <div>
+                        <span class="block text-xs font-medium text-slate-600 mb-1">PDF-format</span>
+                        <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-md text-sm">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="pdfOrientation" value="landscape" class="peer sr-only" checked>
+                                <span class="block text-center py-1.5 rounded peer-checked:bg-white peer-checked:shadow-sm peer-checked:font-medium text-slate-600 peer-checked:text-slate-900">Liggande</span>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="pdfOrientation" value="portrait" class="peer sr-only">
+                                <span class="block text-center py-1.5 rounded peer-checked:bg-white peer-checked:shadow-sm peer-checked:font-medium text-slate-600 peer-checked:text-slate-900">Stående</span>
+                            </label>
+                        </div>
+                    </div>
+                    <button type="button" id="pdfBtn" onclick="exportPdf(document.querySelector('input[name=pdfOrientation]:checked').value)" class="w-full bg-blue-600 text-white py-2 rounded-lg font-medium hover:bg-blue-700 shadow-sm transition disabled:opacity-60">Exportera PDF</button>
+                </div>
+            </aside>
+
+            <!-- ===== Huvudyta: de tre bilderna ===== -->
+            <main class="bg-white rounded-xl shadow-md p-5 space-y-5 min-w-0">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- 1. Bild på föremålet -->
+                    <section class="border border-slate-200 rounded-lg p-4 bg-slate-50 flex flex-col">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 min-h-[34px]">
+                            <h2 class="text-sm font-semibold text-slate-700">1. Bild på föremålet</h2>
+                            <div class="flex items-center gap-2">
+                                <label for="objectImageInput" class="cursor-pointer px-3 py-1.5 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-md shadow-sm">Välj bild…</label>
+                                <button type="button" id="removeObjectImageBtn" onclick="removeObjectImage()" class="hidden px-3 py-1.5 text-sm bg-rose-100 hover:bg-rose-200 text-rose-700 rounded-md">Ta bort bild</button>
+                                <input type="file" id="objectImageInput" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.bmp,.avif,.svg,.tif,.tiff,.heic,.heif" class="hidden">
+                            </div>
+                        </div>
+                        <div id="objectImageFrame" class="hidden flex items-center justify-center border border-slate-300 rounded-lg bg-white p-2">
+                            <img id="objectImagePreview" alt="Bild på föremålet" class="block max-w-full max-h-[440px] w-auto h-auto object-contain">
+                        </div>
+                        <p id="objectImageInfo" class="text-xs text-slate-500 mt-2">Ingen bild vald. Alla vanliga bildformat (JPG, PNG, GIF, WebP, BMP m.fl.) samt alla proportioner (stående, liggande, kvadratiskt) fungerar.</p>
+                    </section>
+
+                    <!-- 2. Fokusbild för vald byggnad -->
+                    <section class="border border-slate-200 rounded-lg p-4 bg-slate-50 flex flex-col">
+                        <div class="flex items-center mb-3 min-h-[34px]">
+                            <h2 class="text-sm font-semibold text-slate-700">2. Fokusbild:&nbsp;<span id="focusImageTitle" class="font-normal text-slate-600"></span></h2>
+                        </div>
+                        <div id="focusImageFrame" class="hidden flex items-center justify-center border border-slate-300 rounded-lg bg-white p-2">
+                            <img id="focusImagePreview" alt="Fokusbild för vald byggnad" class="block max-w-full max-h-[440px] w-auto h-auto object-contain">
+                        </div>
+                        <p id="focusImageInfo" class="text-xs text-slate-500 mt-2 empty:hidden"></p>
+                    </section>
+                </div>
+
+                <!-- 3. Planritning och placering -->
+                <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h2 class="text-sm font-semibold text-slate-700">3. Planritning och placering</h2>
+                        <!-- Zoom & Panoreringskontroller -->
+                        <div class="flex items-center gap-2 bg-white px-3 py-1 border border-slate-300 rounded-md shadow-sm">
+                            <span class="text-xs font-medium text-slate-600">Zoom:</span>
+                            <button type="button" onclick="zoomIn()" class="w-6 h-6 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded flex items-center justify-center text-sm">+</button>
+                            <button type="button" onclick="zoomOut()" class="w-6 h-6 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded flex items-center justify-center text-sm">-</button>
+                            <span id="zoomLevelText" class="text-xs text-slate-600 w-10 text-center">100%</span>
+                            <button type="button" onclick="resetZoom()" class="text-xs text-blue-600 hover:text-blue-800 font-medium px-1.5 py-0.5 bg-blue-50 rounded ml-1">Återställ</button>
+                        </div>
+                    </div>
+            
+                    <div class="flex flex-wrap items-center gap-2 mb-3">
+                        <button type="button" onclick="setTool('line')" id="btnLine" class="px-3 py-1.5 text-sm bg-slate-200 text-slate-700 rounded-md">Röd linje</button>
+                        <button type="button" onclick="setTool('dot')" id="btnDot" class="px-3 py-1.5 text-sm bg-slate-200 text-slate-700 rounded-md">Röd punkt</button>
+                        <button type="button" onclick="setTool('arrow')" id="btnArrow" class="px-3 py-1.5 text-sm bg-slate-200 text-slate-700 rounded-md">Pil</button>
+                        <button type="button" onclick="setTool('rect')" id="btnRect" class="px-3 py-1.5 text-sm bg-slate-200 text-slate-700 rounded-md">Rektangel</button>
+                        <button type="button" onclick="setTool('pan')" id="btnPan" class="px-3 py-1.5 text-sm bg-slate-200 text-slate-700 rounded-md">Flytta/Panorera</button>
+                
+                        <!-- Storleksreglage för den röda punkten -->
+                        <div id="dotSizeContainer" class="hidden items-center gap-2 ml-1 bg-white px-2.5 py-1 border border-slate-300 rounded-md shadow-sm">
+                            <label for="dotSizeRange" class="text-xs font-medium text-slate-600">Punktstorlek:</label>
+                            <input type="range" id="dotSizeRange" min="3" max="30" value="9" class="w-36 accent-blue-600 cursor-pointer">
+                            <button type="button" onclick="removeDot()" class="text-xs text-rose-600 hover:text-rose-800 font-medium px-1.5 py-0.5 bg-rose-50 rounded">Radera</button>
+                        </div>
+
+                        <!-- Ångra- och Rensa-knappar -->
+                        <div class="flex items-center gap-2 ml-auto">
+                            <button type="button" onclick="undoLastAction()" class="px-3 py-1.5 text-sm bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-md">Ångra</button>
+                            <button type="button" onclick="clearCanvas()" class="px-3 py-1.5 text-sm bg-rose-100 hover:bg-rose-200 text-rose-700 rounded-md">Rensa ritning</button>
+                        </div>
+                    </div>
+
+                    <p id="lineHint" class="hidden text-xs text-slate-500 mb-2">Dra för att rita en rak linje. Nya linjer måste starta i en befintlig ändpunkt (de vita ringarna), så att allt blir en sammanhängande figur.</p>
+
+                    <!-- Bildcontainer -->
+                    <div id="canvasContainer" class="relative overflow-hidden border border-slate-300 rounded-lg bg-white h-[680px] select-none">
+                        <div id="transformWrapper" class="absolute origin-top-left">
+                            <canvas id="imageCanvas" class="block"></canvas>
+                            <canvas id="overlayCanvas" class="absolute top-0 left-0 pointer-events-none w-full h-full"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </form>
+
+    <script>
+        // Alla resurser (ritningar, fokusbilder, plansymboler) ligger på GitHub under site/rr/
+        const RR_BASE = 'https://kultpub.github.io/site/rr/';
+
+        const buildingData = {
+            "Allmogehallen": { 2: "allmogehallen-2" },
+            "Arbetarbostaden": { 1: "arbetarbostaden-1" },
+            "Blekingegården": { 1: "blekingegarden-1" },
+            "Borgarhuset": { 1: "borgarhuset-1", 2: "borgarhuset-2", 3: "borgarhuset-3", 4: "borgarhuset-4" },
+            "Bosebo kyrka": { 1: "bosebo-kyrka-1", 2: "bosebo-kyrka-2" },
+            "Bosmålatorpet": { 1: "bosmalatorpet-1" },
+            "Herrehuset": { 1: "herrehuset-1", 2: "herrehuset-2", 3: "herrehuset-3" },
+            "Lindforska huset": { 1: "lindforska-huset-1", 2: "lindforska-huset-2" },
+            "Nordenstedtska huset": { 0: "nordenstedtska-huset-0", 1: "nordenstedtska-huset-1", 2: "nordenstedtska-huset-2" },
+            "Måketorpsboden": { 1: "maketorpsboden-1", 2: "maketorpsboden-2" },
+            "Onsjöstugan": { 1: "onsjostugan-1" },
+            "Schlyterska huset": { 1: "schlyterska-huset-1", 2: "schlyterska-huset-2" },
+            "Textilhallen": { 0: "textilhallen-0", 1: "textilhallen-1", 2: "textilhallen-2" },
+            "Thomanderska huset": { 1: "thomanderska-huset-1", 2: "thomanderska-huset-2" },
+            "Uranäsboden": { 1: "uranasboden-1", 2: "uranasboden-2" },
+            "Vita huset": { 1: "vita-huset-1", 2: "vita-huset-2", 3: "vita-huset-3" },
+            "Västra Vrams prästgård": { 1: "vastra-vrams-prastgard-1" },
+            "Wahlbomska huset": { 1: "wahlbomska-huset-1", 2: "wahlbomska-huset-2" }
+        };
+
+        function updateFloorOptions() {
+            const buildingSelect = document.getElementById('building');
+            const floorSelect = document.getElementById('floor');
+            const selectedBuilding = buildingSelect.value;
+            
+            floorSelect.innerHTML = '';
+            
+            const floorsObj = buildingData[selectedBuilding] || { 1: selectedBuilding.toLowerCase().replace(/ /g, '-') + '-1' };
+            
+            Object.keys(floorsObj).forEach(floorNum => {
+                const option = document.createElement('option');
+                option.value = floorNum;
+                let floorLabelText = floorNum == 0 ? "Källarplan" : `Plan ${floorNum}`;
+                option.textContent = `${selectedBuilding} ${floorLabelText}`;
+                floorSelect.appendChild(option);
+            });
+
+            loadFocusImage();
+            loadFloorImage();
+        }
+
+        // Fokusbilden heter focus-<husets-id>.png och ligger i rr/fokus/ på GitHub
+        function getBuildingSlug(buildingName) {
+            const floorsObj = buildingData[buildingName];
+            if (floorsObj) {
+                const first = Object.values(floorsObj)[0];
+                return first.replace(/-\d+$/, '');
+            }
+            return buildingName.toLowerCase()
+                .replace(/å/g, 'a').replace(/ä/g, 'a').replace(/ö/g, 'o')
+                .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        }
+
+        let focusToken = 0;   // gör att en gammal laddning aldrig skriver över en nyare
+
+        function loadFocusImage() {
+            const buildingName = document.getElementById('building').value;
+            const fileName = `focus-${getBuildingSlug(buildingName)}.png`;
+            const fileUrl = `${RR_BASE}fokus/${fileName}`;
+            const preview = document.getElementById('focusImagePreview');
+            const frame = document.getElementById('focusImageFrame');
+            const info = document.getElementById('focusImageInfo');
+            const token = ++focusToken;
+
+            document.getElementById('focusImageTitle').textContent = buildingName;
+            frame.style.overflow = 'hidden';
+            frame.style.transition = 'height 0.3s ease';
+            preview.style.transition = 'opacity 0.18s ease';
+
+            // Ladda den nya bilden i bakgrunden – den gamla ligger kvar tills den nya är klar
+            const loader = new Image();
+            loader.onload = async function() {
+                if (token !== focusToken) return;
+                const wasHidden = frame.classList.contains('hidden');
+
+                if (!wasHidden) {
+                    preview.style.opacity = '0';
+                    await new Promise(r => setTimeout(r, 180));
+                    if (token !== focusToken) return;
+                }
+
+                const oldHeight = frame.offsetHeight;
+                if (!wasHidden) frame.style.height = oldHeight + 'px';
+
+                preview.style.opacity = '0';
+                preview.src = fileUrl;
+                try { await preview.decode(); } catch (e) {}
+                if (token !== focusToken) return;
+
+                frame.classList.remove('hidden');
+                info.textContent = '';
+
+                if (wasHidden) {
+                    frame.style.height = '';
+                    void preview.offsetHeight;
+                    preview.style.opacity = '1';
+                } else {
+                    // Animera höjden mjukt om den nya bilden har andra proportioner
+                    frame.style.height = 'auto';
+                    const newHeight = frame.offsetHeight;
+                    frame.style.height = oldHeight + 'px';
+                    void frame.offsetHeight;
+                    frame.style.height = newHeight + 'px';
+                    preview.style.opacity = '1';
+                    setTimeout(() => { if (token === focusToken) frame.style.height = ''; }, 320);
+                }
+            };
+            loader.onerror = function() {
+                if (token !== focusToken) return;
+                frame.classList.add('hidden');
+                frame.style.height = '';
+                info.textContent = `Hittade ingen fokusbild (${fileName}) i rr/fokus/ på GitHub.`;
+            };
+            loader.src = fileUrl;
+        }
+
+        function loadFloorImage() {
+            const buildingSelect = document.getElementById('building');
+            const floorSelect = document.getElementById('floor');
+            const selectedBuilding = buildingSelect.value;
+            const selectedFloor = floorSelect.value;
+
+            if (!selectedBuilding || !selectedFloor) return;
+
+            const floorsObj = buildingData[selectedBuilding];
+            if (floorsObj && floorsObj[selectedFloor]) {
+                const fileName = floorsObj[selectedFloor];
+                const imageUrl = `${RR_BASE}ritningar/${fileName}.jpg?t=` + new Date().getTime();
+                
+                img.crossOrigin = "anonymous";
+                img.onload = function() {
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    overlayCanvas.width = img.width;
+                    overlayCanvas.height = img.height;
+                    
+                    fitImageToContainer();
+
+                    drawingActions = [];
+                    redDotPosition = null;
+                    document.getElementById('dotSizeContainer').classList.remove('flex');
+                    document.getElementById('dotSizeContainer').classList.add('hidden');
+                    
+                    drawBaseImage();
+                    redrawOverlay();
+                };
+                img.src = imageUrl;
+            }
+        }
+
+        document.getElementById('building').addEventListener('change', updateFloorOptions);
+        document.getElementById('floor').addEventListener('change', loadFloorImage);
+
+        let canvas = document.getElementById('imageCanvas');
+        let ctx = canvas.getContext('2d');
+        let overlayCanvas = document.getElementById('overlayCanvas');
+        let overlayCtx = overlayCanvas.getContext('2d');
+
+        let currentTool = null;
+        let isDrawing = false;
+        let isPanning = false;
+        let startX, startY;
+        let currentX = 0;
+        let currentY = 0;
+        let img = new Image();
+        let redDotPosition = null;
+        const ARROW_WIDTH_PX = 7;   // pilens skafttjocklek på skärmen
+        const ARROW_HEAD_PX = 28;   // pilhuvudets längd på skärmen
+        const LINE_WIDTH_PX = 10;
+        const ARROW_COLOR = '#2563eb';   // linjens tjocklek på skärmen
+        let drawingActions = [];
+        let lineStart = null;   // {x, y} startpunkt för segmentet som ritas just nu
+        let lineEnd = null;     // {x, y} aktuell slutpunkt under dragning
+
+        let zoomScale = 1;
+        let panX = 0;
+        let panY = 0;
+        let lastMouseX = 0;
+        let lastMouseY = 0;
+
+        function setTool(tool) {
+            currentTool = tool;
+            document.getElementById('lineHint').classList.toggle('hidden', tool !== 'line');
+            if (typeof redrawOverlay === 'function') redrawOverlay();
+            ['Line', 'Dot', 'Arrow', 'Rect', 'Pan'].forEach(t => {
+                const btn = document.getElementById('btn' + t);
+                if (btn) {
+                    if (t.toLowerCase() === tool) {
+                        btn.className = 'px-3 py-1.5 text-sm bg-blue-600 text-white rounded-md shadow-sm';
+                    } else {
+                        btn.className = 'px-3 py-1.5 text-sm bg-slate-200 text-slate-700 rounded-md';
+                    }
+                }
+            });
+
+            if (tool === 'pan') {
+                canvas.style.cursor = 'grab';
+                overlayCanvas.style.cursor = 'grab';
+            } else if (tool === 'dot') {
+                canvas.style.cursor = 'pointer';
+                overlayCanvas.style.cursor = 'pointer';
+            } else if (tool) {
+                canvas.style.cursor = 'crosshair';
+                overlayCanvas.style.cursor = 'crosshair';
+            } else {
+                canvas.style.cursor = 'default';
+                overlayCanvas.style.cursor = 'default';
+            }
+        }
+
+        function fitImageToContainer() {
+            const container = document.getElementById('canvasContainer');
+            const containerWidth = container.clientWidth;
+            const containerHeight = container.clientHeight;
+
+            if (img.width > 0 && img.height > 0 && containerWidth > 0 && containerHeight > 0) {
+                const scaleX = containerWidth / img.width;
+                const scaleY = containerHeight / img.height;
+                zoomScale = Math.min(scaleX, scaleY, 1);
+
+                const scaledWidth = img.width * zoomScale;
+                const scaledHeight = img.height * zoomScale;
+                panX = (containerWidth - scaledWidth) / 2;
+                panY = (containerHeight - scaledHeight) / 2;
+
+                updateTransform();
+                updateZoomUI();
+            }
+        }
+
+        function zoomIn() {
+            zoomScale = Math.min(zoomScale * 1.25, 5);
+            updateTransform();
+            updateZoomUI();
+        }
+
+        function zoomOut() {
+            zoomScale = Math.max(zoomScale / 1.25, 0.1);
+            updateTransform();
+            updateZoomUI();
+        }
+
+        function resetZoom() {
+            fitImageToContainer();
+        }
+
+        function updateZoomUI() {
+            document.getElementById('zoomLevelText').textContent = Math.round(zoomScale * 100) + '%';
+        }
+
+        function updateTransform() {
+            const wrapper = document.getElementById('transformWrapper');
+            wrapper.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomScale})`;
+            redrawOverlay();
+        }
+
+        document.getElementById('dotSizeRange').addEventListener('input', function() {
+            if (redDotPosition) {
+                redrawOverlay();
+            }
+        });
+
+        window.onload = function() {
+            canvas.width = 600;
+            canvas.height = 400;
+            overlayCanvas.width = 600;
+            overlayCanvas.height = 400;
+            updateFloorOptions();
+        };
+
+        const container = document.getElementById('canvasContainer');
+        container.addEventListener('mousedown', startDraw);
+        container.addEventListener('mousemove', draw);
+        container.addEventListener('mouseup', stopDraw);
+        container.addEventListener('mouseleave', stopDraw);
+
+        function getMousePos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.clientX - rect.left;
+            const clientY = e.clientY - rect.top;
+            
+            const x = clientX / rect.width * canvas.width;
+            const y = clientY / rect.height * canvas.height;
+            return { x, y };
+        }
+
+        function startDraw(e) {
+            if (!currentTool) return;
+
+            if (currentTool === 'pan') {
+                isPanning = true;
+                lastMouseX = e.clientX;
+                lastMouseY = e.clientY;
+                container.style.cursor = 'grabbing';
+                return;
+            }
+
+            const pos = getMousePos(e);
+            startX = pos.x;
+            startY = pos.y;
+            currentX = startX;
+            currentY = startY;
+
+            if (currentTool === 'dot') {
+                if (redDotPosition) {
+                    alert('Det finns redan en röd punkt utplacerad. Radera den befintliga punkten om du vill placera en ny.');
+                    return;
+                }
+
+                document.getElementById('dotSizeRange').value = 9;
+                redDotPosition = { x: startX, y: startY };
+                drawingActions.push({ type: 'dot' });
+                redrawOverlay();
+
+                const dotContainer = document.getElementById('dotSizeContainer');
+                dotContainer.classList.remove('flex');
+                dotContainer.classList.remove('hidden');
+                dotContainer.classList.add('flex');
+                return;
+            }
+
+            if (currentTool === 'line') {
+                const hasLines = drawingActions.some(a => a.type === 'line');
+                const snapped = findSnapPoint(startX, startY);
+                if (snapped) {
+                    lineStart = { x: snapped.x, y: snapped.y };
+                } else if (!hasLines) {
+                    lineStart = { x: startX, y: startY };
+                } else {
+                    return; // måste starta i en befintlig ändpunkt
+                }
+                lineEnd = { ...lineStart };
+                startX = lineStart.x;
+                startY = lineStart.y;
+            }
+
+            isDrawing = true;
+        }
+
+        // Hittar närmaste befintliga ändpunkt inom ett par skärmpixlar
+        function findSnapPoint(x, y) {
+            const radius = 14 / getDrawingScale();
+            let best = null;
+            let bestDist = radius;
+            drawingActions.forEach(a => {
+                if (a.type !== 'line') return;
+                [{ x: a.x1, y: a.y1 }, { x: a.x2, y: a.y2 }].forEach(p => {
+                    const d = Math.hypot(p.x - x, p.y - y);
+                    if (d <= bestDist) { bestDist = d; best = p; }
+                });
+            });
+            return best;
+        }
+
+        function draw(e) {
+            if (isPanning) {
+                const dx = e.clientX - lastMouseX;
+                const dy = e.clientY - lastMouseY;
+                lastMouseX = e.clientX;
+                lastMouseY = e.clientY;
+
+                panX += dx;
+                panY += dy;
+                updateTransform();
+                return;
+            }
+
+            if (!isDrawing || !currentTool || currentTool === 'dot') return;
+            const pos = getMousePos(e);
+            currentX = pos.x;
+            currentY = pos.y;
+
+            if (currentTool === 'line') {
+                const snapped = findSnapPoint(currentX, currentY);
+                lineEnd = snapped ? { x: snapped.x, y: snapped.y } : { x: currentX, y: currentY };
+            }
+            redrawOverlay();
+        }
+
+        function stopDraw(e) {
+            if (isPanning) {
+                isPanning = false;
+                container.style.cursor = 'grab';
+                return;
+            }
+
+            if (!isDrawing) return;
+            isDrawing = false;
+
+            const pos = getMousePos(e);
+            currentX = pos.x;
+            currentY = pos.y;
+
+            if (currentTool === 'line') {
+                const snapped = findSnapPoint(currentX, currentY);
+                const end = snapped ? { x: snapped.x, y: snapped.y } : { x: currentX, y: currentY };
+                // Ignorera enkla klick (för korta linjer)
+                if (lineStart && Math.hypot(end.x - lineStart.x, end.y - lineStart.y) > 4 / getDrawingScale()) {
+                    drawingActions.push({ type: 'line', x1: lineStart.x, y1: lineStart.y, x2: end.x, y2: end.y });
+                }
+                lineStart = null;
+                lineEnd = null;
+            } else if (currentTool === 'rect') {
+                drawingActions.push({ type: 'rect', startX, startY, endX: currentX, endY: currentY });
+            } else if (currentTool === 'arrow') {
+                drawingActions.push({ type: 'arrow', startX, startY, endX: currentX, endY: currentY });
+            }
+
+            redrawOverlay();
+        }
+
+        function drawBaseImage() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (img.src && img.complete) {
+                ctx.drawImage(img, 0, 0);
+            } else {
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        function getDrawingScale() {
+            const width = canvas.getBoundingClientRect().width;
+            return width > 0 && canvas.width > 0 ? width / canvas.width : 1;
+        }
+
+        const drawingResizeObserver = new ResizeObserver(() => redrawOverlay());
+        drawingResizeObserver.observe(canvas);
+
+        function redrawOverlay() {
+            overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+
+            const drawingScale = getDrawingScale();
+            const fixedLineWidth = 6 / drawingScale;
+
+            drawingActions.forEach(action => {
+                if (action.type === 'dot' && redDotPosition) {
+                    drawFixedRedDot(redDotPosition.x, redDotPosition.y);
+                } else if (action.type === 'line') {
+                    renderAction(action, LINE_WIDTH_PX / drawingScale);
+                } else if (action.type !== 'dot') {
+                    renderAction(action, fixedLineWidth);
+                }
+            });
+
+            if (isDrawing && currentTool === 'line' && lineStart && lineEnd) {
+                renderAction({ type: 'line', x1: lineStart.x, y1: lineStart.y, x2: lineEnd.x, y2: lineEnd.y }, LINE_WIDTH_PX / drawingScale);
+            }
+
+            // Visa ändpunkter som man kan fortsätta ifrån
+            if (currentTool === 'line') {
+                const seen = [];
+                drawingActions.forEach(a => {
+                    if (a.type !== 'line') return;
+                    [{ x: a.x1, y: a.y1 }, { x: a.x2, y: a.y2 }].forEach(p => {
+                        if (seen.some(s => s.x === p.x && s.y === p.y)) return;
+                        seen.push(p);
+                        overlayCtx.save();
+                        overlayCtx.beginPath();
+                        overlayCtx.arc(p.x, p.y, 4.5 / drawingScale, 0, 2 * Math.PI);
+                        overlayCtx.fillStyle = '#ffffff';
+                        overlayCtx.fill();
+                        overlayCtx.lineWidth = 1.5 / drawingScale;
+                        overlayCtx.strokeStyle = '#991b1b';
+                        overlayCtx.stroke();
+                        overlayCtx.restore();
+                    });
+                });
+            }
+
+            if (isDrawing && (currentTool === 'rect' || currentTool === 'arrow')) {
+                overlayCtx.save();
+                const previewColor = currentTool === 'arrow' ? ARROW_COLOR : '#ef4444';
+                overlayCtx.strokeStyle = previewColor;
+                overlayCtx.fillStyle = previewColor;
+                overlayCtx.lineWidth = fixedLineWidth;
+                overlayCtx.lineCap = 'round';
+                overlayCtx.lineJoin = 'miter';
+
+                if (currentTool === 'rect') {
+                    overlayCtx.strokeRect(startX, startY, currentX - startX, currentY - startY);
+                } else if (currentTool === 'arrow') {
+                    drawFixedArrow(startX, startY, currentX, currentY, ARROW_WIDTH_PX / drawingScale);
+                }
+                overlayCtx.restore();
+            }
+        }
+
+        function renderAction(action, lineWidth) {
+            overlayCtx.save();
+            if (action.type === 'line') {
+                overlayCtx.strokeStyle = '#dc2626';
+                overlayCtx.lineWidth = lineWidth;
+                overlayCtx.lineCap = 'round';
+                overlayCtx.lineJoin = 'round';
+                overlayCtx.beginPath();
+                overlayCtx.moveTo(action.x1, action.y1);
+                overlayCtx.lineTo(action.x2, action.y2);
+                overlayCtx.stroke();
+            } else if (action.type === 'rect') {
+                overlayCtx.strokeStyle = '#ef4444';
+                overlayCtx.lineWidth = lineWidth;
+                overlayCtx.strokeRect(action.startX, action.startY, action.endX - action.startX, action.endY - action.startY);
+            } else if (action.type === 'arrow') {
+                overlayCtx.strokeStyle = ARROW_COLOR;
+                overlayCtx.fillStyle = ARROW_COLOR;
+                overlayCtx.lineWidth = lineWidth;
+                overlayCtx.lineCap = 'round';
+                overlayCtx.lineJoin = 'miter';
+                drawFixedArrow(action.startX, action.startY, action.endX, action.endY, ARROW_WIDTH_PX / getDrawingScale());
+            }
+            overlayCtx.restore();
+        }
+
+        function drawFixedRedDot(x, y) {
+            overlayCtx.save();
+            const baseRadius = parseInt(document.getElementById('dotSizeRange').value);
+            const drawingScale = getDrawingScale();
+            const radius = baseRadius / drawingScale;
+
+            overlayCtx.beginPath();
+            overlayCtx.arc(x, y, radius, 0, 2 * Math.PI);
+            overlayCtx.fillStyle = '#ef4444';
+            overlayCtx.shadowColor = 'rgba(0, 0, 0, 0.4)';
+            overlayCtx.shadowBlur = 3 / drawingScale;
+            overlayCtx.shadowOffsetX = 0;
+            overlayCtx.shadowOffsetY = 1.5 / drawingScale;
+            overlayCtx.fill();
+
+            overlayCtx.lineWidth = Math.max(0.75, baseRadius * 0.15) / drawingScale;
+            overlayCtx.strokeStyle = '#991b1b';
+            overlayCtx.stroke();
+            overlayCtx.restore();
+        }
+
+        function removeDot() {
+            redDotPosition = null;
+            drawingActions = drawingActions.filter(action => action.type !== 'dot');
+            redrawOverlay();
+            document.getElementById('dotSizeContainer').classList.remove('flex');
+            document.getElementById('dotSizeContainer').classList.add('hidden');
+        }
+
+        function undoLastAction() {
+            if (drawingActions.length === 0) return;
+            const lastAction = drawingActions.pop();
+            if (lastAction.type === 'dot') {
+                redDotPosition = null;
+                document.getElementById('dotSizeContainer').classList.remove('flex');
+                document.getElementById('dotSizeContainer').classList.add('hidden');
+            }
+            redrawOverlay();
+        }
+
+        function drawFixedArrow(fromX, fromY, toX, toY, lineWidth) {
+            const drawingScale = getDrawingScale();
+            const headlen = ARROW_HEAD_PX / drawingScale;
+            const angle = Math.atan2(toY - fromY, toX - fromX);
+
+            const backtrack = ARROW_HEAD_PX * 0.5 / drawingScale;
+            const shaftEndX = toX - backtrack * Math.cos(angle);
+            const shaftEndY = toY - backtrack * Math.sin(angle);
+
+            overlayCtx.save();
+            overlayCtx.lineCap = 'butt';
+            overlayCtx.lineWidth = lineWidth;
+            overlayCtx.beginPath();
+            overlayCtx.moveTo(fromX, fromY);
+            overlayCtx.lineTo(shaftEndX, shaftEndY);
+            overlayCtx.stroke();
+            overlayCtx.restore();
+
+            overlayCtx.beginPath();
+            overlayCtx.moveTo(toX, toY);
+            overlayCtx.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6), toY - headlen * Math.sin(angle - Math.PI / 6));
+            overlayCtx.lineTo(toX - headlen * Math.cos(angle + Math.PI / 6), toY - headlen * Math.sin(angle + Math.PI / 6));
+            overlayCtx.closePath();
+            overlayCtx.fill();
+        }
+
+        function clearCanvas() {
+            redDotPosition = null;
+            lineStart = null;
+            lineEnd = null;
+            drawingActions = [];
+            document.getElementById('dotSizeContainer').classList.remove('flex');
+            document.getElementById('dotSizeContainer').classList.add('hidden');
+            redrawOverlay();
+        }
+
+        // ---- Uppladdning av bild på föremålet ----
+        let objectImageUrl = null;
+
+        document.getElementById('objectImageInput').addEventListener('change', function(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+
+            const preview = document.getElementById('objectImagePreview');
+            const frame = document.getElementById('objectImageFrame');
+            const info = document.getElementById('objectImageInfo');
+            const removeBtn = document.getElementById('removeObjectImageBtn');
+
+            if (objectImageUrl) URL.revokeObjectURL(objectImageUrl);
+            objectImageUrl = URL.createObjectURL(file);
+
+            preview.onload = function() {
+                const kb = file.size / 1024;
+                const size = kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : Math.round(kb) + ' kB';
+                info.textContent = `${file.name} – ${preview.naturalWidth} × ${preview.naturalHeight} px, ${size}`;
+                frame.classList.remove('hidden');
+                removeBtn.classList.remove('hidden');
+            };
+            preview.onerror = function() {
+                info.textContent = `Kunde inte visa "${file.name}". Webbläsaren stöder inte det här bildformatet (t.ex. HEIC i vissa webbläsare). Prova JPG eller PNG.`;
+                frame.classList.add('hidden');
+                removeBtn.classList.add('hidden');
+                URL.revokeObjectURL(objectImageUrl);
+                objectImageUrl = null;
+            };
+            preview.src = objectImageUrl;
+        });
+
+        function removeObjectImage() {
+            if (objectImageUrl) URL.revokeObjectURL(objectImageUrl);
+            objectImageUrl = null;
+            document.getElementById('objectImageInput').value = '';
+            document.getElementById('objectImagePreview').removeAttribute('src');
+            document.getElementById('objectImageFrame').classList.add('hidden');
+            document.getElementById('removeObjectImageBtn').classList.add('hidden');
+            document.getElementById('objectImageInfo').textContent = 'Ingen bild vald.';
+        }
+
+        document.getElementById('objectForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            // Enter i ett fält ska inte göra något – PDF skapas med knappen
+        });
+
+        // ================= PDF-export =================
+
+        // Husets alla plan (lägsta, högsta) enligt plansymbolerna – avgör vilken symbol som används
+        const symbolRange = {
+            "Allmogehallen": [1, 2], "Arbetarbostaden": [1, 2], "Blekingegården": [1, 3], "Borgarhuset": [0, 5],
+            "Bosebo kyrka": [1, 2], "Bosmålatorpet": [1, 1], "Herrehuset": [0, 4],
+            "Lindforska huset": [1, 3], "Nordenstedtska huset": [0, 3], "Måketorpsboden": [1, 2],
+            "Onsjöstugan": [1, 1], "Schlyterska huset": [1, 3], "Textilhallen": [0, 2],
+            "Thomanderska huset": [0, 3], "Uranäsboden": [1, 2], "Vita huset": [0, 4],
+            "Västra Vrams prästgård": [1, 2], "Wahlbomska huset": [1, 4]
+        };
+
+        function planSymbolUrl(building, floor) {
+            const r = symbolRange[building];
+            if (!r) return null;
+            return `${RR_BASE}plansymboler/plansymbol-${r[0]}-${r[1]}-${floor}.png`;
+        }
+
+        function floorText(floor) {
+            return String(floor) === '0' ? 'källarplan' : `plan ${floor}`;
+        }
+
+        // Läser en bild (url eller blob-url) och returnerar en nedskalad data-URL för PDF:en
+        async function loadForPdf(url, maxPx, type = 'image/jpeg') {
+            try {
+                const res = await fetch(url, { cache: 'no-store' });
+                if (!res.ok) return null;
+                const bmp = await createImageBitmap(await res.blob());
+                return canvasToPdfImage(bmp, bmp.width, bmp.height, maxPx, type);
+            } catch (e) {
+                console.warn('Kunde inte läsa bild till PDF', url, e);
+                return null;
+            }
+        }
+
+        function canvasToPdfImage(source, w, h, maxPx, type = 'image/jpeg') {
+            const k = Math.min(1, maxPx / Math.max(w, h));
+            const c = document.createElement('canvas');
+            c.width = Math.round(w * k);
+            c.height = Math.round(h * k);
+            const x = c.getContext('2d');
+            x.fillStyle = '#ffffff';
+            x.fillRect(0, 0, c.width, c.height);
+            x.imageSmoothingQuality = 'high';
+            x.drawImage(source, 0, 0, c.width, c.height);
+            return { data: c.toDataURL(type, 0.9), w: c.width, h: c.height, fmt: type === 'image/png' ? 'PNG' : 'JPEG' };
+        }
+
+        // Ritningen med alla markeringar i full upplösning.
+        // Tjocklekarna räknas som om bilden visades "anpassad till rutan", oavsett aktuell zoom.
+        function renderPlanForPdf() {
+            if (!img.complete || !img.naturalWidth) return null;
+            const c = document.createElement('canvas');
+            c.width = img.naturalWidth;
+            c.height = img.naturalHeight;
+            const x = c.getContext('2d');
+            x.drawImage(img, 0, 0);
+
+            const cont = document.getElementById('canvasContainer');
+            const fit = Math.min(cont.clientWidth / c.width, cont.clientHeight / c.height, 1) || 1;
+            const k = 1 / fit;   // skärmpixlar -> bildpixlar
+
+            x.lineCap = 'round';
+            x.lineJoin = 'round';
+            drawingActions.forEach(a => {
+                x.save();
+                if (a.type === 'line') {
+                    x.strokeStyle = '#dc2626';
+                    x.lineWidth = LINE_WIDTH_PX * k;
+                    x.beginPath(); x.moveTo(a.x1, a.y1); x.lineTo(a.x2, a.y2); x.stroke();
+                } else if (a.type === 'rect') {
+                    x.strokeStyle = '#ef4444';
+                    x.lineWidth = 6 * k;
+                    x.lineJoin = 'miter';
+                    x.strokeRect(a.startX, a.startY, a.endX - a.startX, a.endY - a.startY);
+                } else if (a.type === 'arrow') {
+                    const ang = Math.atan2(a.endY - a.startY, a.endX - a.startX);
+                    const head = ARROW_HEAD_PX * k;
+                    x.strokeStyle = ARROW_COLOR; x.fillStyle = ARROW_COLOR;
+                    x.lineWidth = ARROW_WIDTH_PX * k; x.lineCap = 'butt';
+                    x.beginPath();
+                    x.moveTo(a.startX, a.startY);
+                    x.lineTo(a.endX - head * 0.5 * Math.cos(ang), a.endY - head * 0.5 * Math.sin(ang));
+                    x.stroke();
+                    x.beginPath();
+                    x.moveTo(a.endX, a.endY);
+                    x.lineTo(a.endX - head * Math.cos(ang - Math.PI / 6), a.endY - head * Math.sin(ang - Math.PI / 6));
+                    x.lineTo(a.endX - head * Math.cos(ang + Math.PI / 6), a.endY - head * Math.sin(ang + Math.PI / 6));
+                    x.closePath(); x.fill();
+                } else if (a.type === 'dot' && redDotPosition) {
+                    const base = parseInt(document.getElementById('dotSizeRange').value);
+                    x.beginPath();
+                    x.arc(redDotPosition.x, redDotPosition.y, base * k, 0, 2 * Math.PI);
+                    x.fillStyle = '#ef4444'; x.fill();
+                    x.lineWidth = Math.max(0.75, base * 0.15) * k;
+                    x.strokeStyle = '#991b1b'; x.stroke();
+                }
+                x.restore();
+            });
+            return canvasToPdfImage(c, c.width, c.height, 2600, 'image/jpeg');
+        }
+
+        // Placerar en bild centrerat i en ruta (mm) med bibehållna proportioner
+        function fitInBox(pic, bx, by, bw, bh, alignX = 'center', alignY = 'center') {
+            const k = Math.min(bw / pic.w, bh / pic.h);
+            const w = pic.w * k, h = pic.h * k;
+            const x = alignX === 'right' ? bx + bw - w : alignX === 'left' ? bx : bx + (bw - w) / 2;
+            const y = alignY === 'bottom' ? by + bh - h : alignY === 'top' ? by : by + (bh - h) / 2;
+            return { x, y, w, h };
+        }
+
+        function pdfArrowHead(doc, x, y, ang, len = 2.6) {
+            doc.triangle(
+                x, y,
+                x - len * Math.cos(ang - 0.42), y - len * Math.sin(ang - 0.42),
+                x - len * Math.cos(ang + 0.42), y - len * Math.sin(ang + 0.42), 'F');
+        }
+
+        // Måttpil: "←  Bredd  6  cm  →" (horisontell) eller staplad text (vertikal)
+        function pdfDimension(doc, horizontal, a, b, at, label, value) {
+            doc.setDrawColor(0); doc.setFillColor(0); doc.setLineWidth(0.35);
+            doc.setTextColor(0); doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
+            const mid = (a + b) / 2;
+            if (horizontal) {
+                const txt = `${label}   ${value}   cm`;
+                const tw = doc.getTextWidth(txt);
+                doc.text(txt, mid, at + 1.3, { align: 'center' });
+                doc.line(a, at, mid - tw / 2 - 3, at);
+                doc.line(mid + tw / 2 + 3, at, b, at);
+                pdfArrowHead(doc, a, at, Math.PI);
+                pdfArrowHead(doc, b, at, 0);
+            } else {
+                const lines = [label, String(value), 'cm'];
+                const gap = 6, half = gap * (lines.length - 1) / 2 + 3;
+                lines.forEach((t, i) => doc.text(t, at, mid - gap + i * gap + 1.3, { align: 'center' }));
+                doc.line(at, a, at, mid - half - 2);
+                doc.line(at, mid + half + 1, at, b);
+                pdfArrowHead(doc, at, a, -Math.PI / 2);
+                pdfArrowHead(doc, at, b, Math.PI / 2);
+            }
+        }
+
+        function pdfPersonIcon(doc, x, y, h) {
+            // enkel stående figur, x = mitt, y = överkant, h = total höjd (mm)
+            const u = h / 13;
+            doc.setFillColor(20, 20, 20);
+            doc.circle(x, y + 1.3 * u, 1.3 * u, 'F');
+            doc.roundedRect(x - 1.9 * u, y + 2.9 * u, 3.8 * u, 5 * u, 0.8 * u, 0.8 * u, 'F');
+            doc.rect(x - 1.5 * u, y + 7 * u, 1.3 * u, 6 * u, 'F');
+            doc.rect(x + 0.2 * u, y + 7 * u, 1.3 * u, 6 * u, 'F');
+        }
+
+        // --- Byggstenar som båda layouterna använder ---
+
+        function pdfHeader(doc, x, y, w, title, name, km) {
+            doc.setFillColor(139, 142, 214);
+            doc.rect(x, y, w, 11, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(17);
+            doc.text(title, x + 3, y + 7.6, { maxWidth: w - 6 });
+
+            doc.setDrawColor(0); doc.setLineWidth(0.4);
+            doc.rect(x, y + 12, w, 13);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
+            doc.text('Föremål', x + 3, y + 16.5);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(12);
+            doc.text(`${name}, ${km}`, x + 3, y + 22.3, { maxWidth: w - 6 });
+        }
+
+        // Bild på föremålet med måttpilar. Returnerar rutan där bilden hamnade.
+        function pdfPhoto(doc, objPic, box, widthVal, heightVal) {
+            let p;
+            if (objPic) {
+                p = fitInBox(objPic, box.x, box.y, box.w, box.h);
+                doc.addImage(objPic.data, objPic.fmt, p.x, p.y, p.w, p.h);
+            } else {
+                p = { ...box };
+                doc.setDrawColor(180); doc.setLineWidth(0.3);
+                doc.rect(p.x, p.y, p.w, p.h);
+                doc.setTextColor(150); doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+                doc.text('Ingen bild på föremålet', p.x + p.w / 2, p.y + p.h / 2, { align: 'center' });
+            }
+            pdfDimension(doc, true, p.x, p.x + p.w, p.y - 5, 'Bredd', widthVal);
+            pdfDimension(doc, false, p.y, p.y + p.h, p.x + p.w + 7, 'Höjd', heightVal);
+            return p;
+        }
+
+        // Personer (+ ev. vikt) och hjälpmedel. x = vänsterkant, y = överkant. Returnerar nedre kant.
+        function pdfPersonsAndTools(doc, x, y, persons, weight, tools, toolsW = 40) {
+            pdfPersonIcon(doc, x + 4, y + 1, 13);
+            doc.setDrawColor(0); doc.setLineWidth(0.35);
+            doc.rect(x + 9.5, y + 3, 8, 8.5);
+            doc.setTextColor(0); doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
+            doc.text(persons || '1', x + 13.5, y + 8.8, { align: 'center' });
+            let bottom = y + 15;
+            if (weight) {
+                doc.setFontSize(9);
+                doc.text(`Vikt: ${weight} kg`, x, y + 19);
+                bottom = y + 20;
+            }
+            const hx = x + 22;
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(8);
+            doc.text('Hjälpmedel', hx, y - 1);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+            const toolLines = doc.splitTextToSize(tools || '–', toolsW - 3);
+            const th = Math.max(15, toolLines.length * 3.8 + 4);
+            doc.rect(hx, y + 0.2, toolsW, th);
+            doc.text(toolLines, hx + 1.5, y + 4);
+            return Math.max(bottom, y + 0.2 + th);
+        }
+
+        // "Viktig information"-rutan. Texten krymper vid behov så att rutan ryms ovanför maxBottom.
+        function pdfInfoBox(doc, x, y, w, text, maxBottom) {
+            let fs = 11, lh = 4.9;
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(fs);
+            let lines = doc.splitTextToSize(text || '–', w - 8);
+            while (y + 22 + lines.length * lh > maxBottom && fs > 7) {
+                fs -= 1; lh = fs * 0.45;
+                doc.setFontSize(fs);
+                lines = doc.splitTextToSize(text || '–', w - 8);
+            }
+            const h = 16 + lines.length * lh + 4;
+            doc.setFillColor(234, 239, 246);
+            doc.rect(x, y, w, h, 'F');
+            doc.setFillColor(24, 48, 89);
+            doc.circle(x + 6, y + 6.5, 3.4, 'F');
+            doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
+            doc.text('i', x + 6, y + 8.4, { align: 'center' });
+            doc.setTextColor(0); doc.setFontSize(12);
+            doc.text('Viktig information', x + 12, y + 8);
+            doc.setDrawColor(120); doc.setLineWidth(0.25);
+            doc.line(x + 3, y + 12, x + w - 3, y + 12);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(fs);
+            doc.text(lines, x + 4, y + 18, { lineHeightFactor: lh / (fs * 0.3528) });
+            return y + h;
+        }
+
+        function pdfImageIn(doc, pic, x, y, w, h, alignX, alignY) {
+            if (!pic) return null;
+            const r = fitInBox(pic, x, y, w, h, alignX, alignY);
+            doc.addImage(pic.data, pic.fmt, r.x, r.y, r.w, r.h);
+            return r;
+        }
+
+        async function exportPdf(orientation = 'landscape') {
+            const form = document.getElementById('objectForm');
+            if (!form.reportValidity()) return;
+            if (!window.jspdf) { alert('PDF-biblioteket kunde inte laddas. Kontrollera internetanslutningen.'); return; }
+
+            const btn = document.getElementById('pdfBtn');
+            const oldTxt = btn.textContent;
+            btn.disabled = true; btn.textContent = 'Skapar PDF…';
+            try {
+                const v = id => document.getElementById(id).value.trim();
+                const fmtNum = n => String(n).replace('.', ',');
+                const building = v('building'), floor = v('floor'), room = v('room');
+                const d = {
+                    title: `${building}, ${floorText(floor)}` + (room ? ` (${room})` : ''),
+                    name: v('name'), km: v('kmNumber'),
+                    width: fmtNum(v('width')), height: fmtNum(v('height')),
+                    weight: v('weight') ? fmtNum(v('weight')) : '',
+                    persons: v('persons'), tools: v('tools'), instructions: v('instructions')
+                };
+
+                const symUrl = planSymbolUrl(building, floor);
+                const [objPic, focusPic, symbolPic] = await Promise.all([
+                    objectImageUrl ? loadForPdf(objectImageUrl, 2000) : null,
+                    loadForPdf(`${RR_BASE}fokus/focus-${getBuildingSlug(building)}.png`, 1800),
+                    symUrl ? loadForPdf(symUrl, 800, 'image/png') : null
+                ]);
+                const planPic = renderPlanForPdf();
+
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation, unit: 'mm', format: 'a4' });
+
+                if (orientation === 'portrait') {
+                    // ===== Stående A4 (210 × 297 mm) =====
+                    pdfHeader(doc, 39, 9.5, 154, d.title, d.name, d.km);
+
+                    pdfPhoto(doc, objPic, { x: 89, y: 59, w: 91, h: 72 }, d.width, d.height);
+
+                    const infoBottom = pdfInfoBox(doc, 15, 63, 59, d.instructions, 108);
+                    pdfPersonsAndTools(doc, 15, Math.max(infoBottom, 108) + 7, d.persons, d.weight, d.tools, 38);
+
+                    pdfImageIn(doc, focusPic, 15, 140, 66, 112, 'left', 'top');
+                    pdfImageIn(doc, planPic, 88, 145, 106, 108, 'center', 'top');
+
+                    if (symbolPic) {
+                        const sw = 30, sh = sw * symbolPic.h / symbolPic.w;
+                        doc.setTextColor(0); doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
+                        doc.text('Plan', 180, 262.5, { align: 'center' });
+                        doc.addImage(symbolPic.data, symbolPic.fmt, 165, 264.5, sw, sh);
+                    }
+                    doc.setFontSize(7); doc.setTextColor(140);
+                    doc.text(`Utskriven ${new Date().toLocaleDateString('sv-SE')}`, 15, 292);
+                } else {
+                    // ===== Liggande A4 (297 × 210 mm) =====
+                    pdfHeader(doc, 70, 8, 145, d.title, d.name, d.km);
+
+                    const p = pdfPhoto(doc, objPic, { x: 17, y: 48, w: 84, h: 66 }, d.width, d.height);
+                    const infoY = Math.max(p.y + p.h, 114) + 6;
+                    const ptBottom = pdfPersonsAndTools(doc, 26, infoY, d.persons, d.weight, d.tools, 40);
+                    pdfInfoBox(doc, 30, Math.max(ptBottom, infoY + 22) + 6, 62, d.instructions, 200);
+
+                    pdfImageIn(doc, focusPic, 125, 38, 120, 60, 'right', 'top');
+                    pdfImageIn(doc, planPic, 115, 101, 130, 96);
+
+                    if (symbolPic) {
+                        const sw = 32, sh = sw * symbolPic.h / symbolPic.w;
+                        doc.addImage(symbolPic.data, symbolPic.fmt, 254, 178 - sh, sw, sh);
+                    }
+                    doc.setFontSize(7); doc.setTextColor(140);
+                    doc.text(`Utskriven ${new Date().toLocaleDateString('sv-SE')}`, 287, 204, { align: 'right' });
+                }
+
+                const safe = s => s.replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim();
+                window.__lastPdf = doc;   // för felsökning
+                doc.save(`${safe(d.km)} ${safe(d.name)}.pdf`);
+            } catch (e) {
+                console.error(e);
+                alert('Något gick fel när PDF:en skapades: ' + e.message);
+            } finally {
+                btn.disabled = false; btn.textContent = oldTxt;
+            }
+        }
+    </script>
+</body>
+</html>
