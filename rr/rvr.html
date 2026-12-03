@@ -11,7 +11,7 @@
     <form id="objectForm" autocomplete="off" class="max-w-[1920px] mx-auto">
         <div class="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-4 items-start">
 
-            <!-- ===== Vänsterspalt: uppgifter (följer med vid skrollning) ===== -->
+            <!-- ===== Vänsterspalt: uppgifter ===== -->
             <aside class="bg-white rounded-xl shadow-md p-5 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto space-y-4">
                 <header class="border-b pb-3">
                     <h1 class="text-lg font-bold text-slate-900">RVR-formulär</h1>
@@ -25,26 +25,29 @@
                     <label class="block text-xs font-medium text-slate-600 mb-1">Inventarienummer (KM-nummer) *</label>
                     <input type="text" id="kmNumber" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="T.ex. KM 51505">
                 </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-4 gap-1.5 items-start">
                     <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Bredd (cm) *</label>
-                        <input type="number" step="any" min="0" id="width" required autocomplete="off" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Bredd *</label>
+                        <input type="number" step="any" min="0" id="width" required autocomplete="off" class="w-full min-w-0 border border-slate-300 rounded-md px-1.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <span class="block text-xs text-slate-500 mt-1">(cm)</span>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Höjd (cm) *</label>
-                        <input type="number" step="any" min="0" id="height" required autocomplete="off" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Höjd *</label>
+                        <input type="number" step="any" min="0" id="height" required autocomplete="off" class="w-full min-w-0 border border-slate-300 rounded-md px-1.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <span class="block text-xs text-slate-500 mt-1">(cm)</span>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Vikt (kg)</label>
-                        <input type="number" step="any" min="0" id="weight" autocomplete="off" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Vikt</label>
+                        <input type="number" step="any" min="0" id="weight" autocomplete="off" class="w-full min-w-0 border border-slate-300 rounded-md px-1.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <span class="block text-xs text-slate-500 mt-1">(kg)</span>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Personer som krävs</label>
-                        <input type="number" id="persons" value="1" min="1" autocomplete="off" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Personer</label>
+                        <input type="number" id="persons" value="1" min="1" autocomplete="off" class="w-full min-w-0 border border-slate-300 rounded-md px-1.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
                     </div>
                 </div>
 
-                <div class="space-y-3 pt-3 border-t">
+                <div class="grid grid-cols-[minmax(0,1fr)_83px] gap-2 pt-3 border-t">
                     <div>
                         <label class="block text-xs font-medium text-slate-600 mb-1">Hus</label>
                         <select id="building" autocomplete="off" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
@@ -55,17 +58,17 @@
                         <option value="Bosebo kyrka">Bosebo kyrka</option>
                         <option value="Bosmålatorpet">Bosmålatorpet</option>
                         <option value="Herrehuset">Herrehuset</option>
-                        <option value="Lindforska huset">Lindforska huset</option>
-                        <option value="Nordenstedtska huset">Nordenstedtska huset</option>
+                        <option value="Lindforska huset">Lindforska</option>
+                        <option value="Nordenstedtska huset">Nordenstedtska</option>
                         <option value="Måketorpsboden">Måketorpsboden</option>
                         <option value="Onsjöstugan">Onsjöstugan</option>
-                        <option value="Schlyterska huset">Schlyterska huset</option>
+                        <option value="Schlyterska huset">Schlyterska</option>
                         <option value="Textilhallen">Textilhallen</option>
-                        <option value="Thomanderska huset">Thomanderska huset</option>
+                        <option value="Thomanderska huset">Thomanderska</option>
                         <option value="Uranäsboden">Uranäsboden</option>
                         <option value="Vita huset" selected>Vita huset</option>
-                        <option value="Västra Vrams prästgård">Västra Vrams prästgård</option>
-                        <option value="Wahlbomska huset">Wahlbomska huset</option>
+                        <option value="Västra Vrams prästgård">V. Vrams prästg.</option>
+                        <option value="Wahlbomska huset">Wahlbomska</option>
                     </select>
                     </div>
                     <div>
@@ -74,7 +77,7 @@
                             <!-- Fylls dynamiskt av JavaScript -->
                         </select>
                     </div>
-                    <div>
+                    <div class="col-span-2">
                         <label class="block text-xs font-medium text-slate-600 mb-1">Lokal/rum (valfritt)</label>
                         <input type="text" id="room" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="T.ex. Metropolis">
                     </div>
@@ -83,30 +86,17 @@
                 <div class="space-y-3 pt-3 border-t">
                     <div>
                         <label class="block text-xs font-medium text-slate-600 mb-1">Hjälpmedel</label>
-                        <textarea id="tools" rows="2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none resize-y"></textarea>
+                        <textarea id="tools" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none"></textarea>
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-600 mb-1">Anvisning för evakuering</label>
-                        <textarea id="instructions" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none resize-y"></textarea>
+                        <textarea id="instructions" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none"></textarea>
                     </div>
                 </div>
 
                 <!-- PDF-export -->
                 <div class="pt-3 border-t space-y-3">
-                    <div>
-                        <span class="block text-xs font-medium text-slate-600 mb-1">PDF-format</span>
-                        <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-md text-sm">
-                            <label class="cursor-pointer">
-                                <input type="radio" name="pdfOrientation" value="landscape" class="peer sr-only" checked>
-                                <span class="block text-center py-1.5 rounded peer-checked:bg-white peer-checked:shadow-sm peer-checked:font-medium text-slate-600 peer-checked:text-slate-900">Liggande</span>
-                            </label>
-                            <label class="cursor-pointer">
-                                <input type="radio" name="pdfOrientation" value="portrait" class="peer sr-only">
-                                <span class="block text-center py-1.5 rounded peer-checked:bg-white peer-checked:shadow-sm peer-checked:font-medium text-slate-600 peer-checked:text-slate-900">Stående</span>
-                            </label>
-                        </div>
-                    </div>
-                    <button type="button" id="pdfBtn" onclick="exportPdf(document.querySelector('input[name=pdfOrientation]:checked').value)" class="w-full bg-blue-600 text-white py-2 rounded-lg font-medium hover:bg-blue-700 shadow-sm transition disabled:opacity-60">Exportera PDF</button>
+                    <button type="button" id="pdfBtn" onclick="exportPdf()" class="w-full bg-blue-600 text-white py-2 rounded-lg font-medium hover:bg-blue-700 shadow-sm transition disabled:opacity-60">Exportera PDF</button>
                 </div>
             </aside>
 
@@ -126,7 +116,7 @@
                         <div id="objectImageFrame" class="hidden flex items-center justify-center border border-slate-300 rounded-lg bg-white p-2">
                             <img id="objectImagePreview" alt="Bild på föremålet" class="block max-w-full max-h-[440px] w-auto h-auto object-contain">
                         </div>
-                        <p id="objectImageInfo" class="text-xs text-slate-500 mt-2">Ingen bild vald. Alla vanliga bildformat (JPG, PNG, GIF, WebP, BMP m.fl.) samt alla proportioner (stående, liggande, kvadratiskt) fungerar.</p>
+                        <p id="objectImageInfo" class="text-xs text-slate-500 mt-2">Ingen bild vald.</p>
                     </section>
 
                     <!-- 2. Fokusbild för vald byggnad -->
@@ -182,8 +172,8 @@
                     <div id="canvasContainer" class="relative overflow-hidden border border-slate-300 rounded-lg bg-white h-[680px] select-none">
                         <div id="transformWrapper" class="absolute origin-top-left">
                             <canvas id="imageCanvas" class="block"></canvas>
-                            <canvas id="overlayCanvas" class="absolute top-0 left-0 pointer-events-none w-full h-full"></canvas>
                         </div>
+                        <canvas id="overlayCanvas" class="absolute inset-0 pointer-events-none w-full h-full"></canvas>
                     </div>
                 </div>
             </main>
@@ -224,11 +214,10 @@
             
             const floorsObj = buildingData[selectedBuilding] || { 1: selectedBuilding.toLowerCase().replace(/ /g, '-') + '-1' };
             
-            Object.keys(floorsObj).forEach(floorNum => {
+            ['0', '1', '2', '3'].filter(floorNum => Object.hasOwn(floorsObj, floorNum)).forEach(floorNum => {
                 const option = document.createElement('option');
                 option.value = floorNum;
-                let floorLabelText = floorNum == 0 ? "Källarplan" : `Plan ${floorNum}`;
-                option.textContent = `${selectedBuilding} ${floorLabelText}`;
+                option.textContent = floorNum === '0' ? 'Källare' : floorNum;
                 floorSelect.appendChild(option);
             });
 
@@ -259,7 +248,7 @@
             const info = document.getElementById('focusImageInfo');
             const token = ++focusToken;
 
-            document.getElementById('focusImageTitle').textContent = buildingName;
+            document.getElementById('focusImageTitle').textContent = document.getElementById('building').selectedOptions[0].text;
             frame.style.overflow = 'hidden';
             frame.style.transition = 'height 0.3s ease';
             preview.style.transition = 'opacity 0.18s ease';
@@ -328,8 +317,6 @@
                 img.onload = function() {
                     canvas.width = img.width;
                     canvas.height = img.height;
-                    overlayCanvas.width = img.width;
-                    overlayCanvas.height = img.height;
                     
                     fitImageToContainer();
 
@@ -370,6 +357,7 @@
         let lineEnd = null;     // {x, y} aktuell slutpunkt under dragning
 
         let zoomScale = 1;
+        let fitScale = 1;
         let panX = 0;
         let panY = 0;
         let lastMouseX = 0;
@@ -391,17 +379,13 @@
             });
 
             if (tool === 'pan') {
-                canvas.style.cursor = 'grab';
-                overlayCanvas.style.cursor = 'grab';
+                container.style.cursor = 'grab';
             } else if (tool === 'dot') {
-                canvas.style.cursor = 'pointer';
-                overlayCanvas.style.cursor = 'pointer';
+                container.style.cursor = 'pointer';
             } else if (tool) {
-                canvas.style.cursor = 'crosshair';
-                overlayCanvas.style.cursor = 'crosshair';
+                container.style.cursor = 'crosshair';
             } else {
-                canvas.style.cursor = 'default';
-                overlayCanvas.style.cursor = 'default';
+                container.style.cursor = 'default';
             }
         }
 
@@ -413,7 +397,8 @@
             if (img.width > 0 && img.height > 0 && containerWidth > 0 && containerHeight > 0) {
                 const scaleX = containerWidth / img.width;
                 const scaleY = containerHeight / img.height;
-                zoomScale = Math.min(scaleX, scaleY, 1);
+                fitScale = Math.min(scaleX, scaleY, 1);
+                zoomScale = fitScale;
 
                 const scaledWidth = img.width * zoomScale;
                 const scaledHeight = img.height * zoomScale;
@@ -426,13 +411,20 @@
         }
 
         function zoomIn() {
-            zoomScale = Math.min(zoomScale * 1.25, 5);
-            updateTransform();
-            updateZoomUI();
+            setZoom(Math.min(zoomScale * 1.25, 5));
         }
 
         function zoomOut() {
-            zoomScale = Math.max(zoomScale / 1.25, 0.1);
+            setZoom(Math.max(zoomScale / 1.25, fitScale / 4));
+        }
+
+        function setZoom(nextScale) {
+            const centerX = container.clientWidth / 2;
+            const centerY = container.clientHeight / 2;
+            const ratio = nextScale / zoomScale;
+            panX = centerX + (panX - centerX) * ratio;
+            panY = centerY + (panY - centerY) * ratio;
+            zoomScale = nextScale;
             updateTransform();
             updateZoomUI();
         }
@@ -460,8 +452,6 @@
         window.onload = function() {
             canvas.width = 600;
             canvas.height = 400;
-            overlayCanvas.width = 600;
-            overlayCanvas.height = 400;
             updateFloorOptions();
         };
 
@@ -622,10 +612,23 @@
         }
 
         const drawingResizeObserver = new ResizeObserver(() => redrawOverlay());
-        drawingResizeObserver.observe(canvas);
+        drawingResizeObserver.observe(container);
 
         function redrawOverlay() {
-            overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            if (!width || !height) return;
+            const ratio = window.devicePixelRatio || 1;
+            const pixelWidth = Math.round(width * ratio);
+            const pixelHeight = Math.round(height * ratio);
+            if (overlayCanvas.width !== pixelWidth) overlayCanvas.width = pixelWidth;
+            if (overlayCanvas.height !== pixelHeight) overlayCanvas.height = pixelHeight;
+            overlayCtx.resetTransform();
+            overlayCtx.clearRect(0, 0, pixelWidth, pixelHeight);
+            overlayCtx.setTransform(
+                zoomScale * pixelWidth / width, 0, 0, zoomScale * pixelHeight / height,
+                panX * pixelWidth / width, panY * pixelHeight / height
+            );
 
             const drawingScale = getDrawingScale();
             const fixedLineWidth = 6 / drawingScale;
@@ -867,32 +870,38 @@
             }
         }
 
-        function canvasToPdfImage(source, w, h, maxPx, type = 'image/jpeg') {
+        function canvasToPdfImage(source, w, h, maxPx, type = 'image/jpeg', transparent = false) {
             const k = Math.min(1, maxPx / Math.max(w, h));
             const c = document.createElement('canvas');
             c.width = Math.round(w * k);
             c.height = Math.round(h * k);
             const x = c.getContext('2d');
-            x.fillStyle = '#ffffff';
-            x.fillRect(0, 0, c.width, c.height);
+            if (!transparent) {
+                x.fillStyle = '#ffffff';
+                x.fillRect(0, 0, c.width, c.height);
+            }
             x.imageSmoothingQuality = 'high';
             x.drawImage(source, 0, 0, c.width, c.height);
             return { data: c.toDataURL(type, 0.9), w: c.width, h: c.height, fmt: type === 'image/png' ? 'PNG' : 'JPEG' };
         }
 
-        // Ritningen med alla markeringar i full upplösning.
-        // Tjocklekarna räknas som om bilden visades "anpassad till rutan", oavsett aktuell zoom.
         function renderPlanForPdf() {
             if (!img.complete || !img.naturalWidth) return null;
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            if (!width || !height) return null;
+            const resolution = Math.min(3, 2600 / Math.max(width, height));
             const c = document.createElement('canvas');
-            c.width = img.naturalWidth;
-            c.height = img.naturalHeight;
+            c.width = Math.round(width * resolution);
+            c.height = Math.round(height * resolution);
             const x = c.getContext('2d');
+            x.fillStyle = '#ffffff';
+            x.fillRect(0, 0, c.width, c.height);
+            x.scale(c.width / width, c.height / height);
+            x.translate(panX, panY);
+            x.scale(zoomScale, zoomScale);
             x.drawImage(img, 0, 0);
-
-            const cont = document.getElementById('canvasContainer');
-            const fit = Math.min(cont.clientWidth / c.width, cont.clientHeight / c.height, 1) || 1;
-            const k = 1 / fit;   // skärmpixlar -> bildpixlar
+            const k = 1 / zoomScale;
 
             x.lineCap = 'round';
             x.lineJoin = 'round';
@@ -931,7 +940,7 @@
                 }
                 x.restore();
             });
-            return canvasToPdfImage(c, c.width, c.height, 2600, 'image/jpeg');
+            return { data: c.toDataURL('image/jpeg', 0.9), w: c.width, h: c.height, fmt: 'JPEG' };
         }
 
         // Placerar en bild centrerat i en ruta (mm) med bibehållna proportioner
@@ -974,18 +983,6 @@
             }
         }
 
-        function pdfPersonIcon(doc, x, y, h) {
-            // enkel stående figur, x = mitt, y = överkant, h = total höjd (mm)
-            const u = h / 13;
-            doc.setFillColor(20, 20, 20);
-            doc.circle(x, y + 1.3 * u, 1.3 * u, 'F');
-            doc.roundedRect(x - 1.9 * u, y + 2.9 * u, 3.8 * u, 5 * u, 0.8 * u, 0.8 * u, 'F');
-            doc.rect(x - 1.5 * u, y + 7 * u, 1.3 * u, 6 * u, 'F');
-            doc.rect(x + 0.2 * u, y + 7 * u, 1.3 * u, 6 * u, 'F');
-        }
-
-        // --- Byggstenar som båda layouterna använder ---
-
         function pdfHeader(doc, x, y, w, title, name, km) {
             doc.setFillColor(139, 142, 214);
             doc.rect(x, y, w, 11, 'F');
@@ -994,7 +991,7 @@
             doc.text(title, x + 3, y + 7.6, { maxWidth: w - 6 });
 
             doc.setDrawColor(0); doc.setLineWidth(0.4);
-            doc.rect(x, y + 12, w, 13);
+            doc.rect(x + 0.2, y + 12, w - 0.4, 13);
             doc.setTextColor(0, 0, 0);
             doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
             doc.text('Föremål', x + 3, y + 16.5);
@@ -1020,54 +1017,84 @@
             return p;
         }
 
-        // Personer (+ ev. vikt) och hjälpmedel. x = vänsterkant, y = överkant. Returnerar nedre kant.
-        function pdfPersonsAndTools(doc, x, y, persons, weight, tools, toolsW = 40) {
-            pdfPersonIcon(doc, x + 4, y + 1, 13);
-            doc.setDrawColor(0); doc.setLineWidth(0.35);
-            doc.rect(x + 9.5, y + 3, 8, 8.5);
-            doc.setTextColor(0); doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
-            doc.text(persons || '1', x + 13.5, y + 8.8, { align: 'center' });
-            let bottom = y + 15;
-            if (weight) {
-                doc.setFontSize(9);
-                doc.text(`Vikt: ${weight} kg`, x, y + 19);
-                bottom = y + 20;
-            }
-            const hx = x + 22;
-            doc.setFont('helvetica', 'bold'); doc.setFontSize(8);
-            doc.text('Hjälpmedel', hx, y - 1);
-            doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
-            const toolLines = doc.splitTextToSize(tools || '–', toolsW - 3);
-            const th = Math.max(15, toolLines.length * 3.8 + 4);
-            doc.rect(hx, y + 0.2, toolsW, th);
-            doc.text(toolLines, hx + 1.5, y + 4);
-            return Math.max(bottom, y + 0.2 + th);
+        async function pdfPanelIcons() {
+            const shapes = [
+                '<circle cx="32" cy="12" r="10" fill="#141414"/><path d="M25 25h14q9 0 13 10l10 24a4.5 4.5 0 0 1-8 4L44 43v59a5 5 0 0 1-10 0l-2-29-2 29a5 5 0 0 1-10 0V43L10 63a4.5 4.5 0 0 1-8-4l10-24q4-10 13-10Z" fill="#141414"/>',
+                '<circle cx="16" cy="16" r="13" fill="none" stroke="#141414" stroke-width="3"/><circle cx="16" cy="10" r="1.8" fill="#141414"/><path d="M16 15v8" stroke="#141414" stroke-width="3.5" stroke-linecap="round"/>',
+                '<path d="M16 3 30 28H2Z" fill="none" stroke="#bf2026" stroke-width="2.8" stroke-linejoin="round"/><path d="M16 12v7" stroke="#bf2026" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="23" r="1.5" fill="#bf2026"/>'
+            ];
+            shapes.push('<circle cx="16" cy="7" r="4.3" fill="none" stroke="#292929" stroke-width="2.8"/><path d="M8 11h16q1.6 0 2 1.7L30 28q.5 2-1.6 2H3.6Q1.5 30 2 28l4-15.3Q6.4 11 8 11Z" fill="#292929"/><path d="M9 17v8m5-8-5 5m2-2 3 5m10-7a4 4 0 1 0 0 6v-3h-3" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>');
+            const [person, info, warning, weight] = await Promise.all(shapes.map(async (shape, index) => {
+                const viewBox = index === 0 ? '0 0 64 108' : '0 0 32 32';
+                const height = index === 0 ? 270 : 160;
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="${height}" viewBox="${viewBox}">${shape}</svg>`;
+                const icon = new Image();
+                icon.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+                await icon.decode();
+                return canvasToPdfImage(icon, icon.naturalWidth, icon.naturalHeight, 270, 'image/png', true);
+            }));
+            const turnPage = {
+                data: 'data:image/png;base64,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2T6pJsTz5EHpqQ0D3ZNSyW9+85uWZa1atSrq8l01U2WCF9nMQH0D40OGgCmlXOOlfGnbtm19fX13332367oPPPDA1q1boZMGdNWI/CzRLWTiv8d4JmGg9NQSSqnrurZt9/T0wKBICMRGBwzavndi19hEVF2foQgNbsAP+6Pjms61/lqKrq6ujo6Obdu2hWHY2dlZ1YgL9svv+HcpjQruhtr+VLpjmuFbRumZaKpSxWzb7urqCoLgsssu+9nPflbTpSHvACLiui7nnDPONR51ng1FSAjp6+tbs2bN7bff3tLS8re//a2rqyt64qC9lsmwTusmBKVnQlFKSSGl6m9YSQihlJ599tmc8zVr1tR6dUg/IhRSScuyCCFSSiGE7/jQBXXdunWrVq1yXffhhx8G0wb68oxfhk6jgtJTA2BjBWfqqaeeum7dOjKgnTtSQ7jGqaTlcvm11177+9//Til94IEHnnvuOcuyNm7cGDVa13XdsqxCoWCaZmX+Hto1IwGlZ6JhnOlEB//lP//5z6h1U2UPpypzHU/lcQKM0CAMoK8gY6yvry+bzUJyM3SZUFIRRtLpdFtbmxAil8tF35QQolQqcc5936/8yoby0O20g09TgdIzocAJVyqXoG343Llzn3rqKfhVbGdjNzCw+YWNlVKqWCxms9lCofDYY48JIe66667169drmpbP54vFomEYzeD9nTBQemrAG2+8MW/ePMMwXnjhhUEPGMpPiYwtXOP/fO2fUso33njjpZdeWr9+fT6ff/bZZzs7OwkhkJUT7aSimRC1XHEDgZXrNSCXy6XTadd1y+VyrddS9+ymRgshLMuybRtqqWzLVkpxzhOJBOe80nEDLQrxljBWoNUzoTz11FO6ri9atGjTpk25XE7X9cqwCN5RdxVw1kCujQgFhL0ZY4yyUISGYbiua+gGHOA4jlKqVCq99NJLTzzxREdHxxNPPLF58+auri4IjYONA8k40CqgUmgqHclVyxg+YQcZFJSeCcL3/eeff/7kk0+2LOtf//qXlBJqfIIgGMPed81GGIZSSsooYwz0JRRhEAScc9M0i8Xi5s2b33rrrSAInn/++aeeekoI8fTTTxcKBeibA8PLI6WQUsILomkzAaD0TBAPP/zwokWL3njjDfhf8OaA6OBNchQopcIwhC5/r732GiHkzTff3Lhxo2EY//jHPzZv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',
+                fmt: 'PNG', w: 382, h: 402
+            };
+            return { person, info, warning, weight, turnPage };
         }
 
-        // "Viktig information"-rutan. Texten krymper vid behov så att rutan ryms ovanför maxBottom.
-        function pdfInfoBox(doc, x, y, w, text, maxBottom) {
-            let fs = 11, lh = 4.9;
-            doc.setFont('helvetica', 'normal'); doc.setFontSize(fs);
-            let lines = doc.splitTextToSize(text || '–', w - 8);
-            while (y + 22 + lines.length * lh > maxBottom && fs > 7) {
-                fs -= 1; lh = fs * 0.45;
-                doc.setFontSize(fs);
-                lines = doc.splitTextToSize(text || '–', w - 8);
-            }
-            const h = 16 + lines.length * lh + 4;
+        function pdfEvacuationPanel(doc, x, y, w, data, icons) {
+            const padding = 4;
+            const iconHeight = 9;
+            const iconSpacing = 7;
+            const weightText = data.weight ? `${data.weight} kg` : '';
+            const weightOffset = 72;
+            const weightIconSize = 9;
+            const weightTextGap = 2.5;
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+            const peopleWidth = weightText ? weightOffset - padding - 5 : w - 2 * padding;
+            const peoplePerRow = Math.max(1, Math.floor(peopleWidth / iconSpacing));
+            const people = Math.max(1, Number(data.persons) || 1);
+            const iconRows = Math.ceil(people / peoplePerRow);
+            const firstText = y + (data.tools ? 19 : 15) + iconRows * 11;
+            const lineHeight = 4.2;
+            const lines = data.tools
+                ? doc.splitTextToSize(`Hjälpmedel: ${data.tools}`, w - 2 * padding)
+                : [];
+            const instructions = data.instructions
+                ? doc.splitTextToSize(data.instructions, w - 2 * padding)
+                : [];
+            const dividerY = firstText + lines.length * lineHeight;
+            const bottom = dividerY + (instructions.length ? 22 + instructions.length * lineHeight : 0);
+
             doc.setFillColor(234, 239, 246);
-            doc.rect(x, y, w, h, 'F');
-            doc.setFillColor(24, 48, 89);
-            doc.circle(x + 6, y + 6.5, 3.4, 'F');
-            doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
-            doc.text('i', x + 6, y + 8.4, { align: 'center' });
-            doc.setTextColor(0); doc.setFontSize(12);
-            doc.text('Viktig information', x + 12, y + 8);
-            doc.setDrawColor(120); doc.setLineWidth(0.25);
-            doc.line(x + 3, y + 12, x + w - 3, y + 12);
-            doc.setFont('helvetica', 'normal'); doc.setFontSize(fs);
-            doc.text(lines, x + 4, y + 18, { lineHeightFactor: lh / (fs * 0.3528) });
-            return y + h;
+            doc.rect(x, y, w, bottom - y, 'F');
+            doc.setTextColor(0); doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+            pdfImageIn(doc, icons.info, x + padding, y + 3.4, 6, 6);
+            doc.text('Information', x + padding + 8, y + 8);
+            for (let index = 0; index < people; index++) {
+                const column = index % peoplePerRow;
+                const row = Math.floor(index / peoplePerRow);
+                pdfImageIn(doc, icons.person, x + padding + column * iconSpacing, y + 11 + row * 11,
+                    iconSpacing, iconHeight, 'left', 'top');
+            }
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+            if (weightText) {
+                const weightX = x + weightOffset;
+                pdfImageIn(doc, icons.weight, weightX, y + 11, weightIconSize, weightIconSize);
+                doc.text(weightText, weightX + weightIconSize + weightTextGap, y + 17);
+            }
+            lines.forEach((line, index) => doc.text(line, x + padding, firstText + index * lineHeight));
+
+            if (instructions.length) {
+                doc.setDrawColor(120); doc.setLineWidth(0.25);
+                doc.line(x + padding, dividerY, x + w - padding, dividerY);
+                doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+                pdfImageIn(doc, icons.warning, x + padding, dividerY + 5.4, 6, 6);
+                doc.setTextColor(191, 32, 38);
+                doc.text('Viktigt!', x + padding + 8, dividerY + 10);
+                doc.setTextColor(0);
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+                instructions.forEach((line, index) => doc.text(line, x + padding, dividerY + 19 + index * lineHeight));
+            }
+            return bottom;
         }
 
         function pdfImageIn(doc, pic, x, y, w, h, alignX, alignY) {
@@ -1077,7 +1104,7 @@
             return r;
         }
 
-        async function exportPdf(orientation = 'landscape') {
+        async function exportPdf() {
             const form = document.getElementById('objectForm');
             if (!form.reportValidity()) return;
             if (!window.jspdf) { alert('PDF-biblioteket kunde inte laddas. Kontrollera internetanslutningen.'); return; }
@@ -1089,63 +1116,69 @@
                 const v = id => document.getElementById(id).value.trim();
                 const fmtNum = n => String(n).replace('.', ',');
                 const building = v('building'), floor = v('floor'), room = v('room');
+                const buildingLabel = document.getElementById('building').selectedOptions[0].text;
                 const d = {
-                    title: `${building}, ${floorText(floor)}` + (room ? ` (${room})` : ''),
+                    title: `${buildingLabel}, ${floorText(floor)}` + (room ? ` (${room})` : ''),
                     name: v('name'), km: v('kmNumber'),
                     width: fmtNum(v('width')), height: fmtNum(v('height')),
                     weight: v('weight') ? fmtNum(v('weight')) : '',
                     persons: v('persons'), tools: v('tools'), instructions: v('instructions')
                 };
 
+                const planPic = renderPlanForPdf();
                 const symUrl = planSymbolUrl(building, floor);
                 const [objPic, focusPic, symbolPic] = await Promise.all([
                     objectImageUrl ? loadForPdf(objectImageUrl, 2000) : null,
                     loadForPdf(`${RR_BASE}fokus/focus-${getBuildingSlug(building)}.png`, 1800),
                     symUrl ? loadForPdf(symUrl, 800, 'image/png') : null
                 ]);
-                const planPic = renderPlanForPdf();
 
                 const { jsPDF } = window.jspdf;
-                const doc = new jsPDF({ orientation, unit: 'mm', format: 'a4' });
+                const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
 
-                if (orientation === 'portrait') {
-                    // ===== Stående A4 (210 × 297 mm) =====
-                    pdfHeader(doc, 39, 9.5, 154, d.title, d.name, d.km);
+                // ===== Liggande A4 (297 × 210 mm) =====
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const pageHeight = doc.internal.pageSize.getHeight();
+                const halfWidth = pageWidth / 2;
+                pdfHeader(doc, 17, 8, halfWidth - 27, d.title, d.name, d.km);
 
-                    pdfPhoto(doc, objPic, { x: 89, y: 59, w: 91, h: 72 }, d.width, d.height);
+                const p = pdfPhoto(doc, objPic, { x: 17, y: 48, w: 84, h: 66 }, d.width, d.height);
+                const infoY = Math.max(p.y + p.h, 114) + 6;
+                const icons = await pdfPanelIcons();
+                const panelBottom = pdfEvacuationPanel(doc, 17, infoY, halfWidth - 27, d, icons);
+                const turnY = panelBottom + 6;
+                const turnText = 'Föremålets placering i byggnaden – vänd på sidan!';
+                doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(0);
+                const turnLines = doc.splitTextToSize(turnText, halfWidth - 37);
+                doc.text(turnLines, 17, turnY + 5.5);
+                const lastLine = turnLines[turnLines.length - 1];
+                pdfImageIn(doc, icons.turnPage, 20 + doc.getTextWidth(lastLine),
+                    turnY + (turnLines.length - 1) * 13 * 0.3528 * 1.15, 8, 8);
 
-                    const infoBottom = pdfInfoBox(doc, 15, 63, 59, d.instructions, 108);
-                    pdfPersonsAndTools(doc, 15, Math.max(infoBottom, 108) + 7, d.persons, d.weight, d.tools, 38);
+                const map = pdfImageIn(doc, focusPic, halfWidth, 19, halfWidth - 10, pageHeight - 29);
+                if (map) {
+                    doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.setTextColor(0);
+                    doc.text('Översiktskarta Kulturens friluftsmuseum', map.x + map.w / 2, map.y - 5, { align: 'center' });
+                }
+                doc.setFontSize(7); doc.setTextColor(140);
+                doc.text(`Utskriven ${new Date().toLocaleDateString('sv-SE')}`, 287, 204, { align: 'right' });
 
-                    pdfImageIn(doc, focusPic, 15, 140, 66, 112, 'left', 'top');
-                    pdfImageIn(doc, planPic, 88, 145, 106, 108, 'center', 'top');
-
-                    if (symbolPic) {
-                        const sw = 30, sh = sw * symbolPic.h / symbolPic.w;
-                        doc.setTextColor(0); doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
-                        doc.text('Plan', 180, 262.5, { align: 'center' });
-                        doc.addImage(symbolPic.data, symbolPic.fmt, 165, 264.5, sw, sh);
+                doc.addPage('a4', 'landscape');
+                const planMargin = 10;
+                const symbol = pdfImageIn(doc, symbolPic, pageWidth - 39, 7, 32, 25, 'right', 'top');
+                if (planPic) {
+                    const maxWidth = pageWidth - 2 * planMargin;
+                    const maxHeight = pageHeight - 2 * planMargin;
+                    let scale = Math.min(maxWidth / planPic.w, maxHeight / planPic.h);
+                    if (symbol) {
+                        const gap = 7;
+                        const widthBeside = 2 * (symbol.x - gap) - pageWidth;
+                        const heightBelow = pageHeight - 2 * (symbol.y + symbol.h + gap);
+                        scale = Math.min(scale, Math.max(widthBeside / planPic.w, heightBelow / planPic.h));
                     }
-                    doc.setFontSize(7); doc.setTextColor(140);
-                    doc.text(`Utskriven ${new Date().toLocaleDateString('sv-SE')}`, 15, 292);
-                } else {
-                    // ===== Liggande A4 (297 × 210 mm) =====
-                    pdfHeader(doc, 70, 8, 145, d.title, d.name, d.km);
-
-                    const p = pdfPhoto(doc, objPic, { x: 17, y: 48, w: 84, h: 66 }, d.width, d.height);
-                    const infoY = Math.max(p.y + p.h, 114) + 6;
-                    const ptBottom = pdfPersonsAndTools(doc, 26, infoY, d.persons, d.weight, d.tools, 40);
-                    pdfInfoBox(doc, 30, Math.max(ptBottom, infoY + 22) + 6, 62, d.instructions, 200);
-
-                    pdfImageIn(doc, focusPic, 125, 38, 120, 60, 'right', 'top');
-                    pdfImageIn(doc, planPic, 115, 101, 130, 96);
-
-                    if (symbolPic) {
-                        const sw = 32, sh = sw * symbolPic.h / symbolPic.w;
-                        doc.addImage(symbolPic.data, symbolPic.fmt, 254, 178 - sh, sw, sh);
-                    }
-                    doc.setFontSize(7); doc.setTextColor(140);
-                    doc.text(`Utskriven ${new Date().toLocaleDateString('sv-SE')}`, 287, 204, { align: 'right' });
+                    const width = planPic.w * scale;
+                    const height = planPic.h * scale;
+                    pdfImageIn(doc, planPic, (pageWidth - width) / 2, (pageHeight - height) / 2, width, height);
                 }
 
                 const safe = s => s.replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim();
