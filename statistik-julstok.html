@@ -290,20 +290,20 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); font-weight: 700; letter-spac
 </div>
 
 <script>
-const yearsList = [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
+const yearsList = [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
 const dagData = [
-    { label: "Fredag", data: [null, null, null, null, null, null, null, null, 1417, 1348, null, 1690, 1854, 1727, 1883, 2289] },
-    { label: "Lördag", data: [1350, 2029, 1714, 2692, 2634, 2210, 3208, 4072, 3566, 3662, null, 3726, 4054, 3642, 4126, 5181] },
-    { label: "Söndag", data: [4276, 1983, 2725, 4299, 4295, 3629, 4172, 3679, 3080, 4442, null, 4016, 4688, 4024, 4439, 4702] }
+    { label: "Fredag", data: [null, null, null, null, null, null, null, null, 1417, 1348, null, 1690, 1854, 1727, 1883, 2289, 2439] },
+    { label: "Lördag", data: [1350, 2029, 1714, 2692, 2634, 2210, 3208, 4072, 3566, 3662, null, 3726, 4054, 3642, 4126, 5181, 5904] },
+    { label: "Söndag", data: [4276, 1983, 2725, 4299, 4295, 3629, 4172, 3679, 3080, 4442, null, 4016, 4688, 4024, 4439, 4702, 5032] }
 ];
 const katData = [
-    { label: "Vuxen", data: [null, null, null, null, null, null, null, null, null, null, null, null, 3244, 2869, 2944, 3845] },
-    { label: "Barn", data: [null, null, null, null, null, null, null, null, null, null, null, null, 2526, 1978, 2430, 2791] },
-    { label: "Medlem", data: [null, null, null, null, null, null, null, null, null, null, null, null, 1707, 1799, 2259, 2365] },
-    { label: "Student", data: [null, null, null, null, null, null, null, null, null, null, null, null, 1491, 1254, 1174, 1343] },
-    { label: "Pensionär", data: [null, null, null, null, null, null, null, null, null, null, null, null, 897, 704, 787, 801] },
-    { label: "Fri vuxen", data: [null, null, null, null, null, null, null, null, null, null, null, null, 662, 692, 749, 939] },
-    { label: "Rabatt", data: [null, null, null, null, null, null, null, null, null, null, null, null, 69, 97, 105, 88] }
+    { label: "Vuxen", data: [null, null, null, null, null, null, null, null, null, null, null, null, 3244, 2869, 2944, 3845, 4410] },
+    { label: "Barn", data: [null, null, null, null, null, null, null, null, null, null, null, null, 2526, 1978, 2430, 2791, 2934] },
+    { label: "Medlem", data: [null, null, null, null, null, null, null, null, null, null, null, null, 1707, 1799, 2259, 2365, 2872] },
+    { label: "Student", data: [null, null, null, null, null, null, null, null, null, null, null, null, 1491, 1254, 1174, 1343, 1494] },
+    { label: "Pensionär", data: [null, null, null, null, null, null, null, null, null, null, null, null, 897, 704, 787, 801, 847] },
+    { label: "Fri vuxen", data: [null, null, null, null, null, null, null, null, null, null, null, null, 662, 692, 749, 939, 818] },
+    { label: "Rabatt", data: [null, null, null, null, null, null, null, null, null, null, null, null, 69, 97, 105, 88, 0] }
 ];
 
 let currentMode = "dag";
