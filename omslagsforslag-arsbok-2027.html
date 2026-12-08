@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Några förslag till omslagsbild Kulturens årsbok 2027</title>
+<meta name="claude:search" content="Ett bildspel med tio förslag till omslagsbild för en museiårsbok, hämtade ur museets samlingsdatabas. Man bläddrar mellan föremål och fotografier från 1960- och 70-talen, läser en kort text om varje och klickar sig vidare till föremålssidan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lekfull men saklig, som en museikatalog från sextiotalet
+   IDEA: ett bildspel – diabildsvisning ur magasinet
+   PICTURE: varje föremålsbild stor, klickbar till Carlotta
+   COLOUR/TYPE: senapsgult, brunt och orange; Jost (geometrisk sextiotalssans)
+   LAYOUT: rubrikband, bildspel med pilar, miniatyrrad */
+:root{--bg:#fbf6ea;--ink:#2b1d12;--muted:#6d5a48;--card:#fff;--accent:#d9631e;--band:#e9b23a;--line:#e5dac4}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1611;--ink:#f3eadb;--muted:#c3b29c;--card:#2a211a;--line:#3d3127;--band:#8a5a14}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Jost,system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+header{background:var(--band);padding:clamp(28px,5vw,56px) max(5vw,16px) clamp(22px,4vw,40px)}
+header .in{max-width:1200px;margin:auto}
+h1{margin:0;font-weight:700;font-size:clamp(28px,4.6vw,48px);line-height:1.08;text-wrap:balance;color:#2b1d12}
+header p{margin:.6em 0 0;font-size:clamp(17px,2vw,21px);color:#4a3220;max-width:46em}
+
+main{max-width:1200px;margin:auto;padding:24px max(5vw,16px) 48px}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.count{font-weight:500;color:var(--muted);margin-right:auto}
+.nav{width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);background:var(--card);color:var(--ink);font-size:22px;cursor:pointer;display:grid;place-items:center}
+.nav:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.nav:focus-visible,.thumbs button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;gap:24px;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.4vw,28px)}
+.pic{display:block;background:#efe6d3;border-radius:10px;overflow:hidden;height:clamp(300px,58vh,600px);position:relative}
+.pic img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .4s}
+.pic:hover img{transform:scale(1.03)}
+.pic span{position:absolute;right:10px;bottom:10px;background:rgba(43,29,18,.82);color:#fff;font-size:14px;padding:4px 10px;border-radius:20px}
+.txt{display:flex;flex-direction:column}
+.num{font-size:14px;color:var(--accent);font-weight:700;letter-spacing:.02em}
+.txt h2{margin:.15em 0 .3em;font-size:clamp(24px,3vw,32px);line-height:1.1}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 14px;font-size:15px}
+dt{color:var(--muted)}dd{margin:0}
+.txt p{margin:0 0 14px}
+.more{margin-top:auto;align-self:flex-start;background:var(--ink);color:var(--bg);text-decoration:none;padding:10px 18px;border-radius:24px;font-weight:500}
+.more:hover{background:var(--accent);color:#fff}
+
+.thumbs{display:flex;gap:10px;overflow-x:auto;padding:18px 2px 6px}
+.thumbs button{flex:0 0 auto;width:84px;height:84px;padding:0;border:3px solid transparent;border-radius:10px;overflow:hidden;cursor:pointer;background:#efe6d3;opacity:.65}
+.thumbs button.on{border-color:var(--accent);opacity:1}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+footer{max-width:1200px;margin:auto;padding:0 max(5vw,16px) 40px;font-size:14px;color:var(--muted)}
+footer a{color:inherit}
+
+@media(max-width:760px){.slide{grid-template-columns:1fr}.pic{height:clamp(240px,48vh,420px)}.thumbs button{width:64px;height:64px}}
+.try{margin-top:10px;align-self:flex-start;background:none;border:2px solid var(--ink);color:var(--ink);font:inherit;font-weight:500;padding:8px 16px;border-radius:24px;cursor:pointer}
+.try:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* Omslagsprovaren */
+.lab{max-width:1200px;margin:0 auto;padding:8px max(5vw,16px) 48px}
+.lab>h2{font-size:clamp(26px,3.4vw,38px);line-height:1.1;margin:0 0 .2em}
+.lab>p{margin:0 0 18px;color:var(--muted);max-width:52em}
+.stage{background:#ece6da;border-radius:14px;padding:clamp(16px,3vw,40px)}
+.spread{container-type:inline-size;display:grid;grid-template-columns:165fr 20fr 165fr;aspect-ratio:350/210;box-shadow:0 14px 34px rgba(0,0,0,.22);font-family:Jost,sans-serif;max-width:1100px;margin:auto}
+.spread>*{--mm:calc(100cqw/350)}
+.mini{container-type:inline-size}
+.mini>.front{--mm:calc(100cqw/165)}
+.back{display:grid;grid-template-columns:1fr 1fr;background:#fff;color:#222;min-height:0}
+.btext{position:relative;padding:calc(var(--mm)*11) calc(var(--mm)*9) 0;font:calc(var(--mm)*3.1)/1.45 Georgia,serif;outline:none;overflow:hidden}
+.btext p{margin:0 0 1em}
+.btext p:first-child::first-letter{float:left;font-size:3.1em;line-height:.85;margin:.04em .06em 0 0}
+.blogo{position:absolute;left:calc(var(--mm)*9);bottom:calc(var(--mm)*10);font:500 calc(var(--mm)*6)/1 Jost,sans-serif;letter-spacing:.02em;color:transparent;-webkit-text-stroke:calc(var(--mm)*.25) #555;pointer-events:none}
+.spine{background:var(--acc);color:var(--on);display:flex;flex-direction:column;align-items:center;padding:calc(var(--mm)*9) 0 calc(var(--mm)*7);box-shadow:inset 2px 0 4px rgba(0,0,0,.18),inset -2px 0 4px rgba(0,0,0,.18)}
+.spine .v{writing-mode:vertical-rl;font-weight:700;font-size:calc(var(--mm)*6.4);letter-spacing:.01em;white-space:nowrap}
+.spine .k{writing-mode:vertical-rl;margin-top:auto;font-weight:500;font-size:calc(var(--mm)*6.4);color:transparent;-webkit-text-stroke:calc(var(--mm)*.22) var(--on)}
+.spine .y{margin-top:calc(var(--mm)*5);font-size:calc(var(--mm)*3.8);font-weight:500}
+.front{position:relative;min-height:0;aspect-ratio:165/210}
+.photo{position:relative;overflow:hidden;background:repeating-linear-gradient(45deg,#d8d0c0 0 10px,#cfc6b4 10px 20px);cursor:grab;touch-action:none;height:100%}
+.photo.drag{cursor:grabbing}
+.photo.over{outline:4px dashed var(--accent);outline-offset:-4px}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
+.photo .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:10%;font:500 calc(var(--mm)*4)/1.3 Jost,sans-serif;color:#5d5140}
+.front .photo{position:absolute;inset:0}
+.box{position:absolute;top:calc(var(--mm)*14);left:50%;transform:translateX(-50%);width:52%;background:var(--acc);color:var(--on);text-align:center;padding:calc(var(--mm)*3.2) calc(var(--mm)*3);pointer-events:none}
+.box small{display:block;font-size:calc(var(--mm)*3.6)}
+.box b{display:block;font-size:calc(var(--mm)*8.2);line-height:1.05;white-space:nowrap}
+.flogo{position:absolute;left:0;right:0;bottom:calc(var(--mm)*10);text-align:center;font-weight:500;font-size:calc(var(--mm)*7);letter-spacing:.02em;color:transparent;-webkit-text-stroke:calc(var(--mm)*.25) #fff;pointer-events:none;text-shadow:0 0 calc(var(--mm)*2) rgba(0,0,0,.15)}
+
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.panel h3{margin:0 0 10px;font-size:19px}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{display:flex;align-items:center;gap:8px;font:inherit;font-size:15px;padding:6px 12px 6px 6px;border-radius:24px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.sw button i{width:30px;height:30px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.15)}
+.sw button.on{border-color:var(--ink)}
+.sw label{display:flex;align-items:center;gap:8px;font-size:15px;padding:6px 12px;cursor:pointer}
+.sw input[type=color]{width:34px;height:34px;border:0;padding:0;background:none;cursor:pointer}
+.hex{font-size:14px;color:var(--muted);margin-top:8px}
+.pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;margin:6px 0 10px}
+.pool button{aspect-ratio:1;padding:0;border:3px solid transparent;border-radius:8px;overflow:hidden;background:#efe6d3;cursor:pointer}
+.pool button.on{border-color:var(--accent)}
+.pool img{width:100%;height:100%;object-fit:cover;display:block}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;font-size:15px;margin-top:6px}
+.row input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+.btn{font:inherit;font-size:15px;padding:8px 14px;border-radius:22px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.up{display:inline-flex}
+.up input{position:absolute;opacity:0;width:1px;height:1px}
+.txtin{display:grid;gap:8px}
+.txtin label{display:grid;gap:3px;font-size:14px;color:var(--muted)}
+.txtin input{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin-top:26px}
+.minis figure{margin:0;cursor:pointer}
+.minis .mini{box-shadow:0 6px 16px rgba(0,0,0,.2);transition:transform .2s}
+.minis figure:hover .mini{transform:translateY(-3px)}
+.minis figure.on figcaption{font-weight:700;color:var(--accent)}
+.minis figcaption{font-size:14px;margin-top:8px;text-align:center}
+.minis .photo{cursor:pointer}
+.lab{max-width:1600px}
+.layout{display:grid;grid-template-columns:minmax(200px,250px) minmax(0,1fr) minmax(200px,250px);grid-template-areas:"back stage front";gap:16px;align-items:center}
+.layout .stage{grid-area:stage}.pback{grid-area:back}.pfront{grid-area:front}
+.side h3{font-size:18px}
+.side h3::before{display:block;font-size:13px;font-weight:500;color:var(--muted)}
+.pback h3::before{content:"← baksidan"}.pfront h3::before{content:"framsidan →";text-align:right}
+.side .pool{grid-template-columns:repeat(4,minmax(0,1fr))}
+.side .row .btn{font-size:14px;padding:7px 12px}
+@media(max-width:1050px){.layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"stage stage" "back front";align-items:start}}
+@media(max-width:600px){.layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "back" "front"}}
+.shot{margin-top:16px}
+#shotMsg{font-size:15px;color:var(--muted);flex-basis:100%}
+#shotMsg.err{color:#b3261e}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Några förslag till omslagsbild Kulturens årsbok 2027</h1>
+  <p>Mest för att stimulera tanken – men kanske blir det rentav något av dessa alternativ?</p>
+</div></header>
+
+<main>
+  <div class="bar">
+    <span class="count" id="count">1 / 10</span>
+    <button class="nav" id="prev" aria-label="Föregående">‹</button>
+    <button class="nav" id="next" aria-label="Nästa">›</button>
+  </div>
+  <div class="track" id="track" tabindex="0" aria-label="Bildspel"></div>
+  <div class="thumbs" id="thumbs" aria-label="Välj bild"></div>
+</main>
+
+<section class="lab" id="prova">
+  <h2>Prova på omslaget</h2>
+  <p>Välj accentfärg och lägg in ett foto på framsidan och ett på baksidan (eller samma på båda). Ta en bild ur förslagen ovan, ladda upp en egen eller dra in en bildfil direkt på omslaget. Du flyttar utsnittet genom att dra i bilden. Baksidestexten är en exempeltext som du kan klicka i och skriva om.</p>
+  <div class="layout">
+      <div class="panel side pback">
+        <h3>Foto på baksidan</h3>
+        <div class="row" style="margin:0 0 6px"><label><input type="checkbox" id="same"> Samma foto som på framsidan</label></div>
+        <div class="pool" data-pool="back"></div>
+        <div class="row">
+          <label class="btn up">Ladda upp egen bild<input type="file" accept="image/*" data-up="back"></label>
+          <button class="btn" data-clear="back">Ta bort</button>
+        </div>
+        <div class="row"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value="1" data-zoom="back"><button class="btn" data-reset="back">Centrera</button></div>
+      </div>
+    <div class="stage">
+      <div class="spread" id="spread">
+        <div class="back">
+          <div class="btext" contenteditable="true" spellcheck="false" id="btext">
+            <p>Kulturens årsbok 2027 tar avstamp i 1960- och 70-talen – decennier då Lund växte, Norra Fäladen byggdes och plast, teak och frotté flyttade in i vardagen.</p>
+            <p>Med utgångspunkt i föremål och fotografier ur Kulturens samlingar berättar museets medarbetare om kaffekoppar och kalas, om formgivare och fabriker, om Stortorget när bilarna ännu stod parkerade mitt på torget.</p>
+            <p>En bok om en tid som många minns – och som nu blivit museihistoria.</p>
+            <div class="blogo" contenteditable="false">KULTUREN</div>
+          </div>
+          <div class="photo" data-slot="back"></div>
+        </div>
+        <div class="spine"><span class="v" data-t="sub">1960–70-TAL</span><span class="k">KULTUREN</span><span class="y" data-t="yr">2027</span></div>
+        <div class="front">
+          <div class="photo" data-slot="front"></div>
+          <div class="box"><small data-t="over">Kulturens årsbok 2027</small><b data-t="sub">1960–70-TAL</b></div>
+          <div class="flogo">KULTUREN</div>
+        </div>
+      </div>
+    </div>
+      <div class="panel side pfront">
+        <h3>Foto på framsidan</h3>
+        <div class="pool" data-pool="front"></div>
+        <div class="row">
+          <label class="btn up">Ladda upp egen bild<input type="file" accept="image/*" data-up="front"></label>
+          <button class="btn" data-clear="front">Ta bort</button>
+        </div>
+        <div class="row"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value="1" data-zoom="front"><button class="btn" data-reset="front">Centrera</button></div>
+      </div>
+  </div>
+
+  <div class="row shot">
+    <button class="btn" data-shot="spread">Spara hela utviket som bild</button>
+    <button class="btn" data-shot="front">Spara framsidan som bild</button>
+    <span id="shotMsg" role="status"></span>
+  </div>
+
+  <div class="ctrl">
+    <div class="panel">
+      <h3>Accentfärg</h3>
+      <div class="sw" id="sw"></div>
+      <div class="hex" id="hex"></div>
+    </div>
+    <div class="panel txtin">
+      <h3>Texter</h3>
+      <label>Överrad<input id="tOver" value="Kulturens årsbok 2027"></label>
+      <label>Rubrik (även på ryggen)<input id="tSub" value="1960–70-TAL"></label>
+      <label>År på ryggen<input id="tYr" value="2027"></label>
+    </div>
+  </div>
+
+  <div class="minis" id="minis"></div>
+</section>
+
+<footer>Klicka på en bild för att öppna föremålet i Kulturens samlingsdatabas (Carlotta) i ett nytt fönster. Bilder och uppgifter: Kulturen, licens CC BY-NC-ND 2.5. Använd ← och → för att bläddra.</footer>
+
+<script>
+{
+const B='https://carl.kulturen.com/web/';
+const items=[
+ {id:1746417,img:'1746420/LB%208990.jpg',nr:'LB 8990',t:'Stortorget i Lund',
+  meta:[['Typ','Fotografi (negativ)'],['Tid','1970-tal'],['Fotograf','Björn von Rosen (osäker attribution)']],
+  p:'Stortorget med Rådhuset och mynningen mot Södergatan en vardag på sjuttiotalet – bilarna står parkerade mitt på torget. En gatubild som säger mycket om hur stadskärnan användes för bara femtio år sedan.'},
+ {id:179572,img:'191354/KM%2087017.jpg',nr:'KM 87017',t:'Mugghållare med insats',
+  meta:[['Tid','1960-tal'],['Formgivare','Carl-Arne Breger'],['Tillverkare','Åkerlund & Rausing'],['Modell','Meny Combi 394']],
+  p:'Orangea och bruna plastmuggar med engångsinsats. Under 80- och 90-talen drack Kulturens egen personal kaffe ur just dessa i kafferummet i Weibullska huset. Visades i utställningen ”Kaffe – en het historia” 2022–2023.'},
+ {id:171253,img:'854333/KM%2086791.jpg',nr:'KM 86791',t:'Klänning, Katja of Sweden',
+  meta:[['Tid','1960-tal'],['Formgivare','Katja of Sweden (Katja Geiger)'],['Tillverkare','Malmö Mekaniska Tricotfabrik (MMT)'],['Material','Ylletrikå']],
+  p:'Beigegul stickad ylleklänning med brunt mönster vid halsringning, ärmslut och fåll, och med ett smalt skärp i samma tyg. Den bars i Höör och kom till Kulturen som gåva 2003.'},
+ {id:183156,img:'192064/KM%2087033.jpg',nr:'KM 87033',t:'Strykjärn, Elektro Helios',
+  meta:[['Tid','Tidigt 1960-tal'],['Formgivare','Troligen Sigvard Bernadotte'],['Tillverkare','Elektro Standard AB / Elektro Helios'],['Material','Rostfritt stål, plast']],
+  p:'Tungt termostatstrykjärn med en turbinformad ratt och en vinglik namnplåt. Enligt designern Hugo Lindström ritades det sannolikt av Bernadotte, innan Lindström själv tog över formgivningen hos Helios 1962.'},
+ {id:111376,img:'1694736/KM%2084547.jpg',nr:'KM 84547',t:'Soffa med teakben',
+  meta:[['Tid','1960-tal'],['Material','Teak, syntettyg, skumgummi'],['Mått','175 cm lång']],
+  p:'Rak sextiotalssoffa med knappade dynor och randvävt tyg i två gröna nyanser med en gulorange rand. Den följde med när Kulturen köpte gården Östarp 2 år 1996 – sist använd av Alrik Jönsson.'},
+ {id:189135,img:'289292/KM%2063907.3.jpg',nr:'KM 63907.3',t:'Flickklänning i frotté',
+  meta:[['Tid','1960-tal'],['Material','Bomullsfrotté'],['Storlek','105 (ca 2–3 år)']],
+  p:'Vit liten klänning full av gula och orangea cirklar och lila prickar, med gula kantband. En gåva från Rädda Barnen 1967 – samtida insamling i sin renaste form.'},
+ {id:1427634,img:'1427637/KM%2098126.40.jpg',nr:'KM 98126.40',t:'Vykort: Stortorget, Lund',
+  meta:[['Tid','Poststämplat 22 juli 1967'],['Fotograf','Torkel Lindeberg'],['Förlag','Gepe och S.P.C., Malmö']],
+  p:'Färgvykort över Stortorget med Rådhuset, Bankhuset och domkyrkan i bakgrunden – flaggor från många länder, en buss vid hållplatsen och parkerade bilar. Skickat till Göteborg med en 35-öresfrimärke.'},
+ {id:296458,img:'316775/KM%2091788.jpg',nr:'KM 91788',t:'Leksaksbil, Ferrari GTO',
+  meta:[['Tid','1970'],['Tillverkare','Majorette, Frankrike'],['Skala','1:36']],
+  p:'Liten röd Ferrari med svarta breda hjul, öppningsbar baklucka och den steglande hästen på motorhuven. Lekt med i Malmö och skänkt till Kulturen 2009.'},
+ {id:925676,img:'2836797/D%204480.1.jpg',nr:'D 4480.1',t:'Barnkalas på Norra Fäladen',
+  meta:[['Tid','Slutet av 1960-talet (repro 1997)'],['Plats','Magistratsvägen, Lund'],['Fotograf (repro)','Rosa Maria Allendes']],
+  p:'Fem barn tätt hopträngda i en liten soffa på kalas hemma hos Ellen Ellbark. Bilden reproducerades 1997 ur privata album i en dokumentation för LKF – miljonprogrammets vardag på nära håll.'},
+ {id:2258945,img:'2273486/KM%2094560.2.jpg',nr:'KM 94560.2',t:'”Lyckans jul med Brio 1960”',
+  meta:[['Tid','1960'],['Typ','Leksakskatalog, tryck'],['Märke','Brio']],
+  p:'Brios julkatalog, insamlad av en mor som drev leksaksaffär i Lund. Ett fönster mot sextiotalets önskelistor – och kopplad till Lunds Nya Slöjdaffär och Leksakscity Lund. Gåva 2011.'}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const track=document.getElementById('track'),thumbs=document.getElementById('thumbs'),count=document.getElementById('count');
+track.innerHTML=items.map((it,i)=>`
+ <article class="slide" aria-label="${i+1} av ${items.length}">
+  <a class="pic" href="${B}object/${it.id}" target="_blank" rel="noopener">
+   <img src="${B}image/zoom/${it.img}" alt="${esc(it.t)}" loading="${i<2?'eager':'lazy'}"><span>Öppna i Carlotta ↗</span></a>
+  <div class="txt">
+   <div class="num">Förslag ${i+1} · ${esc(it.nr)}</div>
+   <h2>${esc(it.t)}</h2>
+   <dl>${it.meta.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+   <p>${esc(it.p)}</p>
+   <a class="more" href="${B}object/${it.id}" target="_blank" rel="noopener">Till föremålssidan ↗</a>
+   <button class="try" data-try="${i}">Prova på omslaget ↓</button>
+  </div>
+ </article>`).join('');
+thumbs.innerHTML=items.map((it,i)=>`<button data-i="${i}" aria-label="Förslag ${i+1}: ${esc(it.t)}"><img src="${B}image/zoom/${it.img}" alt="" loading="lazy"></button>`).join('');
+const slides=[...track.children],tb=[...thumbs.children];
+let cur=0;
+const go=i=>{i=(i+items.length)%items.length;track.scrollTo({left:slides[i].offsetLeft-track.offsetLeft,behavior:'smooth'});};
+const mark=i=>{cur=i;count.textContent=`${i+1} / ${items.length}`;tb.forEach((b,j)=>b.classList.toggle('on',j===i));tb[i].scrollIntoView({block:'nearest',inline:'nearest'});};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6)mark(slides.indexOf(e.target));}),{root:track,threshold:[.6]});
+slides.forEach(s=>io.observe(s));
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('next').onclick=()=>go(cur+1);
+thumbs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i);});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(cur+1);}if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1);}});
+mark(0);
+
+/* ---------- Omslagsprovaren ---------- */
+const colors=[
+ {n:'Ljus gråbeige',h:'#CFC6B4'},{n:'Teakbrun',h:'#9D633C'},{n:'Djup servisblå',h:'#2A4B87'},
+ {n:'Pumpaorange',h:'#D86823'},{n:'Avokadogrön',h:'#77823E'},{n:'Chokladbrun',h:'#623E2C'}];
+const pool=items.map(it=>({src:B+'image/zoom/'+it.img,t:it.t}));
+const S={acc:colors[0].h,same:false,front:{src:null,x:50,y:50,z:1},back:{src:null,x:50,y:50,z:1}};
+const spread=document.getElementById('spread');
+const onColor=h=>{const n=parseInt(h.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>165?'#2b2b2b':'#fff';};
+const rgb=h=>{const n=parseInt(h.slice(1),16);return [n>>16&255,n>>8&255,n&255].join(', ');};
+const slotOf=k=>k==='back'&&S.same?S.front:S[k];
+
+function paintPhoto(el,k){
+  const s=slotOf(k);
+  if(!s.src){el.innerHTML=`<div class="empty">${k==='front'?'Framsidans foto':'Baksidans foto'}<br>– välj en bild nedan eller dra hit en bildfil</div>`;return;}
+  let img=el.querySelector('img');
+  if(!img||img.dataset.src!==s.src){el.innerHTML='';img=new Image();img.alt='';img.draggable=false;img.src=s.src;img.dataset.src=s.src;el.appendChild(img);}
+  img.style.objectPosition=`${s.x}% ${s.y}%`;
+  img.style.transformOrigin=`${s.x}% ${s.y}%`;
+  img.style.transform=`scale(${s.z})`;
+}
+function paintAll(){
+  document.querySelectorAll('.spread,.mini').forEach(c=>{
+    const a=c.dataset.acc||S.acc;c.style.setProperty('--acc',a);c.style.setProperty('--on',onColor(a));
+  });
+  document.querySelectorAll('.photo[data-slot]').forEach(el=>paintPhoto(el,el.dataset.slot));
+  const c=colors.find(c=>c.h===S.acc);
+  document.getElementById('hex').textContent=`${c?c.n+' · ':'Egen färg · '}RGB ${rgb(S.acc)} · HEX ${S.acc.toUpperCase()}`;
+  document.querySelectorAll('#sw button').forEach(b=>b.classList.toggle('on',b.dataset.h===S.acc));
+  document.querySelectorAll('#minis figure').forEach(f=>f.classList.toggle('on',f.dataset.h===S.acc));
+  ['front','back'].forEach(k=>{
+    document.querySelectorAll(`[data-pool="${k}"] button`).forEach(b=>b.classList.toggle('on',b.dataset.src===slotOf(k).src));
+    document.querySelector(`[data-zoom="${k}"]`).value=slotOf(k).z;
+  });
+  const dis=S.same;document.querySelectorAll('[data-pool="back"] button,[data-up="back"],[data-clear="back"],[data-zoom="back"],[data-reset="back"]').forEach(e=>e.disabled=dis);
+  document.querySelector('[data-pool="back"]').style.opacity=dis?.4:1;
+}
+function renderPools(){
+  document.querySelectorAll('[data-pool]').forEach(p=>{
+    p.innerHTML=pool.map(o=>`<button data-src="${esc(o.src)}" title="${esc(o.t)}" aria-label="${esc(o.t)}"><img src="${esc(o.src)}" alt="" loading="lazy"></button>`).join('');
+  });
+}
+function setSrc(k,src){S[k]={src,x:50,y:50,z:1};paintAll();}
+function addFile(k,file){
+  if(!file||!file.type.startsWith('image/'))return;
+  const url=URL.createObjectURL(file);
+  pool.push({src:url,t:file.name});renderPools();setSrc(k,url);
+}
+
+/* färgval */
+document.getElementById('sw').innerHTML=colors.map(c=>`<button data-h="${c.h}"><i style="background:${c.h}"></i>${c.n}</button>`).join('')+
+ `<label>Egen <input type="color" id="own" value="#8a3b5c"></label>`;
+document.getElementById('sw').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.acc=b.dataset.h;paintAll();}});
+document.getElementById('own').addEventListener('input',e=>{S.acc=e.target.value.toUpperCase();paintAll();});
+
+/* jämförelse av alla sex */
+const frontHTML=document.querySelector('.spread .front').outerHTML;
+document.getElementById('minis').innerHTML=colors.map((c,i)=>`<figure data-h="${c.h}"><div class="mini" data-acc="${c.h}">${frontHTML}</div><figcaption>Förslag ${i+1}: ${c.n}</figcaption></figure>`).join('');
+document.getElementById('minis').addEventListener('click',e=>{const f=e.target.closest('figure');if(f){S.acc=f.dataset.h;paintAll();document.getElementById('prova').scrollIntoView({behavior:'smooth'});}});
+
+/* bildval */
+renderPools();
+document.querySelectorAll('[data-pool]').forEach(p=>p.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)setSrc(p.dataset.pool,b.dataset.src);}));
+document.querySelectorAll('[data-up]').forEach(inp=>inp.addEventListener('change',()=>{addFile(inp.dataset.up,inp.files[0]);inp.value='';}));
+document.querySelectorAll('[data-clear]').forEach(b=>b.addEventListener('click',()=>setSrc(b.dataset.clear,null)));
+document.querySelectorAll('[data-zoom]').forEach(r=>r.addEventListener('input',()=>{S[r.dataset.zoom].z=+r.value;paintAll();}));
+document.querySelectorAll('[data-reset]').forEach(b=>b.addEventListener('click',()=>{const s=S[b.dataset.reset];s.x=50;s.y=50;s.z=1;paintAll();}));
+document.getElementById('same').addEventListener('change',e=>{S.same=e.target.checked;paintAll();});
+document.getElementById('track').addEventListener('click',e=>{const b=e.target.closest('[data-try]');if(!b)return;setSrc('front',pool[+b.dataset.try].src);document.getElementById('prova').scrollIntoView({behavior:'smooth'});});
+
+/* dra för att flytta utsnittet, och släpp bildfiler */
+spread.querySelectorAll('.photo').forEach(el=>{
+  const k=el.dataset.slot;
+  el.addEventListener('pointerdown',e=>{
+    const s=slotOf(k);if(!s.src)return;
+    el.setPointerCapture(e.pointerId);el.classList.add('drag');
+    const r=el.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ox=s.x,oy=s.y;
+    const mv=ev=>{s.x=Math.max(0,Math.min(100,ox-(ev.clientX-sx)/r.width*100/s.z*1.6));s.y=Math.max(0,Math.min(100,oy-(ev.clientY-sy)/r.height*100/s.z*1.6));paintAll();};
+    const up=()=>{el.classList.remove('drag');el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);};
+    el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  });
+  el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('over');});
+  el.addEventListener('dragleave',()=>el.classList.remove('over'));
+  el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('over');const kk=(k==='back'&&S.same)?'front':k;addFile(kk,e.dataTransfer.files[0]);});
+});
+
+/* texter */
+const setT=(key,v)=>document.querySelectorAll(`[data-t="${key}"]`).forEach(n=>n.textContent=v);
+[['tOver','over'],['tSub','sub'],['tYr','yr']].forEach(([id,key])=>document.getElementById(id).addEventListener('input',e=>setT(key,e.target.value)));
+
+/* piltangenter ska inte bläddra bildspelet när man skriver */
+document.addEventListener('keydown',e=>{if(e.target.closest('input,[contenteditable="true"]'))e.stopImmediatePropagation();},true);
+
+/* ---------- Spara som bild (ritas om på canvas, 12 px per mm) ---------- */
+const P=12;
+const loadImg=(src,cors)=>new Promise((ok,no)=>{const im=new Image();if(cors)im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=no;im.src=src;});
+async function getImg(src){
+  if(!src)return {im:null,tainted:false};
+  try{return {im:await loadImg(src,true),tainted:false};}
+  catch(e){try{return {im:await loadImg(src,false),tainted:true};}catch(e2){return {im:null,tainted:false};}}
+}
+function drawPhoto(ctx,im,s,bx,by,bw,bh){
+  ctx.save();ctx.beginPath();ctx.rect(bx,by,bw,bh);ctx.clip();
+  if(!im){ctx.fillStyle='#d8d0c0';ctx.fillRect(bx,by,bw,bh);ctx.restore();return;}
+  const k=Math.max(bw/im.naturalWidth,bh/im.naturalHeight),dw=im.naturalWidth*k,dh=im.naturalHeight*k;
+  const dx=bx+(bw-dw)*s.x/100,dy=by+(bh-dh)*s.y/100,ox=bx+bw*s.x/100,oy=by+bh*s.y/100;
+  ctx.drawImage(im,ox+(dx-ox)*s.z,oy+(dy-oy)*s.z,dw*s.z,dh*s.z);ctx.restore();
+}
+function outline(ctx,txt,x,y,size,col,w){ctx.font=`500 ${size*P}px Jost, sans-serif`;ctx.strokeStyle=col;ctx.lineWidth=w*P;ctx.lineJoin='round';ctx.strokeText(txt,x,y);}
+function drawFront(ctx,ox,im){
+  const W=165*P,H=210*P,acc=S.acc,on=onColor(acc);
+  drawPhoto(ctx,im,slotOf('front'),ox,0,W,H);
+  const over=document.getElementById('tOver').value,sub=document.getElementById('tSub').value;
+  const bw=W*.52,bx=ox+(W-bw)/2,by=14*P,bh=(3.2*2+3.6*1.5+8.2*1.1)*P;
+  ctx.fillStyle=acc;ctx.fillRect(bx,by,bw,bh);
+  ctx.fillStyle=on;ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  ctx.font=`400 ${3.6*P}px Jost, sans-serif`;ctx.fillText(over,bx+bw/2,by+(3.2+3.6*1.15)*P);
+  ctx.font=`700 ${8.2*P}px Jost, sans-serif`;ctx.fillText(sub,bx+bw/2,by+(3.2+3.6*1.5+8.2*.85)*P);
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.25)';ctx.shadowBlur=2*P;outline(ctx,'KULTUREN',ox+W/2,H-10*P,7,'#fff',.25);ctx.restore();
+}
+function wrapLines(ctx,text,maxW){
+  const words=text.split(/\s+/).filter(Boolean),out=[];let line='';
+  for(const w of words){const t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){out.push(line);line=w;}else line=t;}
+  if(line)out.push(line);return out;
+}
+function drawBack(ctx,im){
+  const W=165*P,H=210*P,col=W/2;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,col,H);
+  drawPhoto(ctx,im,slotOf('back'),col,0,col,H);
+  const pad=9*P,fs=3.1*P,lh=fs*1.45,maxW=col-pad*2;
+  let y=11*P+fs;ctx.fillStyle='#222';ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  const paras=[...document.querySelectorAll('#btext p')].map(p=>p.textContent.trim()).filter(Boolean);
+  paras.forEach((t,pi)=>{
+    if(y>H-22*P)return;
+    if(pi===0&&t.length>1){
+      const cap=t[0],rest=t.slice(1).replace(/\s+/g,' ');ctx.font=`${fs*3.1}px Georgia, serif`;const cw=ctx.measureText(cap).width+fs*.3;
+      ctx.fillText(cap,pad,y+lh*1.55);
+      ctx.font=`${fs}px Georgia, serif`;
+      const first=wrapLines(ctx,rest,maxW-cw).slice(0,2),used=first.join(' ').length;
+      first.forEach((l,i)=>ctx.fillText(l,pad+cw,y+i*lh));
+      const lines=wrapLines(ctx,rest.slice(used).trim(),maxW);
+      lines.forEach((l,i)=>ctx.fillText(l,pad,y+(i+2)*lh));y+=(lines.length+2)*lh+fs;
+    }else{
+      ctx.font=`${fs}px Georgia, serif`;const lines=wrapLines(ctx,t,maxW);
+      lines.forEach((l,i)=>ctx.fillText(l,pad,y+i*lh));y+=lines.length*lh+fs;
+    }
+  });
+  ctx.textAlign='left';outline(ctx,'KULTUREN',pad,H-10*P,6,'#555',.25);
+}
+function drawSpine(ctx,x0){
+  const W=20*P,H=210*P,acc=S.acc,on=onColor(acc),cx=x0+W/2;
+  ctx.fillStyle=acc;ctx.fillRect(x0,0,W,H);
+  const g=ctx.createLinearGradient(x0,0,x0+W,0);g.addColorStop(0,'rgba(0,0,0,.18)');g.addColorStop(.12,'rgba(0,0,0,0)');g.addColorStop(.88,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.18)');
+  ctx.fillStyle=g;ctx.fillRect(x0,0,W,H);
+  ctx.fillStyle=on;ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  ctx.font=`500 ${3.8*P}px Jost, sans-serif`;const yYear=H-7*P;ctx.fillText(document.getElementById('tYr').value,cx,yYear);
+  ctx.save();ctx.translate(cx,9*P);ctx.rotate(Math.PI/2);ctx.textAlign='left';ctx.textBaseline='middle';
+  ctx.font=`700 ${6.4*P}px Jost, sans-serif`;ctx.fillText(document.getElementById('tSub').value,0,0);ctx.restore();
+  ctx.save();ctx.font=`500 ${6.4*P}px Jost, sans-serif`;const kw=ctx.measureText('KULTUREN').width;
+  ctx.translate(cx,yYear-3.8*P-5*P-kw);ctx.rotate(Math.PI/2);ctx.textAlign='left';ctx.textBaseline='middle';
+  outline(ctx,'KULTUREN',0,0,6.4,on,.22);ctx.restore();
+}
+const shotMsg=document.getElementById('shotMsg');
+async function shoot(kind){
+  shotMsg.className='';shotMsg.textContent='Skapar bild …';
+  try{await document.fonts.ready;}catch(e){}
+  const f=await getImg(slotOf('front').src),b=kind==='spread'?await getImg(slotOf('back').src):{im:null,tainted:false};
+  const cv=document.createElement('canvas');cv.width=(kind==='spread'?350:165)*P;cv.height=210*P;
+  const ctx=cv.getContext('2d');
+  if(kind==='spread'){drawBack(ctx,b.im);drawSpine(ctx,165*P);drawFront(ctx,185*P,f.im);}else drawFront(ctx,0,f.im);
+  const c=colors.find(c=>c.h===S.acc),name=`Kulturens arsbok 2027 - ${kind==='spread'?'utvik':'framsida'} - ${(c?c.n:S.acc).replace(/[^\wåäöÅÄÖ -]/g,'')}.png`;
+  try{
+    const blob=await new Promise((ok,no)=>{try{cv.toBlob(x=>x?ok(x):no(new Error('tom')),'image/png');}catch(e){no(e);}});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    shotMsg.textContent=`Sparad: ${name} (${cv.width} × ${cv.height} px)`;
+  }catch(e){
+    shotMsg.className='err';
+    shotMsg.textContent='Bilden kunde inte sparas: Carlotta tillåter inte att dess bilder används så här i webbläsaren. Ladda ner bilden från föremålssidan i Carlotta och lägg in den med ”Ladda upp egen bild” – då fungerar det.';
+  }
+}
+document.querySelectorAll('[data-shot]').forEach(b=>b.addEventListener('click',()=>shoot(b.dataset.shot)));
+
+paintAll();
+}
+</script>
+</body>
+</html>
