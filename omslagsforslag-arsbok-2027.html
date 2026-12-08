@@ -82,6 +82,8 @@ footer a{color:inherit}
 .photo{position:relative;overflow:hidden;background:repeating-linear-gradient(45deg,#d8d0c0 0 10px,#cfc6b4 10px 20px);cursor:grab;touch-action:none;height:100%}
 .photo.drag{cursor:grabbing}
 .photo.over{outline:4px dashed var(--accent);outline-offset:-4px}
+.panel.over{outline:3px dashed var(--accent);outline-offset:2px}
+.pool button,.thumbs button{-webkit-user-drag:element}
 .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
 .photo .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:10%;font:500 calc(var(--mm)*4)/1.3 Jost,sans-serif;color:#5d5140}
 .front .photo{position:absolute;inset:0}
@@ -375,9 +377,6 @@ spread.querySelectorAll('.photo').forEach(el=>{
     const up=()=>{el.classList.remove('drag');el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);};
     el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   });
-  el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('over');});
-  el.addEventListener('dragleave',()=>el.classList.remove('over'));
-  el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('over');const kk=(k==='back'&&S.same)?'front':k;addFile(kk,e.dataTransfer.files[0]);});
 });
 
 /* ryggens layout: titel överst, årtal helst mitt på ryggen men alltid minst GAP mm från titeln, logotyp nederst (allt i mm) */
@@ -391,6 +390,44 @@ function spineLayout(){
   return {yTop:c-yl/2};
 }
 function placeYear(){spread.querySelector('.spine').style.setProperty('--yt',spineLayout().yTop.toFixed(2));}
+/* dra och släpp: filer från datorn, bilder från sidan (miniatyrer, bildspelet) och bilder från andra webbsidor */
+const DT='application/x-omslag';
+function srcFromDrop(dt){
+  const own=dt.getData(DT);if(own)return own;
+  const uri=(dt.getData('text/uri-list')||'').split(/\r?\n/).find(l=>l&&!l.startsWith('#'));
+  const html=dt.getData('text/html'),m=html&&html.match(/<img[^>]+src=["']([^"']+)["']/i);
+  if(m)return m[1].replace(/&amp;/g,'&');
+  const txt=(dt.getData('text/plain')||'').trim();
+  return uri||(/^(https?:|blob:|data:image)/.test(txt)?txt:'');
+}
+function dropOn(k,e){
+  e.preventDefault();
+  if(k==='back'&&S.same){S.same=false;document.getElementById('same').checked=false;}
+  const dt=e.dataTransfer,file=[...(dt.files||[])].find(f=>f.type.startsWith('image/'));
+  if(file){addFile(k,file);return;}
+  let src=srcFromDrop(dt);if(!src)return;
+  const m=src.match(/carl\.kulturen\.com\/web\/object\/(\d+)/);  /* en länk till föremålssidan → dess bild */
+  if(m){const it=items.find(it=>String(it.id)===m[1]);if(it)src=B+'image/zoom/'+it.img;}
+  if(!pool.some(o=>o.src===src)){pool.push({src,t:'Indragen bild'});renderPools();}
+  setSrc(k,src);
+}
+const targets=[...spread.querySelectorAll('.photo')].map(el=>[el,el.dataset.slot]).concat([[document.querySelector('.pfront'),'front'],[document.querySelector('.pback'),'back']]);
+targets.forEach(([el,k])=>{
+  let n=0;
+  el.addEventListener('dragenter',e=>{e.preventDefault();n++;el.classList.add('over');});
+  el.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='copy';});
+  el.addEventListener('dragleave',()=>{if(--n<=0){n=0;el.classList.remove('over');}});
+  el.addEventListener('drop',e=>{n=0;el.classList.remove('over');dropOn(k,e);});
+});
+/* släpp utanför fälten ska inte öppna filen i webbläsaren */
+['dragover','drop'].forEach(t=>window.addEventListener(t,e=>{if(!e.defaultPrevented)e.preventDefault();}));
+/* gör miniatyrer och bildspelets bilder dragbara med rätt bildadress */
+document.addEventListener('dragstart',e=>{
+  const b=e.target.closest&&e.target.closest('.pool button,.thumbs button,.pic');
+  if(!b)return;
+  const img=b.querySelector('img');const src=b.dataset.src||(img&&img.src);
+  if(src){e.dataTransfer.setData(DT,src);e.dataTransfer.setData('text/uri-list',src);e.dataTransfer.effectAllowed='copy';}
+});
 /* logotypens färg: mät ljusheten precis där logotypen hamnar, med aktuell zoom och förflyttning */
 const pixCache=new Map();
 function pixImg(src){
