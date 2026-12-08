@@ -131,6 +131,11 @@ footer a{color:inherit}
 @media(max-width:1050px){.layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"stage stage" "back front";align-items:start}}
 @media(max-width:600px){.layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "back" "front"}}
 .shot{margin-top:16px}
+.flogo.dark{filter:drop-shadow(0 0 calc(var(--mm)*1.2) rgba(255,255,255,.35))}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:22px;overflow:hidden}
+.seg button{font:inherit;font-size:14px;padding:7px 12px;border:0;background:var(--card);color:var(--ink);cursor:pointer;min-height:38px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:var(--bg)}
 #shotMsg{font-size:15px;color:var(--muted);flex-basis:100%}
 #shotMsg.err{color:#b3261e}
 </style>
@@ -194,6 +199,8 @@ footer a{color:inherit}
           <button class="btn" data-clear="front">Ta bort</button>
         </div>
         <div class="row"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value="1" data-zoom="front"><button class="btn" data-reset="front">Centrera</button></div>
+        <div class="row"><span>Logotyp</span><div class="seg" id="lmode"><button data-m="auto">Auto</button><button data-m="#fff">Vit</button><button data-m="#000">Svart</button></div></div>
+        <div class="hex" id="lstat"></div>
       </div>
   </div>
 
@@ -292,7 +299,7 @@ const colors=[
  {n:'Ljus gråbeige',h:'#CFC6B4'},{n:'Teakbrun',h:'#9D633C'},{n:'Djup servisblå',h:'#2A4B87'},
  {n:'Pumpaorange',h:'#D86823'},{n:'Avokadogrön',h:'#77823E'},{n:'Chokladbrun',h:'#623E2C'}];
 const pool=items.map(it=>({src:B+'image/zoom/'+it.img,t:it.t}));
-const S={acc:colors[0].h,same:false,front:{src:null,x:50,y:50,z:1},back:{src:null,x:50,y:50,z:1}};
+const S={acc:colors[0].h,same:false,logo:'auto',front:{src:null,x:50,y:50,z:1},back:{src:null,x:50,y:50,z:1}};
 const spread=document.getElementById('spread');
 const onColor=h=>{const n=parseInt(h.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>165?'#2b2b2b':'#fff';};
 const rgb=h=>{const n=parseInt(h.slice(1),16);return [n>>16&255,n>>8&255,n&255].join(', ');};
@@ -308,6 +315,7 @@ function paintPhoto(el,k){
   img.style.transform=`scale(${s.z})`;
 }
 function paintAll(){
+  paintLogo();
   document.querySelectorAll('.spread,.mini').forEach(c=>{
     const a=c.dataset.acc||S.acc;c.style.setProperty('--acc',a);c.style.setProperty('--on',onColor(a));
   });
@@ -383,6 +391,51 @@ function spineLayout(){
   return {yTop:c-yl/2};
 }
 function placeYear(){spread.querySelector('.spine').style.setProperty('--yt',spineLayout().yTop.toFixed(2));}
+/* logotypens färg: mät ljusheten precis där logotypen hamnar, med aktuell zoom och förflyttning */
+const pixCache=new Map();
+function pixImg(src){
+  if(pixCache.has(src))return pixCache.get(src);
+  const rec={im:null,ok:false,done:false};pixCache.set(src,rec);
+  loadImg(src,true).then(im=>{rec.im=im;rec.ok=true;rec.done=true;paintAll();}).catch(()=>{rec.done=true;paintAll();});
+  return rec;
+}
+const smp=document.createElement('canvas');smp.width=330;smp.height=420;
+const sctx=smp.getContext('2d',{willReadFrequently:true});
+const LIGHT=170; /* medelljushet (0–255) över vilken bakgrunden räknas som ljus */
+function autoLogo(){
+  const s=slotOf('front');
+  if(!s.src)return {c:'#fff',msg:'Auto: vit (ingen bild vald)'};
+  const r=pixImg(s.src);
+  if(!r.done)return {c:'#fff',msg:'Auto: mäter bilden …'};
+  if(!r.ok)return {c:'#fff',msg:'Auto: kan inte mäta den här bilden (Carlotta tillåter det inte) – visar vit. Välj Vit eller Svart själv, eller ladda upp bilden som egen fil.'};
+  try{
+    sctx.clearRect(0,0,330,420);drawPhoto(sctx,r.im,s,0,0,330,420);
+    const lw=(42+6)*2,lh=(42*LR+6)*2,x=Math.round((330-lw)/2),y=Math.round(420-(10-3)*2-lh);
+    const d=sctx.getImageData(x,y,Math.round(lw),Math.round(lh)).data;let sum=0;
+    for(let i=0;i<d.length;i+=4)sum+=.299*d[i]+.587*d[i+1]+.114*d[i+2];
+    const L=sum/(d.length/4),dark=L>LIGHT;
+    return {c:dark?'#000':'#fff',msg:`Auto: ${dark?'svart':'vit'} – bakgrunden bakom logotypen har ljushet ${Math.round(L/2.55)} %`};
+  }catch(e){return {c:'#fff',msg:'Auto: kan inte mäta den här bilden – visar vit. Välj Vit eller Svart själv.'};}
+}
+function logoColor(){if(S.logo!=='auto')return {c:S.logo,msg:S.logo==='#000'?'Svart (vald för hand)':'Vit (vald för hand)'};return autoLogo();}
+function paintLogo(){
+  const l=logoColor();
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.flogo').forEach((e,i)=>{
+    if(e.dataset.lc===l.c)return;
+    const first=!e.dataset.lc;e.dataset.lc=l.c;
+    const apply=()=>{const c=e.dataset.lc;e.style.setProperty('--lc',c);e.classList.toggle('dark',c==='#000');};
+    if(first||calm){apply();return;}
+    if(e._anim)return; /* pågående flip tar senaste färgen i mitten */
+    const T=(r,sc,bl,glow)=>({transform:`translateX(-50%) perspective(500px) rotateX(${r}deg) scale(${sc})`,filter:`blur(${bl}px) drop-shadow(0 0 ${glow}px rgba(255,190,90,.9))`});
+    e._anim=e.animate([T(0,1,0,0),T(88,1.12,1.5,14),T(-12,1.04,0,6),T(0,1,0,0)],{duration:900,delay:i*70,easing:'cubic-bezier(.5,0,.3,1)'});
+    setTimeout(apply,i*70+400);
+    e._anim.onfinish=()=>{e._anim=null;apply();};
+  });
+  const st=document.getElementById('lstat');if(st)st.textContent=l.msg;
+  document.querySelectorAll('#lmode button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.logo));
+}
+document.getElementById('lmode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.logo=b.dataset.m;paintAll();}});
 /* texter */
 const setT=(key,v)=>document.querySelectorAll(`[data-t="${key}"]`).forEach(n=>n.textContent=v);
 [['tOver','over'],['tSub','sub'],['tYr','yr']].forEach(([id,key])=>document.getElementById(id).addEventListener('input',e=>{setT(key,e.target.value);placeYear();}));
@@ -419,7 +472,7 @@ function drawFront(ctx,ox,im){
   ctx.fillStyle=on;ctx.textAlign='center';ctx.textBaseline='alphabetic';
   ctx.font=`400 ${3.6*P}px Jost, sans-serif`;ctx.fillText(over,bx+bw/2,by+(3.2+3.6*1.15)*P);
   ctx.font=`700 ${8.2*P}px Jost, sans-serif`;ctx.fillText(sub,bx+bw/2,by+(3.2+3.6*1.5+8.2*.85)*P);
-  ctx.save();ctx.shadowColor='rgba(0,0,0,.3)';ctx.shadowBlur=1.2*P;drawLogo(ctx,'#fff',ox+(W-42*P)/2,H-10*P,42);ctx.restore();
+  {const lc=logoColor().c;ctx.save();ctx.shadowColor=lc==='#000'?'rgba(255,255,255,.35)':'rgba(0,0,0,.3)';ctx.shadowBlur=1.2*P;drawLogo(ctx,lc,ox+(W-42*P)/2,H-10*P,42);ctx.restore();}
 }
 function wrapLines(ctx,text,maxW){
   const words=text.split(/\s+/).filter(Boolean),out=[];let line='';
