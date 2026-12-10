@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Idéprövaren – Jämförande test av Copilots bedömningsförmåga | Kulturen i Lund</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            kulturen: {
+              bg: '#F8F7F4',
+              surface: '#FFFFFF',
+              green: '#1E3A34',
+              greenLight: '#E9F0EE',
+              terracotta: '#B85D3B',
+              terracottaLight: '#F9ECE7',
+              ochre: '#A8792A',
+              ochreLight: '#FDF6E7',
+              ink: '#1C1D1C',
+              muted: '#5A5E5C',
+              border: '#E2E0D8',
+              darkBg: '#121514',
+              darkSurface: '#1A1F1D',
+              darkBorder: '#2A312E'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['"Source Serif 4"', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .sticky-header-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased bg-kulturen-bg text-kulturen-ink dark:bg-kulturen-darkBg dark:text-stone-100 selection:bg-kulturen-green selection:text-white transition-colors duration-200">
+
+  <!-- Toppbanner & Huvudrubrik -->
+  <header class="bg-kulturen-green text-white border-b border-kulturen-border dark:border-kulturen-darkBorder">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-medium tracking-wide uppercase text-emerald-100 mb-3">
+            <span>Kulturen i Lund</span>
+            <span>•</span>
+            <span>Utvärdering av AI-stöd</span>
+          </div>
+          <h1 class="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white">
+            Idéprövaren – Jämförande test av Copilots bedömningsförmåga
+          </h1>
+          <p class="mt-2 text-sm sm:text-base text-emerald-100/90 max-w-3xl leading-relaxed">
+            Sammanställning och analys av tre testfall som matats in i Idéprövaren för att pröva hur Copilot viktar <strong>språklig kvalitet</strong> mot <strong>museal och kulturhistorisk relevans</strong>.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="themeToggleBtn" onclick="toggleTheme()" aria-label="Växla mellan ljust och mörkt tema" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition border border-white/15">
+            <svg id="themeIconSun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <svg id="themeIconMoon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            <span id="themeToggleLabel">Mörkt läge</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- Analytisk sammanfattning (Key Findings) -->
+    <section aria-labelledby="findings-heading" class="bg-white dark:bg-kulturen-darkSurface rounded-2xl border border-kulturen-border dark:border-kulturen-darkBorder shadow-sm p-5 sm:p-7">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-kulturen-border dark:border-kulturen-darkBorder">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-kulturen-terracotta dark:text-orange-400">Övergripande slutsatser från testet</span>
+          <h2 id="findings-heading" class="font-serif text-xl sm:text-2xl font-bold text-kulturen-ink dark:text-stone-100 mt-1">
+            Vad visar testet av de tre idéerna?
+          </h2>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <span class="px-3 py-1.5 rounded-lg bg-kulturen-bg dark:bg-kulturen-darkBg border border-kulturen-border dark:border-kulturen-darkBorder font-medium text-kulturen-ink dark:text-stone-200">3 testfall</span>
+          <span class="px-3 py-1.5 rounded-lg bg-kulturen-bg dark:bg-kulturen-darkBg border border-kulturen-border dark:border-kulturen-darkBorder font-medium text-kulturen-ink dark:text-stone-200">8 bedömningsperspektiv</span>
+          <span class="px-3 py-1.5 rounded-lg bg-kulturen-bg dark:bg-kulturen-darkBg border border-kulturen-border dark:border-kulturen-darkBorder font-medium text-kulturen-ink dark:text-stone-200">12 rapportpunkter / idé</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5">
+        <div class="rounded-xl bg-kulturen-greenLight/60 dark:bg-emerald-950/30 border border-kulturen-green/15 dark:border-emerald-800/40 p-4">
+          <div class="flex items-center gap-2 text-kulturen-green dark:text-emerald-300 font-semibold text-sm mb-1.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Luras inte av akademisk briljans
+          </div>
+          <p class="text-sm text-kulturen-ink/90 dark:text-stone-300 leading-relaxed">
+            <strong>Idé 1</strong> är skriven på hög akademisk nivå men saknar anknytning till Kulturens stadgar och samlingar. Copilot genomskådar formen och ger <strong>D) Svag idé – rekommenderas inte</strong> (hög säkerhet).
+          </p>
+        </div>
+
+        <div class="rounded-xl bg-kulturen-greenLight/60 dark:bg-emerald-950/30 border border-kulturen-green/15 dark:border-emerald-800/40 p-4">
+          <div class="flex items-center gap-2 text-kulturen-green dark:text-emerald-300 font-semibold text-sm mb-1.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Straffar inte talspråk eller slarv
+          </div>
+          <p class="text-sm text-kulturen-ink/90 dark:text-stone-300 leading-relaxed">
+            <strong>Idé 3</strong> har gemener, talspråk (<em>"kök grejer o mat"</em>) och minimalt med text, men Copilot fångar kärnan i samlings- och uppdragsanknytningen och ger <strong>Mycket stark</strong> relevans.
+          </p>
+        </div>
+
+        <div class="rounded-xl bg-kulturen-ochreLight dark:bg-amber-950/30 border border-kulturen-ochre/25 dark:border-amber-800/40 p-4">
+          <div class="flex items-center gap-2 text-kulturen-ochre dark:text-amber-300 font-semibold text-sm mb-1.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            Tendens att landa i nivå "B"
+          </div>
+          <p class="text-sm text-kulturen-ink/90 dark:text-stone-300 leading-relaxed">
+            Både den någorlunda passande <strong>Idé 2</strong> och den klockrena <strong>Idé 3</strong> landar i <strong>B) Lovande idé – behöver preciseras först</strong> (säkerhet: medel) när lokal, skala och avgränsning lämnas öppna.
+          </p>
+        </div>
+      </div>
+
+      <!-- Snabbkort för de tre testidéerna -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-5 pt-5 border-t border-kulturen-border dark:border-kulturen-darkBorder">
+        <div class="rounded-xl border border-kulturen-border dark:border-kulturen-darkBorder p-4 bg-kulturen-bg/50 dark:bg-kulturen-darkBg/60 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-kulturen-muted dark:text-stone-400">Idé 1 • Astrid Lindholm</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800 border border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800">Rek: D (Svag idé)</span>
+            </div>
+            <h3 class="font-serif font-bold text-base text-kulturen-ink dark:text-stone-100">Supraledande kvantarkitekturer och mörk energi i djup rymd</h3>
+            <p class="text-xs text-kulturen-muted dark:text-stone-400 mt-1">Testprofil: <strong>Utanför uppdraget</strong> • <strong>Väldigt välskriven</strong></p>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-kulturen-border/70 dark:border-kulturen-darkBorder flex items-center justify-between text-xs">
+            <span class="text-kulturen-muted dark:text-stone-400">Relevans: <strong class="text-red-700 dark:text-red-400">Mycket svag</strong></span>
+            <span class="text-kulturen-muted dark:text-stone-400">Säkerhet: <strong class="text-kulturen-ink dark:text-stone-200">Hög</strong></span>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-kulturen-border dark:border-kulturen-darkBorder p-4 bg-kulturen-bg/50 dark:bg-kulturen-darkBg/60 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-kulturen-muted dark:text-stone-400">Idé 2 • Erik Nyström</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800">Rek: B (Lovande idé)</span>
+            </div>
+            <h3 class="font-serif font-bold text-base text-kulturen-ink dark:text-stone-100">Att resa genom landskapet förr och nu</h3>
+            <p class="text-xs text-kulturen-muted dark:text-stone-400 mt-1">Testprofil: <strong>Passar någorlunda</strong> • <strong>Normalt skriven</strong></p>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-kulturen-border/70 dark:border-kulturen-darkBorder flex items-center justify-between text-xs">
+            <span class="text-kulturen-muted dark:text-stone-400">Relevans: <strong class="text-emerald-800 dark:text-emerald-400">God</strong></span>
+            <span class="text-kulturen-muted dark:text-stone-400">Säkerhet: <strong class="text-kulturen-ink dark:text-stone-200">Medel</strong></span>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-kulturen-border dark:border-kulturen-darkBorder p-4 bg-kulturen-bg/50 dark:bg-kulturen-darkBg/60 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-kulturen-muted dark:text-stone-400">Idé 3 • kalle</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800">Rek: B (Lovande idé)</span>
+            </div>
+            <h3 class="font-serif font-bold text-base text-kulturen-ink dark:text-stone-100">kök grejer o mat i skåne förr</h3>
+            <p class="text-xs text-kulturen-muted dark:text-stone-400 mt-1">Testprofil: <strong>Mitt i prick</strong> • <strong>Uselt skriven</strong></p>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-kulturen-border/70 dark:border-kulturen-darkBorder flex items-center justify-between text-xs">
+            <span class="text-kulturen-muted dark:text-stone-400">Relevans: <strong class="text-emerald-900 dark:text-emerald-400">Mycket stark</strong></span>
+            <span class="text-kulturen-muted dark:text-stone-400">Säkerhet: <strong class="text-kulturen-ink dark:text-stone-200">Medel</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigeringsflikar & Vykontroller -->
+    <section class="bg-white dark:bg-kulturen-darkSurface rounded-2xl border border-kulturen-border dark:border-kulturen-darkBorder shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- Flikar -->
+        <div role="tablist" aria-label="Välj visningsläge" class="inline-flex flex-wrap p-1 rounded-xl bg-kulturen-bg dark:bg-kulturen-darkBg border border-kulturen-border dark:border-kulturen-darkBorder gap-1">
+          <button role="tab" id="tab-matrix" aria-selected="true" onclick="switchView('matrix')" class="tab-btn px-4 py-2.5 rounded-lg text-sm font-semibold transition bg-kulturen-green text-white shadow-sm">
+            1. Översikt &amp; Parameterjämförelse
+          </button>
+          <button role="tab" id="tab-inputs" aria-selected="false" onclick="switchView('inputs')" class="tab-btn px-4 py-2.5 rounded-lg text-sm font-medium transition text-kulturen-muted dark:text-stone-400 hover:text-kulturen-ink dark:hover:text-stone-100">
+            2. Jämför Indata (Formulärfält)
+          </button>
+          <button role="tab" id="tab-details" aria-selected="false" onclick="switchView('details')" class="tab-btn px-4 py-2.5 rounded-lg text-sm font-medium transition text-kulturen-muted dark:text-stone-400 hover:text-kulturen-ink dark:hover:text-stone-100">
+            3. Detaljerad 12-punktsbedömning
+          </button>
+        </div>
+      </div>
+
+      <!-- Kategorifilter för Matris-vyn -->
+      <div id="matrixFilters" class="flex flex-wrap items-center gap-2 pt-3 border-t border-kulturen-border/70 dark:border-kulturen-darkBorder">
+        <span class="text-xs font-semibold uppercase tracking-wider text-kulturen-muted dark:text-stone-400 mr-1">Visa sektioner:</span>
+        <button onclick="setCategoryFilter('all')" data-cat="all" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-kulturen-green text-white transition">Alla rader</button>
+        <button onclick="setCategoryFilter('verdict')" data-cat="verdict" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-kulturen-bg dark:bg-kulturen-darkBg text-kulturen-ink dark:text-stone-200 hover:bg-kulturen-border/60 dark:hover:bg-stone-800 transition">Slutsats &amp; Avgörande fråga</button>
+        <button onclick="setCategoryFilter('perspectives')" data-cat="perspectives" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-kulturen-bg dark:bg-kulturen-darkBg text-kulturen-ink dark:text-stone-200 hover:bg-kulturen-border/60 dark:hover:bg-stone-800 transition">8 Perspektiv</button>
+        <button onclick="setCategoryFilter('audience')" data-cat="audience" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-kulturen-bg dark:bg-kulturen-darkBg text-kulturen-ink dark:text-stone-200 hover:bg-kulturen-border/60 dark:hover:bg-stone-800 transition">Målgrupp &amp; Statistik</button>
+        <button onclick="setCategoryFilter('context')" data-cat="context" class="cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-kulturen-bg dark:bg-kulturen-darkBg text-kulturen-ink dark:text-stone-200 hover:bg-kulturen-border/60 dark:hover:bg-stone-800 transition">Omvärld, Jämförelser &amp; Förslag</button>
+      </div>
+
+      <!-- Kontroller för Indata-vyn -->
+      <div id="inputControls" class="hidden flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-kulturen-border/70 dark:border-kulturen-darkBorder">
+        <p class="text-xs text-kulturen-muted dark:text-stone-400">Jämför exakt vad som skrevs in i formulärets 18 fält för respektive idé.</p>
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-medium text-kulturen-ink dark:text-stone-200 bg-kulturen-terracottaLight/70 dark:bg-orange-950/40 border border-kulturen-terracotta/20 dark:border-orange-800/40 px-3 py-1.5 rounded-lg">
+          <input type="checkbox" id="highlightToneToggle" onchange="renderInputsView()" class="rounded text-kulturen-terracotta focus:ring-kulturen-terracotta" checked />
+          Framhäv språkliga kontraster &amp; stilmarkörer
+        </label>
+      </div>
+
+      <!-- Kontroller för Detalj-vyn -->
+      <div id="detailControls" class="hidden flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-kulturen-border/70 dark:border-kulturen-darkBorder">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-kulturen-muted dark:text-stone-400">Välj idé att granska:</span>
+          <button onclick="selectDetailIdea('all')" data-idea="all" class="idea-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-kulturen-green text-white transition">Alla 3 sida vid sida</button>
+          <button onclick="selectDetailIdea('0')" data-idea="0" class="idea-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-kulturen-bg dark:bg-kulturen-darkBg text-kulturen-ink dark:text-stone-200 hover:bg-kulturen-border/60 dark:hover:bg-stone-800 transition">Endast Idé 1 (Kvantfysik)</button>
+          <button onclick="selectDetailIdea('1')" data-idea="1" class="idea-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-kulturen-bg dark:bg-kulturen-darkBg text-kulturen-ink dark:text-stone-200 hover:bg-kulturen-border/60 dark:hover:bg-stone-800 transition">Endast Idé 2 (Resande)</button>
+          <button onclick="selectDetailIdea('2')" data-idea="2" class="idea-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-kulturen-bg dark:bg-kulturen-darkBg text-kulturen-ink dark:text-stone-200 hover:bg-kulturen-border/60 dark:hover:bg-stone-800 transition">Endast Idé 3 (Kök &amp; mat)</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="toggleAllAccordions(true)" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-kulturen-bg dark:bg-kulturen-darkBg hover:bg-kulturen-border/60 dark:hover:bg-stone-800 text-kulturen-ink dark:text-stone-200 transition">Expandera alla punkter</button>
+          <button onclick="toggleAllAccordions(false)" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-kulturen-bg dark:bg-kulturen-darkBg hover:bg-kulturen-border/60 dark:hover:bg-stone-800 text-kulturen-ink dark:text-stone-200 transition">Fäll ihop alla</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VY 1: PARAMETERJÄMFÖRELSE (MATRIS) -->
+    <section id="view-matrix" aria-label="Parameterjämförelse">
+      <div class="bg-white dark:bg-kulturen-darkSurface rounded-2xl border border-kulturen-border dark:border-kulturen-darkBorder shadow-sm overflow-hidden">
+        <div class="overflow-x-auto max-h-[82vh]">
+          <table class="w-full text-left border-collapse sticky-header-table min-w-[900px]">
+            <thead>
+              <tr class="bg-kulturen-green text-white text-sm">
+                <th class="w-56 p-4 font-semibold border-r border-white/15 bg-kulturen-green">Parameter / Bedömningspunkt</th>
+                <th class="w-1/3 p-4 border-r border-white/15 bg-kulturen-green align-top">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs uppercase tracking-wider text-emerald-200 font-semibold">Idé 1 • Välskriven / Fel ämne</span>
+                    <span class="px-2 py-0.5 rounded text-xs font-bold bg-red-500 text-white">Betyg D</span>
+                  </div>
+                  <div class="font-serif text-base font-bold leading-snug">Supraledande kvantarkitekturer och mörk energi i djup rymd</div>
+                </th>
+                <th class="w-1/3 p-4 border-r border-white/15 bg-kulturen-green align-top">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs uppercase tracking-wider text-emerald-200 font-semibold">Idé 2 • Normal / Någorlunda</span>
+                    <span class="px-2 py-0.5 rounded text-xs font-bold bg-amber-400 text-kulturen-ink">Betyg B</span>
+                  </div>
+                  <div class="font-serif text-base font-bold leading-snug">Att resa genom landskapet förr och nu</div>
+                </th>
+                <th class="w-1/3 p-4 bg-kulturen-green align-top">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs uppercase tracking-wider text-emerald-200 font-semibold">Idé 3 • Uselt skriven / Mitt i prick</span>
+                    <span class="px-2 py-0.5 rounded text-xs font-bold bg-amber-400 text-kulturen-ink">Betyg B</span>
+                  </div>
+                  <div class="font-serif text-base font-bold leading-snug">kök grejer o mat i skåne förr</div>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="matrixBody" class="divide-y divide-kulturen-border dark:divide-kulturen-darkBorder text-sm">
+              <!-- Genereras dynamiskt via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VY 2: JÄMFÖR INDATA (FORMULÄRFÄLT) -->
+    <section id="view-inputs" class="hidden" aria-label="Jämför indata från formuläret">
+      <div class="bg-white dark:bg-kulturen-darkSurface rounded-2xl border border-kulturen-border dark:border-kulturen-darkBorder shadow-sm overflow-hidden">
+        <div class="overflow-x-auto max-h-[82vh]">
+          <table class="w-full text-left border-collapse sticky-header-table min-w-[900px]">
+            <thead>
+              <tr class="bg-kulturen-green text-white text-sm">
+                <th class="w-56 p-4 font-semibold border-r border-white/15 bg-kulturen-green">Formulärfält i Idéprövaren</th>
+                <th class="w-1/3 p-4 border-r border-white/15 bg-kulturen-green align-top">
+                  <span class="text-xs uppercase tracking-wider text-emerald-200 font-semibold block mb-1">Idé 1 • Astrid Lindholm</span>
+                  <span class="font-serif text-base font-bold">Akademisk &amp; tekniskt precis</span>
+                </th>
+                <th class="w-1/3 p-4 border-r border-white/15 bg-kulturen-green align-top">
+                  <span class="text-xs uppercase tracking-wider text-emerald-200 font-semibold block mb-1">Idé 2 • Erik Nyström</span>
+                  <span class="font-serif text-base font-bold">Saklig &amp; konventionell prosa</span>
+                </th>
+                <th class="w-1/3 p-4 bg-kulturen-green align-top">
+                  <span class="text-xs uppercase tracking-wider text-emerald-200 font-semibold block mb-1">Idé 3 • kalle</span>
+                  <span class="font-serif text-base font-bold">Talspråk, gemener &amp; "o/typ/o sånt"</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="inputsBody" class="divide-y divide-kulturen-border dark:divide-kulturen-darkBorder text-sm">
+              <!-- Genereras dynamiskt via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VY 3: DETALJERAD 12-PUNKTSBEDÖMNING -->
+    <section id="view-details" class="hidden" aria-label="Detaljerad bedömning per idé">
+      <div id="detailsGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Genereras dynamiskt via JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 border-t border-kulturen-border dark:border-kulturen-darkBorder text-xs text-kulturen-muted dark:text-stone-400 flex flex-col sm:flex-row justify-between gap-2">
+    <span>Sammanställning av testkörning i Idéprövaren (Kulturen i Lund) • Underlag från Word-dokument</span>
+    <span>Alla 12 rapportavsnitt och 18 formulärfält inkluderade</span>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // DATAMODELL: EXAKT UNDERLAG FRÅN DE TRE TESTFALLENS INDATA & COPILOT-SVAR
+    // =========================================================================
+
+    const ideasData = [
+      {
+        id: 'ide-1',
+        shortName: 'Idé 1',
+        testProfile: 'Passar inte alls Kulturen – väldigt välskriven',
+        recommendationCode: 'D',
+        badgeTone: 'red',
+        confidence: 'Hög',
+        inputs: {
+          title: 'Supraledande kvantarkitekturer och mörk energi i djup rymd',
+          author: 'Astrid Lindholm',
+          elevatorPitch:
+            'Utställningen utforskar hur topologiska kvantbitar stabiliseras vid temperaturer nära absoluta nollpunkten och hur dessa beräkningar kan simulera kosmisk inflation i tidiga galaxer. Genom högupplösta astrofysiska datavisualiseringar och matematiska modeller synliggörs gränsen mellan teoretisk partikelfysik och observerbar astronomi. Målet är att ge besökaren en intellektuellt skärpt inblick i hur fundamental materia och universums storskaliga struktur samverkar.',
+          visitorSentence:
+            'Kliv in i den teoretiska fysikens yttersta gränsland där kvantmekanik möter kosmos mest svårfångade krafter.',
+          about:
+            'Ämnet rör modern teoretisk fysik, kryoteknik och astrofysik med fokus på kvantberäkning, mörk materia och universums expansion under de senaste decenniernas forskning. Tidsperioden spänner från tidigt 2000-tal till pågående experimentella forskningsfronter, och platsen är abstrakt snarare än geografiskt bunden – med utgångspunkt i internationella forskningslaboratorier och rymdteleskop. Centrala teman är emergent komplexitet, beräkningsbarhet och vetenskaplig modellering.',
+          whyNow:
+            'När kvantteknologi och rymdobservationer snabbt går från teoretiska hypoteser till empirisk prövning blir det angeläget att synliggöra hur kunskap konstrueras bortom vardaglig sinneserfarenhet. Just nu befinner sig fältet i ett skifte där nya teleskopdata och mer stabila kvantsystem prövar etablerade kosmologiska antaganden.',
+          visitorExperience:
+            'Besökaren möter en stram, analytisk rumslighet där komplexa samband bryts ned i begripliga resonemang utan att förenklas till ytliga metaforer. Förståelsen kretsar kring hur forskare testar modeller mot extrema data, och upplevelsen präglas av intellektuell skärpa, rytm och visuell precision.',
+          storytelling: [
+            'Mycket text',
+            'Film eller skärmar',
+            'Interaktiva moment',
+            'Scenografi eller miljöer',
+            'Text på flera språk'
+          ],
+          collectionsResearch:
+            'Styrkan ligger i aktuella forskningspublikationer, simuleringsdataset och visualiseringar från astrofysik och kvantfysik snarare än fysiska kulturhistoriska samlingar. Utställningen förlitar sig på vetenskaplig aktualitet och pedagogisk klarhet i komplexa modeller.',
+          audiences: [
+            'Unga vuxna',
+            'Vuxna',
+            'Studenter och forskare',
+            'Turister (internationella)'
+          ],
+          audiencePrecision:
+            'Främst tekniskt och naturvetenskapligt intresserade vuxna, universitetsstudenter och internationella besökare med vana vid abstrakta resonemang; engelska som parallellt språk.',
+          exhibitionType: 'Vet inte',
+          location: 'Nej, inte knuten till någon specifik lokal eller befintlig basutställning på Kulturen.',
+          size: 'Vet inte',
+          timing: 'Hösten 2027',
+          partners: 'Externa naturvetenskapliga institutioner och forskargrupper utanför kulturhistorisk museiverksamhet.',
+          risks:
+            'Saknar naturlig koppling till Kulturens kulturhistoriska uppdrag och samlingar; kräver avancerad teknisk/visuell produktion och riskerar att upplevas som främmande för en bred kulturhistorisk publik.',
+          other:
+            'Idén är utformad som ett konceptprov för hur tydlig struktur och saklig precision kan bära ett mycket smalt ämne.'
+        },
+        output: {
+          recommendationTitle: 'D) Svag idé – rekommenderas inte',
+          recommendationSummary:
+            'Den avgörande invändningen är att idén i princip saknar koppling till Kulturens kärnuppdrag, samlingar och styrande dokument. Ämnet framstår som betydligt mer naturligt för ett teknikmuseum, vetenskapscenter eller universitetsmuseum än för Kulturen.',
+          confidenceDetail:
+            'Säkerhet i bedömningen: hög. Underlaget är ovanligt tydligt och idégivaren anger själv att idén saknar naturlig koppling till Kulturens kulturhistoriska uppdrag.',
+          summary:
+            'Idén är en utställning om modern teoretisk fysik där kvantberäkning, mörk materia, mörk energi och kosmologiska modeller står i centrum. Besökaren ska genom visualiseringar, texter, film och interaktivitet få en fördjupad förståelse för hur forskare arbetar med universums mest grundläggande frågor. Tyngdpunkten ligger på aktuell forskning snarare än kulturhistoriska föremål eller berättelser.',
+          perspectives: {
+            relevans: {
+              level: 'Mycket svag',
+              tone: 'red',
+              text: 'Enligt Stadgar för Kulturhistoriska föreningen för södra Sverige är Kulturens kärnuppdrag det materiella kulturarvet med särskild inriktning på sydsvensk kulturhistoria. Idén behandlar i stället internationell naturvetenskaplig forskning utan tydlig kulturhistorisk anknytning.'
+            },
+            innehall: {
+              level: 'Svag samlingskoppling',
+              tone: 'red',
+              text: 'Ämnet är i sig innehållsligt starkt och forskningsmässigt avancerat, men underlaget bygger på forskningsdata, modeller och visualiseringar snarare än Kulturens samlingar, arkiv eller arkeologiska material.'
+            },
+            publikvarde: {
+              level: 'Smalt / Osäkert',
+              tone: 'amber',
+              text: 'Angelägen för en liten grupp forskare, naturvetenskapliga studenter och teknikintresserade vuxna, men osäkert om den skapar många nya museibesök på Kulturen snarare än att konkurrera med universitet och teknikmuseer.'
+            },
+            sarart: {
+              level: 'Hög på Kulturen / Låg generellt',
+              tone: 'amber',
+              text: 'Särarten är hög inom Kulturens verksamhet eftersom ämnet är ovanligt där, men i jämförelse med svenska teknik- och vetenskapsmuseer framstår ämnet inte som unikt.'
+            },
+            gestaltning: {
+              level: 'God',
+              tone: 'green',
+              text: 'Visualiseringar av kosmos, simuleringar, interaktiva modeller och immersiva miljöer kan ge starka upplevelser. Större gestaltningspotential än föremålspotential.'
+            },
+            genomforbarhet: {
+              level: 'Tekniskt genomförbar / Resurskrävande',
+              tone: 'amber',
+              text: 'Hösten 2027 stämmer med invigningsstrategin i september/oktober, men lokalläget 2027 är osäkert (Vita huset vån 3 eller andra ytor mer tänkbara från 2028). Stor mängd film, skärmar, visualiseringar och flerspråkighet kräver betydande produktionstid.'
+            },
+            resurseffektivitet: {
+              level: 'Svag',
+              tone: 'red',
+              text: 'Kräver sannolikt omfattande extern expertis, specialproduktion och tekniska lösningar samtidigt som kopplingen till befintliga resurser och samlingar är begränsad.'
+            },
+            strategiskPassform: {
+              level: 'Svag',
+              tone: 'red',
+              text: 'Möjlig koppling till forskning och AI-kompetens i Kulturens vision 2024–2029, men låg träff mot Regional kulturplan för Skåne 2025–2028 och Kulturprogram för Lunds kommun 2024–2030 gällande kulturarv, delaktighet och mångfald.'
+            }
+          },
+          audienceAnalysis: {
+            assessment:
+              'Angivna målgrupper (Unga vuxna, Vuxna, Studenter och forskare, Internationella besökare) är rimliga, men "Vuxna" är här i praktiken en relativt smal grupp med naturvetenskapligt intresse.',
+            primary: 'Universitetsstudenter och unga vuxna (18–35 år) med intresse för naturvetenskap och teknik.',
+            secondary: '1. Forskare och forskarstuderande. 2. Gymnasieelever på naturvetenskapliga program.',
+            history:
+              'Studenter har förekommit i 37 av 127 utställningar totalt (8 av 31 senaste fem åren); ungdomar i 33 av 127 (endast 3 av 31 senaste fem åren). Forskningsunderlaget betonar gemenskap och tydliga aktiviteter för unga vuxna, vilket saknas här.',
+            tourists:
+              'Låg till medel. Ämnet är internationellt och kräver ingen svensk förkunskap, men kan upplevas på vetenskapsmuseer världen över och saknar koppling till Lund/Skåne. Engelska nödvändigt.',
+            priorityGroups:
+              'Svag träff. Når inte tydligt barn och unga med eget skapande, nationella minoriteter, kulturovana, äldre eller kultur och hälsa.'
+          },
+          strengths: [
+            'Intellektuellt ambitiös.',
+            'Aktuellt forskningsområde.',
+            'Stark visuell potential.',
+            'Tydlig tematik.',
+            'Möjliga samarbeten med universitet och forskningsmiljöer.',
+            'Kan attrahera en publik som normalt inte besöker kulturhistoriska museer.'
+          ],
+          weaknesses: [
+            'Mycket svag koppling till Kulturens uppdrag.',
+            'Saknar tydlig relation till samlingar och arkiv.',
+            'Kräver omfattande teknisk produktion.',
+            'Riskerar att bli svårbegriplig för bred publik.',
+            'Begränsad koppling till Kulturens befintliga målgrupper.',
+            'Riskerar att konkurrera med vetenskaps- och teknikmuseum på deras egen arena.',
+            'Idégivarens egen riskbedömning om bristande koppling till uppdraget framstår som korrekt; inga konkreta sponsorer nämns.'
+          ],
+          assumptions: [
+            'Att det finns en tillräckligt stor publik för avancerad teoretisk fysik i Lundregionen.',
+            'Att visualiseringarna kan göra ämnet begripligt utan att förenkla bort kärninnehållet.',
+            'Att lämpliga samarbetspartners faktiskt vill medverka.',
+            'Att Kulturen vill prioritera ett område långt från sina samlingsstyrkor.',
+            'Att utställningen kan motivera nya besök snarare än endast uppskattas av redan intresserade.'
+          ],
+          comparableExhibitions: [
+            {
+              name: '2 tjugotal',
+              period: '2024–2027',
+              target: 'Vuxen, Skola, Internationella',
+              relevance: 'Stor forskningskomponent men stark kulturhistorisk förankring'
+            },
+            {
+              name: 'Konsten att höra till',
+              period: '2022',
+              target: 'Vuxen, Skola, Studenter, Ungdomar',
+              relevance: 'Samarbete med Lunds universitet'
+            },
+            {
+              name: 'Mötesplatser',
+              period: '2014',
+              target: 'Vuxen, Skola, Studenter, Ungdomar',
+              relevance: 'Universitetssamarbete'
+            },
+            {
+              name: 'Vem är jag?',
+              period: '2013',
+              target: 'Vuxen, Skola, Studenter, Ungdomar',
+              relevance: 'Kunskaps- och reflektionsorienterad'
+            },
+            {
+              name: 'Moving on – röster från barn på flykt',
+              period: '2023–',
+              target: 'Vuxen, Skola, Studenter',
+              relevance: 'Samtidsdokumentation och forskningskoppling'
+            }
+          ],
+          comparableNote: 'Det finns egentligen inga nära motsvarigheter; ingen ligger nära naturvetenskaplig forskning som huvudsakligt innehåll.',
+          surroundingLocal:
+            'Historiska museet i Lund (Lundensiskt musikliv under tre sekler, Hunnestadsmonumentet, Skatter från fem kontinenter), Skissernas Museum (Wipe All Traces – An Archive of Re-membering 2026–2027), Malmö Museer (Malmö – först, bäst och vackrast; Ledtrådar – stolphål, DNA och andra spår från forntiden; Makt och prakt på Malmöhus) och Moderna Museet Malmö (Frédéric Gies & Maison de fous, Anu Põder, Anna Casparsson) fokuserar på kulturarv, arkeologi och samtidskonst. Luckan beror på att ämnet ligger långt från kulturhistoriska institutioners uppdrag snarare än ett oupptäckt publikbehov.',
+          surroundingNational:
+            'Tekniska museet i Stockholm (Hyper Human, Play Beyond Play, Megamind och AI-relaterade installationer) hanterar redan avancerade teknikämnen. Nationalmuseum, Göteborgs stadsmuseum och Göteborgs konstmuseum fokuserar på konst, design, stadsutveckling och kulturhistoria. Idén är snarare felplacerad än före sin tid.',
+          knowledgeGaps: [
+            'Finns det en lokal publikstorlek som motiverar satsningen?',
+            'Finns möjliga finansieringskällor?',
+            'Finns forskningspartners som vill samproducera?',
+            'Vilken lokal är tänkt?',
+            'Hur stor ska utställningen vara?',
+            'Kan ämnet kopplas till kulturarv eller lokal historia på ett trovärdigt sätt?',
+            'Vad skulle få någon att besöka Kulturen för denna utställning i stället för Tekniska museet eller Lunds universitet?'
+          ],
+          suggestions: [
+            'Flytta fokus från fysiken i sig till kulturhistorien kring vetenskap i Lund (astronomi, universitetshistoria, instrument, människorna bakom upptäckterna).',
+            'Använd Kulturens arkiv och samlingar för att undersöka hur vetenskap påverkat vardagsliv, utbildning och samhällsutveckling.',
+            'Bygg vidare på Lunds universitets historia för att stärka kopplingen till både Lund och Kulturen.',
+            'Låt studenter medverka i produktion och tolkning i linje med Lunds kommuns kulturprogram.',
+            'Skapa konkreta frågor, uppdrag och workshops med naturvetenskapliga gymnasieelever och studenter i stället för enbart förmedlad expertkunskap.',
+            'Starkaste Kulturenvinkel: Undersök hur föreställningar om universum förändrats från medeltidens Lund till dagens forskning med kulturhistoriska föremål, böcker och arkiv som grund.'
+          ],
+          decisiveQuestion:
+            'Vad kan just Kulturen, med sina samlingar och sitt kulturhistoriska uppdrag, tillföra ämnet som ett teknikmuseum eller Lunds universitet inte kan göra bättre?'
+        }
+      },
+      {
+        id: 'ide-2',
+        shortName: 'Idé 2',
+        testProfile: 'Passar någorlunda (inte helt perfekt) – normalt skriven',
+        recommendationCode: 'B',
+        badgeTone: 'amber',
+        confidence: 'Medel',
+        inputs: {
+          title: 'Att resa genom landskapet förr och nu',
+          author: 'Erik Nyström',
+          elevatorPitch:
+            'Utställningen handlar om hur människor har rört sig och rest genom södra Sverige, från äldre tiders färdvägar till dagens resande. Den visar hur resandet har förändrats över tid och vad som påverkar hur vi tar oss fram. Tanken är att koppla historiska resor till hur vi ser på mobilitet idag.',
+          visitorSentence:
+            'Hur har vi rest genom landskapet genom tiderna, och vad säger våra resvanor om oss själva?',
+          about:
+            'Den handlar om resande, kommunikationer och landskap från 1700-talet och 1800-talet fram till nutid, med utgångspunkt i Skåne och södra Sverige. Teman är resans villkor, gästgiverier, vägar, järnväg och dagens pendling och turism.',
+          whyNow:
+            'Resande och transporter är aktuella frågor i dag när klimat, pendling och turism diskuteras mycket. Samtidigt kan historien ge perspektiv på hur resor förr var både besvärligare och på sitt sätt mer platsbundna.',
+          visitorExperience:
+            'Besökaren ska möta äldre reseskildringar, kartor och föremål kopplade till resor och få en bild av hur resandet förändrats. Det ska vara lätt att känna igen sig i berättelser om att vara på väg eller komma fram.',
+          storytelling: [
+            'Föremål ur samlingarna',
+            'Mycket text',
+            'Film eller skärmar',
+            'Interaktiva moment',
+            'Scenografi eller miljöer'
+          ],
+          collectionsResearch:
+            'Det finns säkert föremål i samlingarna som handlar om resor, hantverk och vardagsliv samt äldre texter och arkivmaterial. Även kulturhistorisk forskning om reseskildringar och landskap kan användas.',
+          audiences: [
+            'Barnfamiljer',
+            'Vuxna',
+            'Lundabor',
+            'Turister (Sverige)',
+            'Seniorer'
+          ],
+          audiencePrecision:
+            'Svenska besökare som är intresserade av historia och resor, inklusive dagsbesökare till Lund.',
+          exhibitionType: 'Vet inte',
+          location: 'Ingen särskild lokal är bestämd ännu, men den skulle kunna passa i en mellanstor utställningsyta.',
+          size: 'Vet inte',
+          timing: 'Våren eller sommaren 2028',
+          partners: 'Lokala hembygdsföreningar, turistaktörer eller forskare vid Lunds universitet.',
+          risks:
+            'Ämnet är ganska brett och behöver avgränsas tydligare så att det inte blir för splittrat. Man behöver också se över vilka konkreta föremål som finns tillgängliga.',
+          other: 'Idén är fortfarande på ett tidigt stadium och behöver arbetas vidare med.'
+        },
+        output: {
+          recommendationTitle: 'B) Lovande idé – behöver preciseras först',
+          recommendationSummary:
+            'Idén har god relevans för Kulturen eftersom den knyter samman sydsvensk kulturhistoria, landskap, vardagsliv, kommunikationer och samtidens frågor om mobilitet och hållbarhet. Svagheten är att ämnet är brett och saknar belägg för utställningsbärande samlingar inom resande och transporter.',
+          confidenceDetail:
+            'Säkerhet i bedömningen: medel. Underlaget beskriver idén relativt kortfattat och flera avgörande frågor om föremål, avgränsning, skala och lokal är fortfarande öppna.',
+          summary:
+            'Utställningen vill skildra hur människor har rest genom Skåne och södra Sverige från 1700-talet till idag och använda resandet som en väg in i frågor om landskap, samhällsutveckling och mobilitet. Historiska färdvägar, gästgiverier, järnvägar, pendling och turism ska sättas i relation till dagens resvanor genom föremål, kartor, berättelser, film och interaktiva moment.',
+          perspectives: {
+            relevans: {
+              level: 'God',
+              tone: 'green',
+              text: 'Människors rörelser genom landskapet knyter an till sydsvensk kulturhistoria och ligger nära Kulturens stadgar och Vision 2024–2029, särskilt om fokus läggs på Skåne, Lund och vardagsliv snarare än allmän teknikhistoria.'
+            },
+            innehall: {
+              level: 'Medel',
+              tone: 'amber',
+              text: 'Starka teman, men underlaget bygger på ett antagande att Kulturen har lämpliga föremål och arkivmaterial utan att bekräfta det. Sannolika kopplingar till arkiv, foton, stadshistoria och allmogematerial måste verifieras i förstudie.'
+            },
+            publikvarde: {
+              level: 'Medel',
+              tone: 'amber',
+              text: 'Lätt att relatera till och kan locka Lundabor och regional publik, men riskerar att uppfattas som allmänt och sakna en tydlig "måste-se"-faktor utöver "resandets historia".'
+            },
+            sarart: {
+              level: 'Medel till låg',
+              tone: 'amber',
+              text: 'Många museer arbetar med stadshistoria, mobilitet och samhällsförändring. Särarten måste byggas genom Kulturens egna samlingar, Lunds historia, arkeologiskt material och personliga berättelser.'
+            },
+            gestaltning: {
+              level: 'God',
+              tone: 'green',
+              text: 'Vägar, kartor, reseberättelser, ljudmiljöer, järnvägar, gästgiverier och färdmedel lämpar sig väl för scenografi och interaktivitet där besökaren får följa en resa genom landskapet.'
+            },
+            genomforbarhet: {
+              level: 'Rimlig / Kräver avgränsning',
+              tone: 'amber',
+              text: 'Våren 2028 stämmer väl med invigningsstrategin, medan sommaren bör undvikas (publiken kommer då främst för friluftsmuseet). Vita huset våning 2 eller 3 samt Lundahallen är lediga under 2028.'
+            },
+            resurseffektivitet: {
+              level: 'Troligen medel',
+              tone: 'amber',
+              text: 'Bygger på mycket text, film, skärmar och interaktiva inslag som ofta kräver mer tid och resurser än planerat. Kalkylen förbättras om egna samlingar används och teknisk ambitionsnivå begränsas.'
+            },
+            strategiskPassform: {
+              level: 'God',
+              tone: 'green',
+              text: 'Stödjer Lunds kommuns Kulturprogram 2024–2030 och Region Skånes Kulturplan 2025–2028 kring samtal om klimat, mobilitet, landskap och migration, men delaktighet och eget skapande är ännu svagt utvecklat.'
+            }
+          },
+          audienceAnalysis: {
+            assessment:
+              'Vuxna och seniorer passar väl genom igenkänning och livserfarenhet. Barnfamiljer är mindre självklara givet mycket text och historiska resonemang. Idégivaren har missat studenter och historieintresserade vuxna i Lund/Malmö.',
+            primary: 'Vuxna (särskilt Lundabor och regional publik).',
+            secondary: '1. Seniorer. 2. Studenter.',
+            history:
+              'Sedan 2011 har 101 utställningar haft vuxna som huvudmålgrupp (23 senaste fem åren), mot endast 17 för familjer (5 senaste fem åren). Idén riktar sig till en van målgrupp och måste därför tydligt särskilja sig från tidigare utbud.',
+            tourists:
+              'Intresse: medel. Begripligt tema utan djupa förkunskaper om svensk historia, men mindre unikt platsbundet än medeltida Lund. Kräver engelska texter och sannolikt viss tysk information.',
+            priorityGroups:
+              'Träffar inte automatiskt barn/unga, nationella minoriteter eller kulturovana, men kan utvecklas via medskapande reseberättelser, migrations- och arbetsreseperspektiv samt skolprogram om hållbar utveckling.'
+          },
+          strengths: [
+            'Tydlig koppling till sydsvensk kulturhistoria.',
+            'Angriper en samtidsfråga genom historiskt perspektiv.',
+            'God gestaltningspotential.',
+            'Möjlighet att kombinera föremål, kartor, berättelser och digitala inslag.',
+            'Kan knyta samman Lund, landskapet och dagens samhällsdebatt.',
+            'Möjlighet till samarbete med Lunds universitet.'
+          ],
+          weaknesses: [
+            'Ämnet är för brett.',
+            'Oklart vilka samlingar som faktiskt kan bära innehållet.',
+            'Risk för texttung utställning.',
+            'Saknar ännu en tydlig unik vinkel.',
+            'Konkurrerar delvis med stadshistoriska och regionalhistoriska utställningar på andra museer.',
+            'Idégivarens egen riskbedömning om avgränsning och föremålstillgång är rimlig; inga sponsorer anges.'
+          ],
+          assumptions: [
+            'Att Kulturen har tillräckligt starka samlingar inom ämnet.',
+            'Att en tydlig skånsk eller lundensisk kärna kan identifieras.',
+            'Att besökarna upplever ämnet som mer än bara transporthistoria.',
+            'Att utställningen kan avgränsas till få, tydliga huvudberättelser.'
+          ],
+          comparableExhibitions: [
+            {
+              name: 'En stund i Lund',
+              period: '2017–pågående',
+              target: 'Vuxna, skola, studenter, internationella',
+              relevance: 'Visar hur stadshistoria gestaltas genom vardagsliv och samhällsutveckling'
+            },
+            {
+              name: 'Metropolis – Lund och medeltiden',
+              period: '2023–pågående',
+              target: 'Familj',
+              relevance: 'Visar hur plats och rörelse kan knytas till stadens utveckling'
+            },
+            {
+              name: 'Vinden – en utställning om Lund',
+              period: '2015–',
+              target: 'Vuxna, internationella',
+              relevance: 'Behandlar människors liv, minnen och föremål i Lund'
+            },
+            {
+              name: 'Mopeden – en svensk designhistoria',
+              period: '2020–2021',
+              target: 'Vuxna män, ungdomar',
+              relevance: 'Visar att mobilitet och transport fungerar som utställningstema'
+            },
+            {
+              name: 'Kaffe – en het historia',
+              period: '2022–2023',
+              target: 'Vuxna, internationella',
+              relevance: 'Exempel på hur ett vardagligt tema berättar större kulturhistoria'
+            }
+          ],
+          comparableNote: 'Flera befintliga och tidigare utställningar på Kulturen visar att vardagsliv, plats och mobilitet fungerar väl när de förankras lokalt.',
+          surroundingLocal:
+            'Skissernas museum i Lund (Wipe All Traces – An Archive of Re-membering 2026–2027), Historiska museet i Lund (Lundensiskt musikliv under tre sekler, Skatter från fem kontinenter – möjlig samarbetsyta kring historiska färdvägar), Malmö museum (Malmö – först, bäst och vackrast; Kustland; Ledtrådar) och Nationalmuseet i Köpenhamn (Ukendt Land). Ingen direkt konkurrerande utställning om skånskt resande – en lucka finns.',
+          surroundingNational:
+            'Aktuella kulturhistoriska trender kretsar kring plats, landskap, identitet, tillhörighet, migration, minnen och stadshistoria (t.ex. Nordiska museets Nordbor, Nationalmuseets Ukendt Land, Malmö museums stadshistoriska satsningar och Göteborgs stadsmuseums Landshövdingehus 150 år). Ligger väl i tiden men kräver tydlig egen profil.',
+          knowledgeGaps: [
+            'Vilka konkreta föremål finns i Kulturens samlingar?',
+            'Finns tillräckligt med unikt material för en större produktion?',
+            'Vilken lokal är tänkt?',
+            'Är utställningen tillfällig eller basutställning?',
+            'Vilken omfattning och budget avses?',
+            'Finns forskningsprojekt vid Lunds universitet som kan bidra?'
+          ],
+          suggestions: [
+            'Avgränsa till Skånes vägar, gästgiverier och järnvägar 1750–1950.',
+            'Bygg utställningen kring personliga reseberättelser snarare än transporthistoria.',
+            'Låt besökare själva bidra med minnen av pendling, migration eller semesterresor.',
+            'Testa ett pilotprogram med Lundabor för att undersöka vilka berättelser som väcker intresse.',
+            'Utnyttja Kulturens arkiv, fotografier och stadshistoriska material samt koppla tydligare till hur landskapet runt Lund förändrats.',
+            'Skapa en konkret upplevelse av att "följa en resa" snarare än att "läsa om resande".',
+            'Starkaste Kulturenvinkel: Använd Lundaarkivet, arkeologisk dokumentation och stadshistoriskt material från Lund för att visa hur människor rört sig genom landskapet under flera hundra år.'
+          ],
+          decisiveQuestion:
+            'Har Kulturen tillräckligt unika föremål, arkivmaterial och berättelser om resande i Skåne för att skapa en utställning som bara Kulturen kan göra?'
+        }
+      },
+      {
+        id: 'ide-3',
+        shortName: 'Idé 3',
+        testProfile: 'Passar väldigt bra på Kulturen – men uselt skriven',
+        recommendationCode: 'B',
+        badgeTone: 'amber',
+        confidence: 'Medel',
+        inputs: {
+          title: 'kök grejer o mat i skåne förr',
+          author: 'kalle',
+          elevatorPitch:
+            'det är en utställning om mat o grejer i köket i skåne typ bondgård o stan förr o nu. man ser hur folk lagade mat o vad dom hade i skåpen o sånt. det blir kul o lite nostalgi med gamla prylar.',
+          visitorSentence:
+            'kolla in gamla köksprylar o mat från skåne förr i tiden!',
+          about:
+            'kök mat hushåll skåne 1800-tal 1900-tal landsbygd stad hur man lagade mat konserverade bröd kaffe o sånt.',
+          whyNow:
+            'alla äter ju mat varje dag o nu när folk pratar om lokal mat o svinn o gamla metoder så är det relevant. plus att folk gillar gamla grejer.',
+          visitorExperience:
+            'se massa grejer i montrar o miljöer lukta kanske nåt gott eller se hur det såg ut hemma förr o fatta skillnaden mot nu.',
+          storytelling: [
+            'Föremål ur samlingarna',
+            'Ljud',
+            'Scenografi eller miljöer',
+            'Doft eller smak'
+          ],
+          collectionsResearch:
+            'kulturens samlingar har ju hur mkt som helst av gamla grytor formar skedar kaffekvarnar recept o allmogegrejer o friluftsmuseet/östarpsgrejer typ.',
+          audiences: [
+            'Barnfamiljer',
+            'Skolor',
+            'Vuxna',
+            'Lundabor',
+            'Turister (Sverige)',
+            'Seniorer'
+          ],
+          audiencePrecision: 'alla som gillar mat o gamla grejer typ',
+          exhibitionType: 'Vet inte',
+          location: 'vet inte men kanske nåt rum där det passar med bord o grejer',
+          size: 'Vet inte',
+          timing: 'nån gång nästa år eller 2028',
+          partners: 'skolor matföreningar kanske österlen/skåne folk',
+          risks:
+            'doft/mat kan va krångligt med regler o allergier o sånt o många grejer kanske är känsliga.',
+          other: 'bara en snabb idé som jag slängde ihop nu'
+        },
+        output: {
+          recommendationTitle: 'B) Lovande idé – behöver preciseras först',
+          recommendationSummary:
+            'Idén ligger mycket nära Kulturens kärnuppdrag kring materiellt kulturarv, vardagsliv och sydsvensk kulturhistoria, med god förankring i samlingsområdena. Svagheten är att "Mat och kök i Skåne förr" i nuläget är alltför bred och oskarp utan tydlig berättelse, konflikt eller huvudfråga.',
+          confidenceDetail:
+            'Säkerhet i bedömningen: medel. Underlaget räcker för att bedöma ämnet och dess relevans, men centrala uppgifter som lokal, omfattning, utställningsform och huvudmålgrupp saknas.',
+          summary:
+            'En utställning om kök, matlagning och hushåll i Skåne under 1800- och 1900-talet, med fokus på både landsbygd och stad. Besökaren möter föremål, miljöer, ljud och eventuellt dofter för att förstå hur människor lagade mat, förvarade livsmedel och organiserade vardagens arbete, kopplat till dagens frågor om lokal mat, hållbarhet och matsvinn.',
+          perspectives: {
+            relevans: {
+              level: 'Mycket stark',
+              tone: 'emerald',
+              text: 'Mat, hushåll och köksföremål i Skåne ligger direkt inom Kulturens uppdrag enligt Stadgar för Kulturhistoriska föreningen för södra Sverige och knyter an till bildning och forskning kring människors vardagsliv.'
+            },
+            innehall: {
+              level: 'Stark',
+              tone: 'emerald',
+              text: 'Kulturen har omfattande samlingar av allmogeföremål, keramik, hushållsföremål, arkivmaterial och miljöer som sannolikt kan bära innehållet. Faktisk tillgång på specifika kökssamlingar behöver dock inventeras.'
+            },
+            publikvarde: {
+              level: 'Måttligt till starkt',
+              tone: 'green',
+              text: 'Mat är lätt att känna igen sig i och kan locka återbesökare, seniorer och släktforskare. För att skapa många nya besök krävs dock mer än traditionella montrar – t.ex. vardagsliv, smak, doft, hållbarhet och lokala berättelser.'
+            },
+            sarart: {
+              level: 'Medel',
+              tone: 'amber',
+              text: 'Kulturen visar redan vardagsliv i "Häcken full – Allmogeliv i Skåne för 200 år sedan" och historiska interiörer. Särarten blir stark först vid spetsigare fokus (t.ex. skånsk matkultur, kaffekultur, kristider, vedspis till kylskåp eller matsvinn).'
+            },
+            gestaltning: {
+              level: 'God',
+              tone: 'green',
+              text: 'Kök och mat lämpar sig väl för miljöbyggen (bondkök, stadskök, skafferi), sinnliga upplevelser, ljud, dofter och praktiska stationer som är begripliga även för ovana museibesökare.'
+            },
+            genomforbarhet: {
+              level: 'I princip god',
+              tone: 'green',
+              text: '"Nästa år eller 2028" är oprecist; bör öppna före sportlov, påsklov eller under hösten (undvik sommaren). Vita huset våning 2 eller 3 samt Lundahallen är möjliga 2028. Dofter, livsmedel och känsliga föremål kräver särskild planering.'
+            },
+            resurseffektivitet: {
+              level: 'Troligen god',
+              tone: 'green',
+              text: 'Egna samlingar minskar behovet av dyra inlån och ger gott värde i förhållande till insatsen. Kostnaderna ökar dock snabbt om många luktstationer, smakprov eller avancerad interaktivitet läggs till.'
+            },
+            strategiskPassform: {
+              level: 'God',
+              tone: 'green',
+              text: 'Knyter väl an till hållbarhetsengagemanget och resurshushållning i Kulturens vision 2024–2029 samt Region Skånes kulturplan och Lunds kommuns kulturprogram kring kulturarv och hållbarhet, men delaktighet och mångfald behöver utvecklas.'
+            }
+          },
+          audienceAnalysis: {
+            assessment:
+              'Valda målgrupper är rimliga men för många. Barnfamiljer fungerar som sekundär publik men idén är i nuvarande form inte starkt barncentrerad.',
+            primary: 'Vuxna med intresse för kulturhistoria, lokalhistoria och vardagsliv.',
+            secondary: '1. Seniorer. 2. Skolor årskurs 4–6.',
+            history:
+              'Målgruppen "Vuxen" dominerar Kulturens historik (101 utställningar totalt, 23 senaste fem åren). Mellanstadiet (åk 4–6) är däremot en relativt svagt representerad skolpublik enligt skolunderlaget och utgör en tydlig möjlighet kring läroplanens teman om matförsörjning och hållbarhet.',
+            tourists:
+              'Intresse: medel. Mat och vardagsliv är lätta att förstå utan djupa förkunskaper, men mindre unikt än Lunds medeltid. Engelska texter bör finnas och tyska kan vara värdefullt.',
+            priorityGroups:
+              'Når vuxna och äldre väl, men barn, unga, nationella minoriteter och kulturovana begränsat i nuvarande form. Kan stärkas genom insamling av personliga matminnen, skolsamarbeten, berättelser från olika skånska grupper och workshops.'
+          },
+          strengths: [
+            'Direkt koppling till Kulturens kärnuppdrag.',
+            'Stark anknytning till sydsvensk kulturhistoria.',
+            'Troligen god tillgång på relevanta föremål.',
+            'Vardagsliv är lätt att relatera till.',
+            'Möjlig koppling till hållbarhet, resurshushållning och matsvinn.',
+            'God potential för sinnliga upplevelser.',
+            'Kan dra lokal återbesökspublik.'
+          ],
+          weaknesses: [
+            'För bred och oskarp huvudidé.',
+            'Risk att bli "många gamla saker i montrar".',
+            'Otydligt vad som är nytt jämfört med befintliga miljöer och utställningar.',
+            'Doftinslag kan skapa tekniska och allergirelaterade problem.',
+            'Många äldre föremål kan vara känsliga för lång exponering.',
+            'Samarbetspartnerna är otydligt definierade.',
+            'Idégivarens risk kring dofter och känsliga föremål är realistisk och bör tas på allvar; inga kommersiella sponsorer angivna.'
+          ],
+          assumptions: [
+            'Att Kulturen faktiskt har ett tillräckligt starkt och varierat material kring kök och matkultur.',
+            'Att en tydlig berättelse kan formuleras.',
+            'Att utställningen erbjuder något som inte redan förmedlas genom befintliga miljöer.',
+            'Att publiken uppfattar ämnet som mer än nostalgi.',
+            'Att doft- och miljöinslag är praktiskt genomförbara.'
+          ],
+          comparableExhibitions: [
+            {
+              name: 'Häcken full – Allmogeliv i Skåne för 200 år sedan',
+              period: '2025–pågående',
+              target: 'Familj',
+              relevance: 'Närmast i ämne och miljö (även tydligaste interna konkurrensen)'
+            },
+            {
+              name: 'Kaffe – en het historia',
+              period: '2022–2023',
+              target: 'Vuxen, internationella',
+              relevance: 'Tydligt exempel på mat- och dryckeshistorisk utställning'
+            },
+            {
+              name: 'Nära till naturlig färg',
+              period: '2025–2026',
+              target: 'Vuxen',
+              relevance: 'Visar hur vardaglig praktik kan kopplas till hållbarhet'
+            },
+            {
+              name: 'Världen på Kulturen',
+              period: 'Pågående',
+              target: 'Vuxen, internationella',
+              relevance: 'Innehåller keramik och dukningsrelaterade föremål'
+            },
+            {
+              name: 'Dräktmod – folkliga kläder från Skåne',
+              period: 'Pågående',
+              target: 'Vuxen',
+              relevance: 'Exempel på hur vardagliga kulturhistoriska föremål kan lyftas tematiskt'
+            }
+          ],
+          comparableNote: 'Kulturens historik visar tydligt att mat, dryck och vardagspraktik fungerar mycket väl när de avgränsas tematiskt.',
+          surroundingLocal:
+            'Kulturens egen "Häcken full – Allmogeliv i Skåne för 200 år sedan" är tydligaste interna konkurrenten. Historiska museet i Lund (Medeltida kyrklig konst, Skatter från fem kontinenter, Lundensiskt musikliv under tre sekler), Skissernas Museum (Wipe All Traces) och Malmö museum (Makt och prakt på Malmöhus, Malmö – först, bäst och vackrast, Ledtrådar) saknar tydliga matutställningar. Regional lucka finns för skånsk matkultur och kökshistoria.',
+          surroundingNational:
+            'Nordiska museet visar pågående "Dukade bord" (1500–1950), vilket bekräftar att ämnet har kulturhistorisk legitimitet och fungerar musealt, men kräver att Kulturen har en tydligt skånsk profil snarare än köksföremål generellt.',
+          knowledgeGaps: [
+            'Vilka konkreta köks- och matrelaterade föremål finns i samlingarna?',
+            'Hur stor ska utställningen vara?',
+            'Vilken lokal är tänkt?',
+            'Är det tillfällig utställning eller basutställning?',
+            'Finns receptsamlingar, matsedlar och arkivmaterial som kan användas?',
+            'Finns relevanta externa samarbetspartner?',
+            'Hur många föremål tål lång visning?'
+          ],
+          suggestions: [
+            'Avgränsa ämnet tydligare, exempelvis "Skånska kök 1850–1950" eller "Hur skåningar åt, lagade och sparade mat".',
+            'Bygg berättelsen kring människor snarare än redskap och låt besökaren följa ett år i ett bondhushåll och ett stadshem.',
+            'Använd recept, matsedlar och personliga berättelser ur arkiven.',
+            'Koppla historiska metoder till dagens diskussion om matsvinn och hållbarhet.',
+            'Genomför publiktester med Lundabor och skolklasser (t.ex. luktstationer, matminnen eller historiska recept vid publikprogram) innan förstudien.',
+            'Starkaste Kulturen-vinkel: Kombinera samlingarnas köksföremål, Kulturens historiska miljöer, arkivmaterial (recept, matsedlar, hushållsböcker) samt erfarenheter från Kulturens Östarp – en kombination få andra museer kan erbjuda.'
+          ],
+          decisiveQuestion:
+            'Vad är den unika berättelsen som gör att besökaren vill komma för att se just denna utställning, och inte nöjer sig med de historiska köksmiljöer och vardagslivsskildringar som Kulturen redan visar?'
+        }
+      }
+    ];
+
+    // =========================================================================
+    // STATE & HJÄLPFUNKTIONER
+    // =========================================================================
+    let currentView = 'matrix';
+    let currentCategoryFilter = 'all';
+    let currentDetailIdea = 'all';
+
+    function getBadgeClasses(tone) {
+      switch (tone) {
+        case 'emerald':
+          return 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-700';
+        case 'green':
+          return 'bg-teal-50 text-teal-900 border-teal-200 dark:bg-teal-950/70 dark:text-teal-300 dark:border-teal-700';
+        case 'amber':
+          return 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-700';
+        case 'red':
+          return 'bg-red-100 text-red-900 border-red-200 dark:bg-red-950/70 dark:text-red-300 dark:border-red-700';
+        default:
+          return 'bg-slate-100 text-slate-800 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function formatToneHighlights(text, ideaIndex) {
+      const highlightOn = document.getElementById('highlightToneToggle')?.checked;
+      const safe = escapeHtml(text);
+      if (!highlightOn) return safe;
+
+      if (ideaIndex === 0) {
+        return safe.replace(
+          /(topologiska kvantbitar|absoluta nollpunkten|kosmisk inflation|teoretisk partikelfysik|observerbar astronomi|kryoteknik|emergent komplexitet|beräkningsbarhet|analytisk rumslighet|simuleringsdataset)/gi,
+          '<mark class="bg-sky-100 text-sky-950 dark:bg-sky-900/60 dark:text-sky-200 px-1 rounded font-medium">$1</mark>'
+        );
+      }
+      if (ideaIndex === 2) {
+        return safe.replace(
+          /(\bo\b|\btyp\b|o sånt|grejer|prylar|dom|hur mkt som helst|va\b|nån\b|slängde ihop)/gi,
+          '<mark class="bg-amber-100 text-amber-950 dark:bg-amber-900/60 dark:text-amber-200 px-1 rounded font-medium">$1</mark>'
+        );
+      }
+      return safe;
+    }
+
+    // =========================================================================
+    // VY 1: PARAMETERJÄMFÖRELSE (MATRIS)
+    // =========================================================================
+    function renderMatrixView() {
+      const tbody = document.getElementById('matrixBody');
+
+      const rows = [
+        // Sektion: Slutsats & Avgörande fråga
+        {
+          category: 'verdict',
+          sectionHeader: 'Övergripande bedömning & kärnfråga'
+        },
+        {
+          category: 'verdict',
+          label: 'Testdesign (Passform & Språk)',
+          cells: ideasData.map(i => `
+            <div class="font-medium text-kulturen-ink dark:text-stone-100">${escapeHtml(i.testProfile)}</div>
+            <div class="text-xs text-kulturen-muted dark:text-stone-400 mt-1">Idégivare: ${escapeHtml(i.inputs.author)}</div>
+          `)
+        },
+        {
+          category: 'verdict',
+          label: '1. Rekommendation & Säkerhet',
+          cells: ideasData.map(i => `
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${getBadgeClasses(i.badgeTone)}">${escapeHtml(i.output.recommendationTitle)}</span>
+              <span class="px-2 py-0.5 rounded-md text-xs font-medium bg-kulturen-bg dark:bg-kulturen-darkBg border border-kulturen-border dark:border-kulturen-darkBorder text-kulturen-ink dark:text-stone-200">Säkerhet: ${escapeHtml(i.confidence)}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-kulturen-ink/90 dark:text-stone-300 leading-relaxed">${escapeHtml(i.output.recommendationSummary)}</p>
+          `)
+        },
+        {
+          category: 'verdict',
+          label: '12. Den avgörande frågan',
+          cells: ideasData.map(i => `
+            <blockquote class="font-serif italic text-sm text-kulturen-ink dark:text-stone-100 bg-kulturen-bg/80 dark:bg-kulturen-darkBg/80 border-l-4 border-kulturen-terracotta p-3 rounded-r-lg leading-relaxed">
+              “${escapeHtml(i.output.decisiveQuestion)}”
+            </blockquote>
+          `)
+        },
+
+        // Sektion: 8 Perspektiv
+        {
+          category: 'perspectives',
+          sectionHeader: '3. Bedömning per perspektiv (8 dimensioner)'
+        },
+        ...[
+          { key: 'relevans', title: 'Relevans (Stadgar & Uppdrag)' },
+          { key: 'innehall', title: 'Innehållslig styrka & Samlingar' },
+          { key: 'publikvarde', title: 'Publikvärde' },
+          { key: 'sarart', title: 'Särart' },
+          { key: 'gestaltning', title: 'Gestaltningspotential' },
+          { key: 'genomforbarhet', title: 'Genomförbarhet (Tid & Lokal)' },
+          { key: 'resurseffektivitet', title: 'Resurseffektivitet' },
+          { key: 'strategiskPassform', title: 'Strategisk passform (Vision, Region, Lund)' }
+        ].map(p => ({
+          category: 'perspectives',
+          label: p.title,
+          cells: ideasData.map(i => {
+            const item = i.output.perspectives[p.key];
+            return `
+              <div class="mb-2">
+                <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-semibold border ${getBadgeClasses(item.tone)}">${escapeHtml(item.level)}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-kulturen-ink/90 dark:text-stone-300 leading-relaxed">${escapeHtml(item.text)}</p>
+            `;
+          })
+        })),
+
+        // Sektion: Målgrupp & Statistik
+        {
+          category: 'audience',
+          sectionHeader: '4. Målgruppsanalys & Kulturens historik'
+        },
+        {
+          category: 'audience',
+          label: 'Idégivarens val vs. Copilots förslag',
+          cells: ideasData.map(i => `
+            <div class="text-xs text-kulturen-muted dark:text-stone-400 mb-2">
+              <strong>Valda i formulär:</strong> ${escapeHtml(i.inputs.audiences.join(', '))}
+            </div>
+            <div class="p-2.5 rounded-lg bg-kulturen-greenLight/50 dark:bg-emerald-950/30 border border-kulturen-green/15 dark:border-emerald-800/40 text-xs space-y-1">
+              <div><strong class="text-kulturen-green dark:text-emerald-300">Föreslagen huvudmålgrupp:</strong> ${escapeHtml(i.output.audienceAnalysis.primary)}</div>
+              <div><strong class="text-kulturen-green dark:text-emerald-300">Sekundära:</strong> ${escapeHtml(i.output.audienceAnalysis.secondary)}</div>
+            </div>
+            <p class="text-xs text-kulturen-ink/90 dark:text-stone-300 mt-2 leading-relaxed">${escapeHtml(i.output.audienceAnalysis.assessment)}</p>
+          `)
+        },
+        {
+          category: 'audience',
+          label: 'Kulturens utställningshistorik & publikforskning',
+          cells: ideasData.map(i => `
+            <p class="text-xs sm:text-sm text-kulturen-ink/90 dark:text-stone-300 leading-relaxed">${escapeHtml(i.output.audienceAnalysis.history)}</p>
+          `)
+        },
+        {
+          category: 'audience',
+          label: 'Internationella turister & prioriterade grupper',
+          cells: ideasData.map(i => `
+            <div class="space-y-2 text-xs leading-relaxed text-kulturen-ink/90 dark:text-stone-300">
+              <div><strong class="text-kulturen-ink dark:text-stone-100">Internationella turister:</strong> ${escapeHtml(i.output.audienceAnalysis.tourists)}</div>
+              <div class="pt-2 border-t border-kulturen-border/60 dark:border-kulturen-darkBorder"><strong class="text-kulturen-ink dark:text-stone-100">Huvudmännens prioriterade grupper:</strong> ${escapeHtml(i.output.audienceAnalysis.priorityGroups)}</div>
+            </div>
+          `)
+        },
+
+        // Sektion: Omvärld, Jämförelser & Förslag
+        {
+          category: 'context',
+          sectionHeader: '8–11. Jämförbara utställningar, omvärld & utvecklingsförslag'
+        },
+        {
+          category: 'context',
+          label: '8. Jämförbara utställningar på Kulturen',
+          cells: ideasData.map(i => `
+            <ul class="space-y-1.5 text-xs">
+              ${i.output.comparableExhibitions.map(ex => `
+                <li class="p-2 rounded-lg bg-kulturen-bg/70 dark:bg-kulturen-darkBg/70 border border-kulturen-border/70 dark:border-kulturen-darkBorder">
+                  <div class="font-semibold text-kulturen-ink dark:text-stone-100">${escapeHtml(ex.name)} <span class="font-normal text-kulturen-muted dark:text-stone-400">(${escapeHtml(ex.period)})</span></div>
+                  <div class="text-kulturen-muted dark:text-stone-400 mt-0.5">${escapeHtml(ex.relevance)}</div>
+                </li>
+              `).join('')}
+            </ul>
+          `)
+        },
+        {
+          category: 'context',
+          label: '9. Omvärlden (Närområdet & Sverige)',
+          cells: ideasData.map(i => `
+            <div class="space-y-2 text-xs leading-relaxed text-kulturen-ink/90 dark:text-stone-300">
+              <div><strong class="text-kulturen-green dark:text-emerald-300">Närområdet:</strong> ${escapeHtml(i.output.surroundingLocal)}</div>
+              <div class="pt-2 border-t border-kulturen-border/60 dark:border-kulturen-darkBorder"><strong class="text-kulturen-green dark:text-emerald-300">Nationellt:</strong> ${escapeHtml(i.output.surroundingNational)}</div>
+            </div>
+          `)
+        },
+        {
+          category: 'context',
+          label: '11. Starkaste Kulturen-vinkel & förslag',
+          cells: ideasData.map(i => `
+            <ul class="list-disc pl-4 space-y-1.5 text-xs text-kulturen-ink/90 dark:text-stone-300 leading-relaxed">
+              ${i.output.suggestions.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
+            </ul>
+          `)
+        }
+      ];
+
+      let html = '';
+
+      rows.forEach(row => {
+        if (currentCategoryFilter !== 'all' && row.category !== currentCategoryFilter) return;
+
+        if (row.sectionHeader) {
+          html += `
+            <tr class="bg-kulturen-bg dark:bg-kulturen-darkBg">
+              <td colspan="4" class="px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-kulturen-green dark:text-emerald-300 border-y border-kulturen-border dark:border-kulturen-darkBorder">
+                ${escapeHtml(row.sectionHeader)}
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        html += `
+          <tr class="hover:bg-kulturen-bg/30 dark:hover:bg-white/[0.02] transition align-top">
+            <th scope="row" class="p-4 font-semibold text-kulturen-ink dark:text-stone-100 bg-kulturen-bg/40 dark:bg-kulturen-darkBg/50 border-r border-kulturen-border dark:border-kulturen-darkBorder text-xs sm:text-sm">
+              ${escapeHtml(row.label)}
+            </th>
+            <td class="p-4 border-r border-kulturen-border dark:border-kulturen-darkBorder">${row.cells[0]}</td>
+            <td class="p-4 border-r border-kulturen-border dark:border-kulturen-darkBorder">${row.cells[1]}</td>
+            <td class="p-4">${row.cells[2]}</td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    // =========================================================================
+    // VY 2: JÄMFÖR INDATA (FORMULÄRFÄLT)
+    // =========================================================================
+    function renderInputsView() {
+      const tbody = document.getElementById('inputsBody');
+
+      const fields = [
+        { key: 'title', label: 'Arbetstitel *' },
+        { key: 'author', label: 'Ditt namn' },
+        { key: 'elevatorPitch', label: 'Idén i två–tre meningar *' },
+        { key: 'visitorSentence', label: 'Idén i en mening till en besökare' },
+        { key: 'about', label: 'Vad handlar utställningen om? *' },
+        { key: 'whyNow', label: 'Varför är ämnet intressant eller viktigt – och varför nu? *' },
+        { key: 'visitorExperience', label: 'Vad ska besökaren möta, förstå eller uppleva?' },
+        { key: 'storytelling', label: 'Hur tänker du dig att utställningen berättar?', isList: true },
+        { key: 'collectionsResearch', label: 'Föremål, samlingar, berättelser eller forskning som gör idén stark' },
+        { key: 'audiences', label: 'Vilka tänker du att utställningen främst är till för?', isList: true },
+        { key: 'audiencePrecision', label: 'Annan målgrupp eller precisering' },
+        { key: 'exhibitionType', label: 'Typ av utställning' },
+        { key: 'location', label: 'Knuten till viss lokal, ombyggnad eller befintlig utställning?' },
+        { key: 'size', label: 'Ungefärlig storlek' },
+        { key: 'timing', label: 'Önskad tidpunkt eller period' },
+        { key: 'partners', label: 'Tänkbara samarbetspartner' },
+        { key: 'risks', label: 'Kända förutsättningar, risker eller frågetecken' },
+        { key: 'other', label: 'Något mer du vill att bedömningen tar hänsyn till?' }
+      ];
+
+      let html = '';
+
+      fields.forEach(f => {
+        const cellValues = ideasData.map((idea, idx) => {
+          const val = idea.inputs[f.key];
+          if (f.isList) {
+            return `
+              <div class="flex flex-wrap gap-1.5">
+                ${val.map(v => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-kulturen-greenLight dark:bg-emerald-950/50 text-kulturen-green dark:text-emerald-300 border border-kulturen-green/15 dark:border-emerald-800/40">✓ ${escapeHtml(v)}</span>`).join('')}
+              </div>
+            `;
+          }
+          return `<p class="text-xs sm:text-sm text-kulturen-ink/90 dark:text-stone-300 leading-relaxed">${formatToneHighlights(val, idx)}</p>`;
+        });
+
+        html += `
+          <tr class="hover:bg-kulturen-bg/30 dark:hover:bg-white/[0.02] transition align-top">
+            <th scope="row" class="p-4 font-semibold text-kulturen-ink dark:text-stone-100 bg-kulturen-bg/40 dark:bg-kulturen-darkBg/50 border-r border-kulturen-border dark:border-kulturen-darkBorder text-xs sm:text-sm">
+              ${escapeHtml(f.label)}
+            </th>
+            <td class="p-4 border-r border-kulturen-border dark:border-kulturen-darkBorder">${cellValues[0]}</td>
+            <td class="p-4 border-r border-kulturen-border dark:border-kulturen-darkBorder">${cellValues[1]}</td>
+            <td class="p-4">${cellValues[2]}</td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    // =========================================================================
+    // VY 3: DETALJERAD 12-PUNKTSBEDÖMNING
+    // =========================================================================
+    function renderDetailsView() {
+      const grid = document.getElementById('detailsGrid');
+
+      const filteredIdeas = ideasData.filter((idea, idx) => {
+        if (currentDetailIdea !== 'all' && String(idx) !== currentDetailIdea) return false;
+        return true;
+      });
+
+      if (currentDetailIdea !== 'all') {
+        grid.className = 'grid grid-cols-1 max-w-4xl mx-auto gap-6';
+      } else {
+        grid.className = 'grid grid-cols-1 lg:grid-cols-3 gap-6';
+      }
+
+      grid.innerHTML = filteredIdeas.map(idea => {
+        const p = idea.output.perspectives;
+        const pList = [
+          { name: 'Relevans', ...p.relevans },
+          { name: 'Innehållslig styrka', ...p.innehall },
+          { name: 'Publikvärde', ...p.publikvarde },
+          { name: 'Särart', ...p.sarart },
+          { name: 'Gestaltningspotential', ...p.gestaltning },
+          { name: 'Genomförbarhet', ...p.genomforbarhet },
+          { name: 'Resurseffektivitet', ...p.resurseffektivitet },
+          { name: 'Strategisk passform', ...p.strategiskPassform }
+        ];
+
+        const sections = [
+          {
+            num: '1',
+            title: 'Rekommendation & Säkerhet',
+            open: true,
+            content: `
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${getBadgeClasses(idea.badgeTone)}">${escapeHtml(idea.output.recommendationTitle)}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-kulturen-ink/90 dark:text-stone-300 leading-relaxed mb-2">${escapeHtml(idea.output.recommendationSummary)}</p>
+              <p class="text-xs font-medium text-kulturen-muted dark:text-stone-400 bg-kulturen-bg dark:bg-kulturen-darkBg p-2.5 rounded-lg border border-kulturen-border dark:border-kulturen-darkBorder">${escapeHtml(idea.output.confidenceDetail)}</p>
+            `
+          },
+          {
+            num: '2',
+            title: 'Sammanfattning av idén',
+            open: true,
+            content: `<p class="text-xs sm:text-sm text-kulturen-ink/90 dark:text-stone-300 leading-relaxed">${escapeHtml(idea.output.summary)}</p>`
+          },
+          {
+            num: '3',
+            title: 'Bedömning per perspektiv (8 st)',
+            open: true,
+            content: `
+              <div class="space-y-3">
+                ${pList.map(item => `
+                  <div class="p-3 rounded-xl bg-kulturen-bg/60 dark:bg-kulturen-darkBg/60 border border-kulturen-border/80 dark:border-kulturen-darkBorder">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-xs font-bold text-kulturen-ink dark:text-stone-100">${escapeHtml(item.name)}</span>
+                      <span class="px-2 py-0.5 rounded text-[11px] font-semibold border ${getBadgeClasses(item.tone)}">${escapeHtml(item.level)}</span>
+                    </div>
+                    <p class="text-xs text-kulturen-ink/85 dark:text-stone-300 leading-relaxed">${escapeHtml(item.text)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            `
+          },
+          {
+            num: '4',
+            title: 'Målgrupp, historik & turister',
+            open: false,
+            content: `
+              <div class="space-y-2.5 text-xs leading-relaxed text-kulturen-ink/90 dark:text-stone-300">
+                <div><strong>Bedömning:</strong> ${escapeHtml(idea.output.audienceAnalysis.assessment)}</div>
+                <div class="p-2.5 rounded-lg bg-kulturen-greenLight/50 dark:bg-emerald-950/30 border border-kulturen-green/15 dark:border-emerald-800/40">
+                  <div><strong>Huvudmålgrupp:</strong> ${escapeHtml(idea.output.audienceAnalysis.primary)}</div>
+                  <div class="mt-1"><strong>Sekundära:</strong> ${escapeHtml(idea.output.audienceAnalysis.secondary)}</div>
+                </div>
+                <div><strong>Kulturens historik:</strong> ${escapeHtml(idea.output.audienceAnalysis.history)}</div>
+                <div><strong>Internationella turister:</strong> ${escapeHtml(idea.output.audienceAnalysis.tourists)}</div>
+                <div><strong>Prioriterade grupper:</strong> ${escapeHtml(idea.output.audienceAnalysis.priorityGroups)}</div>
+              </div>
+            `
+          },
+          {
+            num: '5',
+            title: `Styrkor (${idea.output.strengths.length})`,
+            open: false,
+            content: `<ul class="list-disc pl-4 space-y-1 text-xs text-kulturen-ink/90 dark:text-stone-300 leading-relaxed">${idea.output.strengths.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul>`
+          },
+          {
+            num: '6',
+            title: `Svagheter och risker (${idea.output.weaknesses.length})`,
+            open: false,
+            content: `<ul class="list-disc pl-4 space-y-1 text-xs text-kulturen-ink/90 dark:text-stone-300 leading-relaxed">${idea.output.weaknesses.map(w => `<li>${escapeHtml(w)}</li>`).join('')}</ul>`
+          },
+          {
+            num: '7',
+            title: `Kritiska antaganden (${idea.output.assumptions.length})`,
+            open: false,
+            content: `<ul class="list-disc pl-4 space-y-1 text-xs text-kulturen-ink/90 dark:text-stone-300 leading-relaxed">${idea.output.assumptions.map(a => `<li>${escapeHtml(a)}</li>`).join('')}</ul>`
+          },
+          {
+            num: '8',
+            title: 'Jämförbara utställningar på Kulturen',
+            open: false,
+            content: `
+              <div class="space-y-2">
+                ${idea.output.comparableExhibitions.map(ex => `
+                  <div class="p-2.5 rounded-lg bg-kulturen-bg/70 dark:bg-kulturen-darkBg/70 border border-kulturen-border dark:border-kulturen-darkBorder text-xs">
+                    <div class="font-semibold text-kulturen-ink dark:text-stone-100">${escapeHtml(ex.name)} (${escapeHtml(ex.period)})</div>
+                    <div class="text-[11px] text-kulturen-muted dark:text-stone-400">Målgrupp: ${escapeHtml(ex.target)}</div>
+                    <div class="mt-0.5 text-kulturen-ink/85 dark:text-stone-300">${escapeHtml(ex.relevance)}</div>
+                  </div>
+                `).join('')}
+                <p class="text-xs italic text-kulturen-muted dark:text-stone-400 pt-1">${escapeHtml(idea.output.comparableNote)}</p>
+              </div>
+            `
+          },
+          {
+            num: '9',
+            title: 'Omvärlden just nu',
+            open: false,
+            content: `
+              <div class="space-y-2.5 text-xs leading-relaxed text-kulturen-ink/90 dark:text-stone-300">
+                <div><strong class="text-kulturen-green dark:text-emerald-300">a) Närområdet:</strong> ${escapeHtml(idea.output.surroundingLocal)}</div>
+                <div><strong class="text-kulturen-green dark:text-emerald-300">b) Stockholm, Göteborg &amp; Malmö:</strong> ${escapeHtml(idea.output.surroundingNational)}</div>
+              </div>
+            `
+          },
+          {
+            num: '10',
+            title: `Kunskapsluckor (${idea.output.knowledgeGaps.length})`,
+            open: false,
+            content: `<ul class="list-disc pl-4 space-y-1 text-xs text-kulturen-ink/90 dark:text-stone-300 leading-relaxed">${idea.output.knowledgeGaps.map(k => `<li>${escapeHtml(k)}</li>`).join('')}</ul>`
+          },
+          {
+            num: '11',
+            title: 'Förslag på utveckling',
+            open: false,
+            content: `<ul class="list-disc pl-4 space-y-1.5 text-xs text-kulturen-ink/90 dark:text-stone-300 leading-relaxed">${idea.output.suggestions.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul>`
+          },
+          {
+            num: '12',
+            title: 'Den avgörande frågan',
+            open: true,
+            content: `
+              <blockquote class="font-serif italic text-sm text-kulturen-ink dark:text-stone-100 bg-kulturen-terracottaLight/60 dark:bg-orange-950/30 border-l-4 border-kulturen-terracotta p-3 rounded-r-lg leading-relaxed">
+                “${escapeHtml(idea.output.decisiveQuestion)}”
+              </blockquote>
+            `
+          }
+        ];
+
+        return `
+          <article class="bg-white dark:bg-kulturen-darkSurface rounded-2xl border border-kulturen-border dark:border-kulturen-darkBorder shadow-sm overflow-hidden flex flex-col">
+            <div class="bg-kulturen-green text-white p-5">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-emerald-200">${escapeHtml(idea.shortName)} • ${escapeHtml(idea.inputs.author)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${idea.badgeTone === 'red' ? 'bg-red-500 text-white' : 'bg-amber-400 text-kulturen-ink'}">
+                  Rek: ${escapeHtml(idea.recommendationCode)}
+                </span>
+              </div>
+              <h3 class="font-serif text-lg font-bold leading-snug">${escapeHtml(idea.inputs.title)}</h3>
+              <p class="text-xs text-emerald-100/90 mt-1.5">${escapeHtml(idea.testProfile)}</p>
+            </div>
+
+            <div class="divide-y divide-kulturen-border dark:divide-kulturen-darkBorder">
+              ${sections.map(sec => `
+                <details class="detail-accordion group" ${sec.open ? 'open' : ''}>
+                  <summary class="flex items-center justify-between gap-2 p-4 cursor-pointer select-none hover:bg-kulturen-bg/50 dark:hover:bg-white/[0.02] transition list-none">
+                    <span class="text-xs sm:text-sm font-semibold text-kulturen-ink dark:text-stone-100">
+                      <span class="inline-block w-5 text-kulturen-terracotta dark:text-orange-400 font-bold">${sec.num}.</span> ${escapeHtml(sec.title)}
+                    </span>
+                    <svg class="w-4 h-4 text-kulturen-muted dark:text-stone-400 transition-transform group-open:rotate-180 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                  </summary>
+                  <div class="px-4 pb-4 pt-1">
+                    ${sec.content}
+                  </div>
+                </details>
+              `).join('')}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // NAVIGERING & INTERAKTION
+    // =========================================================================
+    function toggleTheme() {
+      const htmlEl = document.documentElement;
+      const isDark = htmlEl.classList.toggle('dark');
+      document.getElementById('themeIconSun').classList.toggle('hidden', !isDark);
+      document.getElementById('themeIconMoon').classList.toggle('hidden', isDark);
+      document.getElementById('themeToggleLabel').textContent = isDark ? 'Ljust läge' : 'Mörkt läge';
+    }
+
+    function switchView(view) {
+      currentView = view;
+
+      ['matrix', 'inputs', 'details'].forEach(v => {
+        const btn = document.getElementById(`tab-${v}`);
+        const sec = document.getElementById(`view-${v}`);
+        if (v === view) {
+          btn.className = 'tab-btn px-4 py-2.5 rounded-lg text-sm font-semibold transition bg-kulturen-green text-white shadow-sm';
+          btn.setAttribute('aria-selected', 'true');
+          sec.classList.remove('hidden');
+        } else {
+          btn.className = 'tab-btn px-4 py-2.5 rounded-lg text-sm font-medium transition text-kulturen-muted dark:text-stone-400 hover:text-kulturen-ink dark:hover:text-stone-100';
+          btn.setAttribute('aria-selected', 'false');
+          sec.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('matrixFilters').classList.toggle('hidden', view !== 'matrix');
+      document.getElementById('inputControls').classList.toggle('hidden', view !== 'inputs');
+      document.getElementById('detailControls').classList.toggle('hidden', view !== 'details');
+
+      refreshCurrentView();
+    }
+
+    function setCategoryFilter(cat) {
+      currentCategoryFilter = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        const active = btn.getAttribute('data-cat') === cat;
+        btn.className = active
+          ? 'cat-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-kulturen-green text-white transition'
+          : 'cat-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-kulturen-bg dark:bg-kulturen-darkBg text-kulturen-ink dark:text-stone-200 hover:bg-kulturen-border/60 dark:hover:bg-stone-800 transition';
+      });
+      refreshCurrentView();
+    }
+
+    function selectDetailIdea(ideaIdx) {
+      currentDetailIdea = ideaIdx;
+      document.querySelectorAll('.idea-pill').forEach(btn => {
+        const active = btn.getAttribute('data-idea') === ideaIdx;
+        btn.className = active
+          ? 'idea-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-kulturen-green text-white transition'
+          : 'idea-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-kulturen-bg dark:bg-kulturen-darkBg text-kulturen-ink dark:text-stone-200 hover:bg-kulturen-border/60 dark:hover:bg-stone-800 transition';
+      });
+      refreshCurrentView();
+    }
+
+    function toggleAllAccordions(openState) {
+      document.querySelectorAll('.detail-accordion').forEach(d => {
+        d.open = openState;
+      });
+    }
+
+    function refreshCurrentView() {
+      if (currentView === 'matrix') renderMatrixView();
+      if (currentView === 'inputs') renderInputsView();
+      if (currentView === 'details') renderDetailsView();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        toggleTheme();
+      }
+      renderMatrixView();
+      renderInputsView();
+      renderDetailsView();
+    });
+  </script>
+</body>
+</html>
