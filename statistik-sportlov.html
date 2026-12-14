@@ -209,40 +209,40 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); font-weight: 700; letter-spac
 </div>
 
 <script>
-const yearsList = [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
+const yearsList = [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
 
 const dagData = [
-    { label: "Lör (v.7)", data: [261, 135, 118, 256, 160, 717, 95, 248, 133, 266, 468, 223, 672, 543, 661, 236] },
-    { label: "Sön (v.7)", data: [145, 86, 145, 141, 105, 328, 137, 259, 539, 387, 485, 142, 485, 319, 335, 151] },
-    { label: "Mån", data: [null, null, null, null, null, null, null, 154, 266, 356, 429, 75, 355, 239, 439, 214] },
-    { label: "Tis", data: [138, 143, 223, 191, 148, 419, 185, 275, 395, 492, 543, 92, 491, 358, 482, 214] },
-    { label: "Ons", data: [295, 163, 136, 205, 123, 458, 173, 341, 420, 538, 646, 116, 675, 451, 587, 251] },
-    { label: "Tor", data: [100, 141, 120, 208, 156, 552, 122, 281, 439, 381, 741, 143, 672, 471, 772, 396] },
-    { label: "Fre", data: [188, 157, 194, 173, 153, 483, 149, 225, 469, 570, 629, 142, 1016, 344, 652, 334] },
-    { label: "Lör", data: [146, 138, 104, 265, 136, 416, 118, 202, 407, 403, 616, 165, 731, 498, 646, 263] },
-    { label: "Sön", data: [197, 106, 113, 113, 108, 314, 90, 141, 342, 252, 584, 146, 347, 360, 359, 208] }
+    { label: "Lör (v.7)", data: [261, 135, 118, 256, 160, 717, 95, 248, 133, 266, 468, 223, 672, 543, 661, 236, 349] },
+    { label: "Sön (v.7)", data: [145, 86, 145, 141, 105, 328, 137, 259, 539, 387, 485, 142, 485, 319, 335, 151, 244] },
+    { label: "Mån", data: [null, null, null, null, null, null, null, 154, 266, 356, 429, 75, 355, 239, 439, 214, 354] },
+    { label: "Tis", data: [138, 143, 223, 191, 148, 419, 185, 275, 395, 492, 543, 92, 491, 358, 482, 214, 411] },
+    { label: "Ons", data: [295, 163, 136, 205, 123, 458, 173, 341, 420, 538, 646, 116, 675, 451, 587, 251, 625] },
+    { label: "Tor", data: [100, 141, 120, 208, 156, 552, 122, 281, 439, 381, 741, 143, 672, 471, 772, 396, 472] },
+    { label: "Fre", data: [188, 157, 194, 173, 153, 483, 149, 225, 469, 570, 629, 142, 1016, 344, 652, 334, 430] },
+    { label: "Lör", data: [146, 138, 104, 265, 136, 416, 118, 202, 407, 403, 616, 165, 731, 498, 646, 263, 327] },
+    { label: "Sön", data: [197, 106, 113, 113, 108, 314, 90, 141, 342, 252, 584, 146, 347, 360, 359, 208, 284] }
 ];
 
 const katData = [
-    { label: "Vuxen", data: [513, 200, 301, 338, 251, 1039, 258, 616, 863, 927, 1383, 366, 1529, 1090, 1131, 592] },
-    { label: "Pensionär", data: [null, 50, 99, 93, 106, 343, 113, 174, 191, 264, 726, 100, 387, 224, 382, 194] },
-    { label: "Student", data: [112, 95, 85, 62, 70, 136, 83, 111, 139, 183, 154, 67, 150, 190, 147, 104] },
-    { label: "Rabatt", data: [135, 77, 66, 28, 40, 22, 18, 18, 26, 43, 72, 10, 16, 22, 40, 12] },
-    { label: "Fri vuxen", data: [25, 50, 40, 198, 70, 72, 18, 23, 58, 62, 101, 30, 74, 76, 151, 33] },
-    { label: "Barn", data: [251, 295, 290, 586, 262, 1463, 340, 659, 1480, 1488, 1915, 425, 2682, 1332, 2160, 899] },
-    { label: "Medlem", data: [181, 92, 128, 106, 155, 372, 99, 210, 396, 348, 486, 228, 437, 416, 720, 330] },
-    { label: "Konferens", data: [60, 96, 75, 0, 55, 0, 0, 116, 0, 0, 0, 0, 0, 0, 0, 35] },
-    { label: "Skola", data: [193, 114, 69, 141, 80, 240, 140, 199, 257, 330, 304, 18, 169, 233, 202, 68] }
+    { label: "Vuxen", data: [513, 200, 301, 338, 251, 1039, 258, 616, 863, 927, 1383, 366, 1529, 1090, 1131, 592, 843] },
+    { label: "Pensionär", data: [null, 50, 99, 93, 106, 343, 113, 174, 191, 264, 726, 100, 387, 224, 382, 194, 229] },
+    { label: "Student", data: [112, 95, 85, 62, 70, 136, 83, 111, 139, 183, 154, 67, 150, 190, 147, 104, 102] },
+    { label: "Rabatt", data: [135, 77, 66, 28, 40, 22, 18, 18, 26, 43, 72, 10, 16, 22, 40, 12, 22] },
+    { label: "Fri vuxen", data: [25, 50, 40, 198, 70, 72, 18, 23, 58, 62, 101, 30, 74, 76, 151, 33, 97] },
+    { label: "Barn", data: [251, 295, 290, 586, 262, 1463, 340, 659, 1480, 1488, 1915, 425, 2682, 1332, 2160, 899, 1541] },
+    { label: "Medlem", data: [181, 92, 128, 106, 155, 372, 99, 210, 396, 348, 486, 228, 437, 416, 720, 330, 381] },
+    { label: "Konferens", data: [60, 96, 75, 0, 55, 0, 0, 116, 0, 0, 0, 0, 0, 0, 0, 35, 0] },
+    { label: "Skola", data: [193, 114, 69, 141, 80, 240, 140, 199, 257, 330, 304, 18, 169, 233, 202, 68, 281] }
 ];
 
 /* =========================================================
-   FIREBASE: SPORTLOVSSIFFROR FRÅN OCH MED 2026
-   Siffrorna ovan (2010–2025) är fasta och ska stå kvar som de är:
+   FIREBASE: SPORTLOVSSIFFROR FRÅN OCH MED 2027
+   Siffrorna ovan (2010–2026) är fasta och ska stå kvar som de är:
    besoksdata.html läser dem direkt ur den här filens källkod.
 
-   Från 2026 räknas varje lovdag ihop av två källor:
+   Från 2027 räknas varje lovdag ihop av två källor:
    1. Siffror som matas in på registreringssidan för lov och stora dagar
-      och sparas i holidayStats, ett dokument per år ("sportlov-2026").
+      och sparas i holidayStats, ett dokument per år ("sportlov-2027").
    2. Dagsregistreringen i visitStats: skola, grupper och övrig data.
    Sidan läser bara, den skriver ingenting. holidayStats läses inte
    av någon annan statistik, så inget räknas dubbelt.
@@ -260,7 +260,7 @@ const db = firebase.firestore();
 
 const HOLIDAY_COLLECTION = "holidayStats";
 const HOLIDAY_EVENT = "sportlov";
-const FIRST_ENTRY_YEAR = 2026;
+const FIRST_ENTRY_YEAR = 2027;
 const HOLIDAY_WEEK = 8;           // lovveckan (måndag–söndag); lovet börjar lördagen före
 const VISIT_SOURCE_TYPES = ["school", "group", "other"];
 const LUND_VENUES = new Set(["kulturenilund", "kulturen", "lund", "ovrigt"]);
