@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Julstöket</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore-compat.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
 /* =========================================================
@@ -290,21 +292,169 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); font-weight: 700; letter-spac
 </div>
 
 <script>
-const yearsList = [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
+const yearsList = [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
 const dagData = [
-    { label: "Fredag", data: [null, null, null, null, null, null, null, null, 1417, 1348, null, 1690, 1854, 1727, 1883, 2289, 2439] },
-    { label: "Lördag", data: [1350, 2029, 1714, 2692, 2634, 2210, 3208, 4072, 3566, 3662, null, 3726, 4054, 3642, 4126, 5181, 5904] },
-    { label: "Söndag", data: [4276, 1983, 2725, 4299, 4295, 3629, 4172, 3679, 3080, 4442, null, 4016, 4688, 4024, 4439, 4702, 5032] }
+    { label: "Fredag", data: [null, null, null, null, null, null, null, null, 1417, 1348, null, 1690, 1854, 1727, 1883, 2289] },
+    { label: "Lördag", data: [1350, 2029, 1714, 2692, 2634, 2210, 3208, 4072, 3566, 3662, null, 3726, 4054, 3642, 4126, 5181] },
+    { label: "Söndag", data: [4276, 1983, 2725, 4299, 4295, 3629, 4172, 3679, 3080, 4442, null, 4016, 4688, 4024, 4439, 4702] }
 ];
 const katData = [
-    { label: "Vuxen", data: [null, null, null, null, null, null, null, null, null, null, null, null, 3244, 2869, 2944, 3845, 4410] },
-    { label: "Barn", data: [null, null, null, null, null, null, null, null, null, null, null, null, 2526, 1978, 2430, 2791, 2934] },
-    { label: "Medlem", data: [null, null, null, null, null, null, null, null, null, null, null, null, 1707, 1799, 2259, 2365, 2872] },
-    { label: "Student", data: [null, null, null, null, null, null, null, null, null, null, null, null, 1491, 1254, 1174, 1343, 1494] },
-    { label: "Pensionär", data: [null, null, null, null, null, null, null, null, null, null, null, null, 897, 704, 787, 801, 847] },
-    { label: "Fri vuxen", data: [null, null, null, null, null, null, null, null, null, null, null, null, 662, 692, 749, 939, 818] },
-    { label: "Rabatt", data: [null, null, null, null, null, null, null, null, null, null, null, null, 69, 97, 105, 88, 0] }
+    { label: "Vuxen", data: [null, null, null, null, null, null, null, null, null, null, null, null, 3244, 2869, 2944, 3845] },
+    { label: "Barn", data: [null, null, null, null, null, null, null, null, null, null, null, null, 2526, 1978, 2430, 2791] },
+    { label: "Medlem", data: [null, null, null, null, null, null, null, null, null, null, null, null, 1707, 1799, 2259, 2365] },
+    { label: "Student", data: [null, null, null, null, null, null, null, null, null, null, null, null, 1491, 1254, 1174, 1343] },
+    { label: "Pensionär", data: [null, null, null, null, null, null, null, null, null, null, null, null, 897, 704, 787, 801] },
+    { label: "Fri vuxen", data: [null, null, null, null, null, null, null, null, null, null, null, null, 662, 692, 749, 939] },
+    { label: "Rabatt", data: [null, null, null, null, null, null, null, null, null, null, null, null, 69, 97, 105, 88] }
 ];
+
+/* =========================================================
+   FIREBASE: JULSTÖKET 2026 OCH FRAMÅT
+   Siffrorna ovan (2010–2025) är fasta.
+   Från 2026 räknas varje dag ihop av två källor:
+   1. Siffror som matas in på reg-storadagar.html och sparas
+      i holidayStats, ett dokument per år ("julstok-2026").
+   2. Dagsregistreringen i visitStats: skola, grupper och övrig data.
+   Sidan läser bara, den skriver ingenting. holidayStats läses inte
+   av någon annan statistik, så inget räknas dubbelt.
+   ========================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyBxGc4jxkayGoOWDjeVwJqCJJm-536FUkI",
+  authDomain: "kulturen-dagsdata.firebaseapp.com",
+  projectId: "kulturen-dagsdata",
+  storageBucket: "kulturen-dagsdata.firebasestorage.app",
+  messagingSenderId: "306416395027",
+  appId: "1:306416395027:web:0211f420e2ec773d8970e6"
+};
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+const HOLIDAY_COLLECTION = "holidayStats";
+const HOLIDAY_EVENT = "julstok";
+const FIRST_ENTRY_YEAR = 2026;
+const VISIT_SOURCE_TYPES = ["school", "group", "other"];
+const LUND_VENUES = new Set(["kulturenilund", "kulturen", "lund", "ovrigt"]);
+const DAILY_DATA_START = "2026-09-01";
+
+// Alla kategorier. Raderna i katData matchas på namn (label).
+// Konferens och Skola visas som egna rader bara om något år har sådana besök.
+const CATS = [
+    { key: "vuxen", label: "Vuxen" },
+    { key: "barn", label: "Barn" },
+    { key: "medlem", label: "Medlem" },
+    { key: "student", label: "Student" },
+    { key: "pensionär", label: "Pensionär" },
+    { key: "fri-vuxen", label: "Fri vuxen" },
+    { key: "rabatt", label: "Rabatt" },
+    { key: "konferens", label: "Konferens" },
+    { key: "skola", label: "Skola" }
+];
+const VISIT_CAT_MAP = {
+    "vuxen": "vuxen", "pensionär": "pensionär", "student": "student", "rabatt": "rabatt",
+    "fri-vuxen": "fri-vuxen", "barn": "barn", "medlem": "medlem", "konferens": "konferens",
+    "skola-barn": "skola", "skola-vuxen": "skola"
+};
+
+const BASE_YEAR_COUNT = yearsList.length;
+const BASE_KAT_ROWS = katData.length;
+let holidayDocs = {};
+const autoCache = {};
+let firebaseAnswered = false;
+
+function num(v) { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 0; }
+function addDaysUTC(date, days) { const d = new Date(date); d.setUTCDate(d.getUTCDate() + days); return d; }
+
+// Fredag, lördag och söndag den helg som innehåller första advent
+// (första advent = första söndagen från och med 27 november)
+function holidayDates(year) {
+    const nov27 = new Date(Date.UTC(year, 10, 27));
+    const sunday = addDaysUTC(nov27, (7 - nov27.getUTCDay()) % 7);
+    return [-2, -1, 0].map(i => addDaysUTC(sunday, i).toISOString().slice(0, 10));
+}
+function hasDailyData(year) { return holidayDates(year)[0] >= DAILY_DATA_START; }
+
+// Skola, grupper och övrig data för de tre dagarna: [{kategori: antal}, …]
+function loadAutoCounts(year) {
+    if (!hasDailyData(year)) return Promise.resolve(holidayDates(year).map(() => ({})));
+    if (autoCache[year]) return autoCache[year];
+    const dates = holidayDates(year);
+    autoCache[year] = db.collection("visitStats")
+        .where("date", ">=", dates[0])
+        .where("date", "<=", dates[dates.length - 1])
+        .get()
+        .then(snap => {
+            const perDay = dates.map(() => ({}));
+            snap.docs.forEach(doc => {
+                const r = doc.data();
+                if (!VISIT_SOURCE_TYPES.includes(r.sourceType)) return;
+                if (!LUND_VENUES.has(String(r.venue || "kulturenilund").toLowerCase())) return;
+                const dayIdx = dates.indexOf(r.date);
+                if (dayIdx < 0) return;
+                Object.entries(r.metrics?.counts || {}).forEach(([cat, value]) => {
+                    const key = VISIT_CAT_MAP[cat];
+                    if (key) perDay[dayIdx][key] = (perDay[dayIdx][key] || 0) + num(value);
+                });
+            });
+            return perDay;
+        })
+        .catch(error => { delete autoCache[year]; throw error; });
+    return autoCache[year];
+}
+
+// Lägger de inmatade åren (inmatning + dagsregistrering) efter de fasta åren
+async function rebuildFromFirebase() {
+    const years = Object.keys(holidayDocs).map(Number)
+        .filter(y => y >= FIRST_ENTRY_YEAR && !yearsList.slice(0, BASE_YEAR_COUNT).includes(y))
+        .sort((a, b) => a - b);
+
+    const autos = {};
+    await Promise.all(years.map(async y => {
+        try { autos[y] = await loadAutoCounts(y); }
+        catch (error) { console.error(`Kunde inte hämta dagsregistreringen för ${y}:`, error); autos[y] = null; }
+    }));
+
+    yearsList.length = BASE_YEAR_COUNT;
+    dagData.forEach(r => { r.data.length = BASE_YEAR_COUNT; });
+    katData.length = BASE_KAT_ROWS;
+    katData.forEach(r => { r.data.length = BASE_YEAR_COUNT; });
+
+    const catTotals = {};   // år → {kategori: antal}
+    years.forEach(y => {
+        const days = Array.isArray(holidayDocs[y].days) ? holidayDocs[y].days : [];
+        const auto = autos[y] || [];
+        const dayCat = (i, key) => num(days[i]?.counts?.[key]) + num(auto[i]?.[key]);
+        yearsList.push(y);
+        dagData.forEach((row, i) => row.data.push(CATS.reduce((s, c) => s + dayCat(i, c.key), 0)));
+        catTotals[y] = Object.fromEntries(CATS.map(c => [c.key, dagData.reduce((s, _, i) => s + dayCat(i, c.key), 0)]));
+    });
+
+    // Konferens och Skola får egna rader bara om de förekommer
+    CATS.forEach(c => {
+        if (katData.some(r => r.label === c.label)) return;
+        if (years.some(y => catTotals[y][c.key] > 0)) katData.push({ label: c.label, data: new Array(BASE_YEAR_COUNT).fill(null), added: true });
+    });
+    years.forEach(y => {
+        katData.forEach(row => {
+            const cat = CATS.find(c => c.label === row.label);
+            row.data.push(cat ? catTotals[y][cat.key] : null);
+        });
+    });
+    if (currentMode === "kat" && katData.length !== BASE_KAT_ROWS) selectedRows = new Set([...Array(katData.length).keys()]);
+    firebaseAnswered = true;
+    updateTable();
+}
+
+function startHolidaySubscription() {
+    db.collection(HOLIDAY_COLLECTION).where("event", "==", HOLIDAY_EVENT).onSnapshot(snap => {
+        holidayDocs = {};
+        snap.docs.forEach(d => { const r = d.data(); if (Number.isInteger(r.year)) holidayDocs[r.year] = r; });
+        rebuildFromFirebase();
+    }, err => {
+        console.error("Kunde inte hämta julstökssiffror från Firestore:", err);
+        firebaseAnswered = true;
+        updateTable(); // visa åtminstone de fasta åren
+    });
+}
 
 let currentMode = "dag";
 let selectedRows = new Set();
@@ -472,6 +622,8 @@ function updateTable() {
                     tooltipText = "Fram till 2017 hölls Julstöket\nbara lördag–söndag.";
                 } else if (currentMode === "kat" && y < 2022) {
                     tooltipText = "Kategoridata saknas\nför åren före 2022.";
+                } else if (currentMode === "kat" && rowObj.added) {
+                    tooltipText = "Redovisas från 2026.";
                 }
 
                 if (tooltipText) {
@@ -569,7 +721,12 @@ document.getElementById("saveImage").onclick = async function() {
 };
 
 selectedRows = new Set([...Array(dagData.length).keys()]);
-updateTable();
+// Tabellen visas först när Firebase har svarat, så att den inte hoppar
+// från de fasta åren till de inmatade. Svarar Firebase inte inom
+// 4 sekunder visas de fasta åren ändå.
+document.getElementById("tableHeaderDisplay").textContent = "Hämtar statistik …";
+setTimeout(() => { if (!firebaseAnswered) updateTable(); }, 4000);
+startHolidaySubscription();
 </script>
 </body>
 </html>
