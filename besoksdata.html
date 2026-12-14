@@ -1769,6 +1769,8 @@ const MONTH_EVENT_SOURCES=[
     {key:'nationaldag',label:'Nationaldagen',page:'statistik-nationaldag.html',cancelled:[2020,2021]},
     {key:'midsommarafton',label:'Midsommarafton',page:'statistik-midsommarafton.html',cancelled:[2020,2021]},
     {key:'kulturnatten',label:'Kulturnatten',page:'statistik-kulturnatten.html',cancelled:[2020]},
+    // Konstkvällens datum varierar. Den visas alltid i oktober; datumet finns bara för år som matats in på reg-storadagar.html.
+    {key:'konstkvall',label:'Konstkvällen',page:'statistik-konstkvall.html',month:9},
     {key:'hostlov',label:'Höstlovet',page:'statistik-hostlov.html',days:9},
     {key:'julstok',label:'Julstöket',page:'statistik-julstok.html',days:3,cancelled:[2020]}
 ];
@@ -1798,7 +1800,7 @@ function monthEventDates(source,year){
     if(!start||!end)return [];
     const dates=[];for(let date=start;date<=end;date=monthEventAddDays(date,1))dates.push(date.toISOString().slice(0,10));return dates;
 }
-function monthRelevantEvents(year,month){return MONTH_EVENT_SOURCES.filter(source=>monthEventDates(source,year).some(date=>Number(date.slice(5,7))-1===month));}
+function monthRelevantEvents(year,month){return MONTH_EVENT_SOURCES.filter(source=>source.month!==undefined?source.month===month:monthEventDates(source,year).some(date=>Number(date.slice(5,7))-1===month));}
 function extractMonthEventArray(html,name){
     // Endast statiska dataliteraler läses. Statistiksidornas JavaScript körs aldrig här.
     const doc=new DOMParser().parseFromString(html,'text/html'),pattern=new RegExp('\\b(?:const|let)\\s+'+name+'\\s*=\\s*(\\[[\\s\\S]*?\\])\\s*;');
@@ -1859,7 +1861,7 @@ function loadMonthEventData(source){
     monthEventCache.set(source.key,pending);return pending;
 }
 function monthEventOutcome(source,year,month,data){
-    const dates=monthEventDates(source,year),monthDates=dates.filter(date=>Number(date.slice(5,7))-1===month);
+    const dates=source.month!==undefined?(data?.extra?.[year]?.dates||[]):monthEventDates(source,year),monthDates=dates.filter(date=>Number(date.slice(5,7))-1===month);
     const result={source,year,month,dates,monthDates,status:'missing',value:null,total:null,notes:[]};
     if(source.cancelled?.includes(year)){result.status='cancelled';return result;}
     if(!data)return result;
