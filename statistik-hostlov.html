@@ -1,7 +1,6 @@
 <!DOCTYPE html><html lang="sv"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Höstlov</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore-compat.js"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
 /* =========================================================   1. GLOBAL RESET OCH SIDGRUND   ========================================================= */
@@ -153,58 +152,6 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); font-weight: 700; letter-spac
 #screenBlocker p { font-size: 16px; color: #ccc; margin: 0; max-width: 400px; line-height: 1.5; }
 @media (max-width: 1024px) { #screenBlocker { display: flex; } body { overflow: hidden !important; } }
 
-/* =========================================================   19. INMATNING AV LOVSIFFROR   ========================================================= */
-.edit-btn { width: 100%; padding: 10px 15px; background: #fff; color: #2f2f2f; border: 1px solid #d6d6d6; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s, border-color 0.2s; }
-.edit-btn:hover { background: #f5f5f5; border-color: #999; }
-.edit-btn i { color: #f28c28; }
-.hl-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(2px); display: none; align-items: center; justify-content: center; z-index: 2000; padding: 20px; }
-.hl-overlay.open { display: flex; }
-.hl-modal { background: #fff; border-radius: 16px; padding: 28px 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); position: relative; max-height: 92vh; overflow: auto; color: #222; }
-.hl-modal h3 { margin: 0 0 6px 0; font-size: 24px; letter-spacing: -0.02em; }
-.hl-intro { color: #555; font-size: 14px; line-height: 1.5; margin: 0 0 18px 0; }
-.hl-close { position: absolute; top: 12px; right: 15px; background: none; border: none; font-size: 28px; cursor: pointer; color: #777; line-height: 1; transition: transform 0.2s ease, color 0.2s ease; }
-.hl-close:hover { transform: rotate(90deg); color: #222; }
-.hl-label { display: block; font-size: 13px; font-weight: 600; color: #666; margin: 14px 0 6px; }
-.hl-input { width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; font-family: inherit; }
-.hl-input:focus, .hl-grid input:focus, .hl-yearrow select:focus { outline: none; border-color: #f28c28; box-shadow: 0 0 0 3px rgba(242,140,40,0.15); }
-.hl-yearrow { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; font-size: 14px; }
-.hl-yearrow label { font-weight: 600; color: #666; }
-.hl-yearrow select { padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; font-family: inherit; background: #f5f5f5; }
-.hl-yearrow span { color: #777; }
-.hl-grid { border: 1px solid #c9c9c9; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.06); }
-.hl-grid table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 14px; }
-.hl-grid col.hl-col-day { width: 104px; }
-.hl-grid col.hl-col-auto { width: 96px; }
-.hl-grid col.hl-col-total { width: 88px; }
-.hl-grid th { background: #2f2f2f; color: #fff; font-size: 12px; font-weight: 600; padding: 10px 8px; white-space: nowrap; text-align: center; }
-.hl-grid th:first-child { border-top-left-radius: 10px; background: #f5f5f5; color: #000; text-align: left; }
-.hl-grid th:last-child { border-top-right-radius: 10px; text-align: right; padding-right: 12px; }
-.hl-grid td:last-child { padding-right: 12px; }
-.hl-grid td { padding: 5px 5px; border-bottom: 1px solid #eee; text-align: right; }
-.hl-grid td.hl-day { text-align: left; font-weight: 600; background: #f5f5f5; padding: 6px 12px 6px 10px; white-space: nowrap; }
-.hl-grid td.hl-day span { display: block; font-size: 11px; font-weight: 400; color: #777; }
-.hl-grid input { width: 100%; padding: 7px 8px; text-align: center; -moz-appearance: textfield; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; font-family: inherit; font-variant-numeric: tabular-nums; }
-.hl-grid input::placeholder { color: #bbb; }
-.hl-grid input::-webkit-outer-spin-button, .hl-grid input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.hl-grid tbody td:not(.hl-day):not(.hl-auto):not(.hl-total), .hl-grid tfoot td:not(.hl-day):not(:nth-last-child(-n+2)) { text-align: center; }
-.hl-grid th.hl-auto-head, .hl-grid th:last-child { text-align: right; padding-right: 12px; }
-.hl-grid td.hl-auto { padding-right: 12px; }
-.hl-grid input.invalid { border-color: #d9381e; box-shadow: 0 0 0 3px rgba(217,56,30,0.15); }
-.hl-grid td.hl-auto { background: #fff8ef; color: #b96412; font-weight: 600; font-variant-numeric: tabular-nums; padding-right: 10px; }
-.hl-grid th.hl-auto-head { background: #f28c28; cursor: help; }
-.hl-grid .hl-total { font-weight: 700; font-variant-numeric: tabular-nums; padding-right: 10px; min-width: 62px; }
-.hl-grid tfoot td { background: #2f2f2f; color: #fff; border-bottom: none; padding-top: 9px; padding-bottom: 9px; }
-.hl-grid tfoot td.hl-day { background: #2f2f2f; color: #fff; border-bottom-left-radius: 10px; }
-.hl-grid tfoot td:last-child { border-bottom-right-radius: 10px; background: #f28c28; }
-.hl-footer { display: flex; align-items: center; gap: 10px; margin-top: 22px; }
-.hl-status { margin-right: auto; font-size: 13px; color: #666; }
-.hl-status.error { color: #d9381e; }
-.hl-status.ok { color: #1b8a36; font-weight: 600; }
-.hl-btn-primary { background: #2f2f2f; color: #fff; border: 0; border-radius: 8px; padding: 10px 20px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
-.hl-btn-primary:hover { background: #000; }
-.hl-btn-primary:disabled { opacity: 0.6; cursor: default; }
-.hl-btn { background: #fff; color: #2f2f2f; border: 1px solid #ccc; border-radius: 8px; padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
-.hl-btn:hover { background: #f5f5f5; border-color: #999; }
 </style>
 </head>
 <body>
@@ -243,7 +190,6 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); font-weight: 700; letter-spac
     <span class="toggle-track"></span>
     <span>Äldre data</span>
   </label>
-  <button class="edit-btn" id="openEntry"><i class="fa-solid fa-lock" id="openEntryIcon"></i>Lägg in höstlov</button>
   <button class="save-btn" id="saveImage">Spara tabell JPG</button>
 </div>
 
@@ -258,52 +204,6 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); font-weight: 700; letter-spac
           <tbody></tbody>
         </table>
       </div>
-    </div>
-  </div>
-</div>
-
-<!-- INLOGGNING -->
-<div class="hl-overlay" id="loginOverlay">
-  <form class="hl-modal" id="loginForm" style="width: 400px;" autocomplete="on">
-    <button type="button" class="hl-close" data-close aria-label="Stäng">&times;</button>
-    <h3>Logga in</h3>
-    <p class="hl-intro">Logga in med ett konto som har behörighet att lägga in lovstatistik.</p>
-    <label class="hl-label" for="loginEmail">E-postadress</label>
-    <input class="hl-input" type="email" id="loginEmail" autocomplete="username" required>
-    <label class="hl-label" for="loginPassword">Lösenord</label>
-    <input class="hl-input" type="password" id="loginPassword" autocomplete="current-password" required>
-    <div class="hl-footer">
-      <span class="hl-status error" id="loginStatus" aria-live="polite"></span>
-      <button type="button" class="hl-btn" data-close>Avbryt</button>
-      <button type="submit" class="hl-btn-primary" id="loginButton">Logga in</button>
-    </div>
-  </form>
-</div>
-
-<!-- INMATNING AV LOVSIFFROR -->
-<div class="hl-overlay" id="entryOverlay">
-  <div class="hl-modal" role="dialog" aria-modal="true" aria-labelledby="entryTitle" style="width: min(1000px, 96vw);">
-    <button type="button" class="hl-close" data-close aria-label="Stäng">&times;</button>
-    <h3 id="entryTitle">Lägg in höstlovets resultat</h3>
-    <p class="hl-intro">Fyll i antal besök per dag och kategori enligt receptionens sammanställning. Tomma fält räknas som 0. Skola, grupper och övrig data hämtas automatiskt från dagsregistreringen och ska inte matas in här.</p>
-    <div class="hl-yearrow">
-      <label for="entryYear">År</label>
-      <select id="entryYear"></select>
-      <span id="entryDates"></span>
-    </div>
-    <div class="hl-grid">
-      <table>
-        <colgroup id="entryCols"></colgroup>
-        <thead id="entryHead"></thead>
-        <tbody id="entryBody"></tbody>
-        <tfoot id="entryFoot"></tfoot>
-      </table>
-    </div>
-    <div class="hl-footer">
-      <span class="hl-status" id="entryStatus" aria-live="polite"></span>
-      <button type="button" class="hl-btn" id="logoutButton">Logga ut</button>
-      <button type="button" class="hl-btn" data-close>Avbryt</button>
-      <button type="button" class="hl-btn-primary" id="entrySave">Spara</button>
     </div>
   </div>
 </div>
@@ -341,10 +241,10 @@ const katData = [
    besoksdata.html läser dem direkt ur den här filens källkod.
 
    Från 2026 räknas varje lovdag ihop av två källor:
-   1. Inmatade siffror (receptionens sammanställning, medlemssnitt)
-      som sparas i holidayStats, ett dokument per år ("hostlov-2026").
+   1. Siffror som matas in på registreringssidan för lov och stora dagar
+      och sparas i holidayStats, ett dokument per år ("hostlov-2026").
    2. Dagsregistreringen i visitStats: skola, grupper och övrig data.
-   Sidan skriver aldrig till visitStats och holidayStats läses inte
+   Sidan läser bara, den skriver ingenting. holidayStats läses inte
    av någon annan statistik, så inget räknas dubbelt.
    ========================================================= */
 const firebaseConfig = {
@@ -357,7 +257,6 @@ const firebaseConfig = {
 };
 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
-const auth = firebase.auth();
 
 const HOLIDAY_COLLECTION = "holidayStats";
 const HOLIDAY_EVENT = "hostlov";
@@ -378,8 +277,10 @@ const CATS = [
     { key: "konferens", label: "Konferens" },
     { key: "skola", label: "Skola" }
 ];
-// Kategorier som matas in för hand. Skola och konferens kommer bara från dagsregistreringen.
-const INPUT_CATS = CATS.filter(c => !["konferens", "skola"].includes(c.key));
+// Dagsregistreringen (visitStats) finns från detta datum. För lov dessförinnan
+// finns alla kategorier, även skola och konferens, i holidayStats.
+const DAILY_DATA_START = "2026-09-01";
+function hasDailyData(year) { return holidayDates(year)[0] >= DAILY_DATA_START; }
 // visitStats-kategori → kategori i tabellen
 const VISIT_CAT_MAP = {
     "vuxen": "vuxen", "pensionär": "pensionär", "student": "student", "rabatt": "rabatt",
@@ -411,6 +312,7 @@ function shortDate(iso) {
 
 // Hämtar skola, grupper och övrig data för lovets nio dagar: [{kategori: antal}, …]
 function loadAutoCounts(year, force = false) {
+    if (!hasDailyData(year)) return Promise.resolve(holidayDates(year).map(() => ({})));
     if (autoCache[year] && !force) return autoCache[year];
     const dates = holidayDates(year);
     autoCache[year] = db.collection("visitStats")
@@ -476,248 +378,6 @@ function startHolidaySubscription() {
         updateTable(); // visa åtminstone de fasta åren
     });
 }
-
-/* ---------- Inloggning och behörighet ---------- */
-let openEntryAfterLogin = false;
-let hasHolidayAccess = false;
-
-function openOverlay(id) { document.getElementById(id).classList.add("open"); }
-function closeOverlay(id) { document.getElementById(id).classList.remove("open"); }
-
-function friendlyAuthError(error) {
-    const code = error?.code || "";
-    if (["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-email"].includes(code)) return "Fel e-postadress eller lösenord.";
-    if (code === "auth/too-many-requests") return "För många inloggningsförsök. Försök igen senare.";
-    if (code === "auth/network-request-failed") return "Nätverksfel. Kontrollera anslutningen och försök igen.";
-    return "Inloggningen misslyckades.";
-}
-
-// Behörighet: dokumentet holidayAccess/{uid} med active: true (samma mönster som övriga behörigheter)
-async function checkHolidayAccess(user) {
-    try {
-        const doc = await db.collection("holidayAccess").doc(user.uid).get();
-        return doc.exists && doc.data().active === true;
-    } catch (error) {
-        console.error("Kunde inte kontrollera behörigheten:", error);
-        return false;
-    }
-}
-
-document.getElementById("openEntry").onclick = () => {
-    if (auth.currentUser && hasHolidayAccess) { openEntryModal(); return; }
-    openEntryAfterLogin = true;
-    document.getElementById("loginStatus").textContent = "";
-    openOverlay("loginOverlay");
-    setTimeout(() => document.getElementById("loginEmail").focus(), 0);
-};
-
-document.getElementById("loginForm").onsubmit = async e => {
-    e.preventDefault();
-    const button = document.getElementById("loginButton");
-    const status = document.getElementById("loginStatus");
-    status.textContent = "";
-    button.disabled = true; button.textContent = "Loggar in…";
-    try {
-        await auth.signInWithEmailAndPassword(document.getElementById("loginEmail").value.trim(), document.getElementById("loginPassword").value);
-    } catch (error) {
-        console.error("Inloggningen misslyckades:", error);
-        status.textContent = friendlyAuthError(error);
-    } finally {
-        button.disabled = false; button.textContent = "Logga in";
-    }
-};
-
-auth.onAuthStateChanged(async user => {
-    hasHolidayAccess = user ? await checkHolidayAccess(user) : false;
-    document.getElementById("openEntryIcon").className = hasHolidayAccess ? "fa-solid fa-pen-to-square" : "fa-solid fa-lock";
-
-    if (user && !hasHolidayAccess) {
-        // Inloggad men utan behörighet: logga ut igen och förklara varför
-        const shouldExplain = openEntryAfterLogin;
-        openEntryAfterLogin = false;
-        closeOverlay("entryOverlay");
-        await auth.signOut();
-        if (shouldExplain) {
-            document.getElementById("loginPassword").value = "";
-            document.getElementById("loginStatus").textContent = "Kontot har inte behörighet att lägga in höstlovssiffror.";
-        }
-        return;
-    }
-
-    if (user) {
-        document.getElementById("loginPassword").value = "";
-        closeOverlay("loginOverlay");
-        if (openEntryAfterLogin) { openEntryAfterLogin = false; openEntryModal(); }
-    } else {
-        closeOverlay("entryOverlay");
-    }
-});
-
-document.getElementById("logoutButton").onclick = () => auth.signOut();
-
-/* ---------- Inmatningsmodal ---------- */
-let entryAuto = null; // dagsregistreringen för året som visas i modalen
-
-function entryYears() {
-    const today = localDateString();
-    const years = [];
-    for (let y = new Date().getFullYear(); y >= FIRST_ENTRY_YEAR; y--) {
-        if (holidayDates(y)[0] <= today) years.push(y);
-    }
-    return years;
-}
-
-function openEntryModal() {
-    const select = document.getElementById("entryYear");
-    const years = entryYears();
-    const hasYears = years.length > 0;
-    document.querySelector(".hl-yearrow").style.display = hasYears ? "" : "none";
-    document.querySelector(".hl-grid").style.display = hasYears ? "" : "none";
-    document.getElementById("entrySave").style.display = hasYears ? "" : "none";
-    if (!hasYears) {
-        // Inget lov att lägga in ännu: visa när det första går att lägga in
-        const firstDate = holidayDates(FIRST_ENTRY_YEAR)[0];
-        const status = document.getElementById("entryStatus");
-        status.className = "hl-status";
-        status.textContent = `Siffror kan läggas in från och med lovets första dag, ${new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(firstDate + "T12:00:00Z"))}.`;
-        openOverlay("entryOverlay");
-        return;
-    }
-    select.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join("");
-    select.onchange = () => renderEntryGrid(Number(select.value));
-    renderEntryGrid(years[0]);
-    openOverlay("entryOverlay");
-}
-
-function autoDayTotal(i) {
-    if (!entryAuto) return 0;
-    return Object.values(entryAuto[i] || {}).reduce((s, v) => s + num(v), 0);
-}
-
-async function renderEntryGrid(year) {
-    const dates = holidayDates(year);
-    const saved = holidayDocs[year];
-    entryAuto = null;
-    document.getElementById("entryDates").textContent = `${shortDate(dates[0])} – ${shortDate(dates[8])} ${year}`;
-
-    document.getElementById("entryCols").innerHTML =
-        `<col class="hl-col-day">${INPUT_CATS.map(() => "<col>").join("")}<col class="hl-col-auto"><col class="hl-col-total">`;
-    document.getElementById("entryHead").innerHTML =
-        `<tr><th class="hl-day">Dag</th>${INPUT_CATS.map(c => `<th>${c.label}</th>`).join("")}` +
-        `<th class="hl-auto-head" title="Skola, grupper och övrig data från dagsregistreringen. Läggs till automatiskt.">Övrig data</th><th>Totalt</th></tr>`;
-
-    document.getElementById("entryBody").innerHTML = dates.map((date, i) => {
-        const counts = saved?.days?.[i]?.counts || {};
-        const cells = INPUT_CATS.map(c => {
-            const v = counts[c.key];
-            return `<td><input type="number" min="0" step="1" inputmode="numeric" placeholder="0"
-                data-day="${i}" data-cat="${c.key}" value="${v ? v : ""}" aria-label="${dagData[i].label} ${c.label}"></td>`;
-        }).join("");
-        return `<tr><td class="hl-day">${dagData[i].label}<span>${shortDate(date)}</span></td>${cells}` +
-               `<td class="hl-auto" data-auto-day="${i}">…</td><td class="hl-total" data-row-total="${i}">0</td></tr>`;
-    }).join("");
-
-    document.getElementById("entryFoot").innerHTML =
-        `<tr><td class="hl-day">Totalt</td>${INPUT_CATS.map(c => `<td class="hl-total" data-col-total="${c.key}">0</td>`).join("")}` +
-        `<td class="hl-total" id="entryAutoTotal">…</td><td class="hl-total" id="entryGrandTotal">0</td></tr>`;
-
-    document.querySelectorAll("#entryBody input").forEach(input => {
-        input.oninput = () => { input.classList.remove("invalid"); updateEntryTotals(); };
-    });
-
-    const status = document.getElementById("entryStatus");
-    status.className = "hl-status";
-    status.textContent = saved ? `Det finns sparade siffror för ${year}. Om du sparar skrivs de över.` : "";
-    updateEntryTotals();
-
-    try {
-        const auto = await loadAutoCounts(year, true);
-        if (Number(document.getElementById("entryYear").value) !== year) return; // användaren har bytt år
-        entryAuto = auto;
-    } catch (error) {
-        console.error("Kunde inte hämta dagsregistreringen:", error);
-        status.className = "hl-status error";
-        status.textContent = "Dagsregistreringen (skola, grupper, övrig data) kunde inte hämtas.";
-    }
-    updateEntryTotals();
-}
-
-function updateEntryTotals() {
-    const inputs = [...document.querySelectorAll("#entryBody input")];
-    let grand = 0, autoGrand = 0;
-    for (let i = 0; i < 9; i++) {
-        const manual = inputs.filter(x => x.dataset.day == i).reduce((s, x) => s + num(x.value), 0);
-        const auto = autoDayTotal(i);
-        document.querySelector(`[data-auto-day="${i}"]`).textContent = entryAuto ? formatSwedishNumber(auto) : "…";
-        document.querySelector(`[data-row-total="${i}"]`).textContent = formatSwedishNumber(manual + auto);
-        grand += manual + auto;
-        autoGrand += auto;
-    }
-    INPUT_CATS.forEach(c => {
-        const sum = inputs.filter(x => x.dataset.cat === c.key).reduce((s, x) => s + num(x.value), 0);
-        document.querySelector(`[data-col-total="${c.key}"]`).textContent = formatSwedishNumber(sum);
-    });
-    document.getElementById("entryAutoTotal").textContent = entryAuto ? formatSwedishNumber(autoGrand) : "…";
-    document.getElementById("entryGrandTotal").textContent = formatSwedishNumber(grand);
-}
-
-document.getElementById("entrySave").onclick = async () => {
-    const status = document.getElementById("entryStatus");
-    const button = document.getElementById("entrySave");
-    if (!auth.currentUser || !hasHolidayAccess) { closeOverlay("entryOverlay"); document.getElementById("openEntry").click(); return; }
-
-    const year = Number(document.getElementById("entryYear").value);
-    const dates = holidayDates(year);
-    const inputs = [...document.querySelectorAll("#entryBody input")];
-
-    let invalid = false;
-    inputs.forEach(x => {
-        const raw = x.value.trim();
-        const ok = raw === "" || (Number.isInteger(Number(raw)) && Number(raw) >= 0);
-        x.classList.toggle("invalid", !ok);
-        if (!ok) invalid = true;
-    });
-    if (invalid) { status.className = "hl-status error"; status.textContent = "Ange antal med heltal, 0 eller större."; return; }
-
-    // Endast de inmatade siffrorna sparas. Dagsregistreringen läses alltid direkt från visitStats.
-    const days = dates.map((date, i) => ({
-        date,
-        counts: Object.fromEntries(INPUT_CATS.map(c => [c.key, num(inputs.find(x => x.dataset.day == i && x.dataset.cat === c.key).value)]))
-    }));
-    const total = days.reduce((s, d) => s + Object.values(d.counts).reduce((a, b) => a + b, 0), 0);
-    if (total === 0) { status.className = "hl-status error"; status.textContent = "Ange minst ett besök."; return; }
-
-    button.disabled = true; button.textContent = "Sparar…";
-    try {
-        await db.collection(HOLIDAY_COLLECTION).doc(`${HOLIDAY_EVENT}-${year}`).set({
-            event: HOLIDAY_EVENT,
-            year,
-            dates,
-            days,
-            total,
-            metadata: { updatedTs: new Date().toISOString(), schemaVersion: 1 }
-        });
-        delete autoCache[year]; // hämta färsk dagsregistrering när tabellen ritas om
-        status.className = "hl-status ok";
-        status.textContent = "Sparat.";
-        setTimeout(() => closeOverlay("entryOverlay"), 700);
-    } catch (error) {
-        console.error("Kunde inte spara höstlovssiffrorna:", error);
-        status.className = "hl-status error";
-        status.textContent = "Kunde inte spara. Kontrollera nätverk eller behörighet i Firebase.";
-    } finally {
-        button.disabled = false; button.textContent = "Spara";
-    }
-};
-
-// Stäng-knappar, klick utanför och Esc
-document.querySelectorAll(".hl-overlay").forEach(overlay => {
-    overlay.addEventListener("click", e => { if (e.target === overlay) overlay.classList.remove("open"); });
-    overlay.querySelectorAll("[data-close]").forEach(b => b.onclick = () => overlay.classList.remove("open"));
-});
-document.addEventListener("keydown", e => {
-    if (e.key === "Escape") document.querySelectorAll(".hl-overlay.open").forEach(o => o.classList.remove("open"));
-});
 
 let currentMode = "dag";
 let selectedRows = new Set();
