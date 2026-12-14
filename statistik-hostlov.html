@@ -470,7 +470,10 @@ function startHolidaySubscription() {
         holidayDocs = {};
         snap.docs.forEach(d => { const r = d.data(); if (Number.isInteger(r.year)) holidayDocs[r.year] = r; });
         rebuildFromFirebase();
-    }, err => console.error("Kunde inte hämta höstlovssiffror från Firestore:", err));
+    }, err => {
+        console.error("Kunde inte hämta höstlovssiffror från Firestore:", err);
+        updateTable(); // visa åtminstone de fasta åren
+    });
 }
 
 /* ---------- Inloggning och behörighet ---------- */
@@ -933,7 +936,11 @@ document.getElementById("saveImage").onclick = async function() {
 };
 
 selectedRows = new Set([...Array(dagData.length).keys()]);
-updateTable();
+// Tabellen visas först när Firebase har svarat, så att den inte hoppar
+// från de fasta åren till de inmatade. Svarar Firebase inte inom
+// 4 sekunder visas de fasta åren ändå.
+document.getElementById("tableHeaderDisplay").textContent = "Hämtar statistik …";
+const initialRenderFallback = setTimeout(() => { if (!yearsList.length || !document.querySelector("#statsTable tbody tr")) updateTable(); }, 4000);
 startHolidaySubscription();
 </script>
 </body></html>
