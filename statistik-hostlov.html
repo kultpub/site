@@ -153,7 +153,7 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); font-weight: 700; letter-spac
 #screenBlocker p { font-size: 16px; color: #ccc; margin: 0; max-width: 400px; line-height: 1.5; }
 @media (max-width: 1024px) { #screenBlocker { display: flex; } body { overflow: hidden !important; } }
 
-/* =========================================================   19. INMATNING AV HÖSTLOVSSIFFROR   ========================================================= */
+/* =========================================================   19. INMATNING AV LOVSIFFROR   ========================================================= */
 .edit-btn { width: 100%; padding: 10px 15px; background: #fff; color: #2f2f2f; border: 1px solid #d6d6d6; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s, border-color 0.2s; }
 .edit-btn:hover { background: #f5f5f5; border-color: #999; }
 .edit-btn i { color: #f28c28; }
@@ -280,7 +280,7 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); font-weight: 700; letter-spac
   </form>
 </div>
 
-<!-- INMATNING AV HÖSTLOVSSIFFROR -->
+<!-- INMATNING AV LOVSIFFROR -->
 <div class="hl-overlay" id="entryOverlay">
   <div class="hl-modal" role="dialog" aria-modal="true" aria-labelledby="entryTitle" style="width: min(1000px, 96vw);">
     <button type="button" class="hl-close" data-close aria-label="Stäng">&times;</button>
@@ -362,6 +362,7 @@ const auth = firebase.auth();
 const HOLIDAY_COLLECTION = "holidayStats";
 const HOLIDAY_EVENT = "hostlov";
 const FIRST_ENTRY_YEAR = 2026;
+const HOLIDAY_WEEK = 44;          // lovveckan (måndag–söndag); lovet börjar lördagen före
 const VISIT_SOURCE_TYPES = ["school", "group", "other"];
 const LUND_VENUES = new Set(["kulturenilund", "kulturen", "lund", "ovrigt"]);
 
@@ -393,11 +394,11 @@ const autoCache = {};       // år → Promise med dagsregistrering per dag och 
 function num(v) { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 0; }
 function addDaysUTC(date, days) { const d = new Date(date); d.setUTCDate(d.getUTCDate() + days); return d; }
 
-// Lördag före vecka 44 till och med söndag vecka 44 = de nio raderna i dagData
-function hostlovDates(year) {
+// Lördag före lovveckan till och med söndag i lovveckan = de nio raderna i dagData
+function holidayDates(year) {
     const jan4 = new Date(Date.UTC(year, 0, 4));
-    const monday44 = addDaysUTC(jan4, 43 * 7 - ((jan4.getUTCDay() + 6) % 7));
-    return Array.from({ length: 9 }, (_, i) => addDaysUTC(monday44, i - 2).toISOString().slice(0, 10));
+    const monday = addDaysUTC(jan4, (HOLIDAY_WEEK - 1) * 7 - ((jan4.getUTCDay() + 6) % 7));
+    return Array.from({ length: 9 }, (_, i) => addDaysUTC(monday, i - 2).toISOString().slice(0, 10));
 }
 
 function localDateString(d = new Date()) {
@@ -411,7 +412,7 @@ function shortDate(iso) {
 // Hämtar skola, grupper och övrig data för lovets nio dagar: [{kategori: antal}, …]
 function loadAutoCounts(year, force = false) {
     if (autoCache[year] && !force) return autoCache[year];
-    const dates = hostlovDates(year);
+    const dates = holidayDates(year);
     autoCache[year] = db.collection("visitStats")
         .where("date", ">=", dates[0])
         .where("date", "<=", dates[8])
@@ -561,7 +562,7 @@ function entryYears() {
     const today = localDateString();
     const years = [];
     for (let y = new Date().getFullYear(); y >= FIRST_ENTRY_YEAR; y--) {
-        if (hostlovDates(y)[0] <= today) years.push(y);
+        if (holidayDates(y)[0] <= today) years.push(y);
     }
     return years;
 }
@@ -569,6 +570,19 @@ function entryYears() {
 function openEntryModal() {
     const select = document.getElementById("entryYear");
     const years = entryYears();
+    const hasYears = years.length > 0;
+    document.querySelector(".hl-yearrow").style.display = hasYears ? "" : "none";
+    document.querySelector(".hl-grid").style.display = hasYears ? "" : "none";
+    document.getElementById("entrySave").style.display = hasYears ? "" : "none";
+    if (!hasYears) {
+        // Inget lov att lägga in ännu: visa när det första går att lägga in
+        const firstDate = holidayDates(FIRST_ENTRY_YEAR)[0];
+        const status = document.getElementById("entryStatus");
+        status.className = "hl-status";
+        status.textContent = `Siffror kan läggas in från och med lovets första dag, ${new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(firstDate + "T12:00:00Z"))}.`;
+        openOverlay("entryOverlay");
+        return;
+    }
     select.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join("");
     select.onchange = () => renderEntryGrid(Number(select.value));
     renderEntryGrid(years[0]);
@@ -581,7 +595,7 @@ function autoDayTotal(i) {
 }
 
 async function renderEntryGrid(year) {
-    const dates = hostlovDates(year);
+    const dates = holidayDates(year);
     const saved = holidayDocs[year];
     entryAuto = null;
     document.getElementById("entryDates").textContent = `${shortDate(dates[0])} – ${shortDate(dates[8])} ${year}`;
@@ -653,7 +667,7 @@ document.getElementById("entrySave").onclick = async () => {
     if (!auth.currentUser || !hasHolidayAccess) { closeOverlay("entryOverlay"); document.getElementById("openEntry").click(); return; }
 
     const year = Number(document.getElementById("entryYear").value);
-    const dates = hostlovDates(year);
+    const dates = holidayDates(year);
     const inputs = [...document.querySelectorAll("#entryBody input")];
 
     let invalid = false;
