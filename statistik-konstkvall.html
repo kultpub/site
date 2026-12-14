@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Konstkvällen</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore-compat.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
 /* =========================================================
@@ -258,6 +260,105 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); font-weight: 700; letter-spac
 const yearsList = [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
 const katData = [ { label: "Besök", data: [null, null, 270, 392, 384, 251, 381, 214, 218, 451, 114, 171, 235, 316, 207, 329] } ];
 
+/* =========================================================
+   FIREBASE: KONSTKVÄLLEN 2026 OCH FRAMÅT
+   Siffrorna ovan (2010–2025) är fasta och ska stå kvar som de är:
+   besoksdata.html läser dem direkt ur den här filens källkod.
+
+   Från 2026 räknas kvällen ihop av två källor:
+   1. Siffror som matas in på reg-storadagar.html och sparas i
+      holidayStats, ett dokument per år ("konstkvall-2026").
+      Där finns också datumet, som väljs vid inmatningen.
+   2. Dagsregistreringen i visitStats: skola, grupper och övrig data.
+   Sidan läser bara, den skriver ingenting. holidayStats läses inte
+   av någon annan statistik, så inget räknas dubbelt.
+   ========================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyBxGc4jxkayGoOWDjeVwJqCJJm-536FUkI",
+  authDomain: "kulturen-dagsdata.firebaseapp.com",
+  projectId: "kulturen-dagsdata",
+  storageBucket: "kulturen-dagsdata.firebasestorage.app",
+  messagingSenderId: "306416395027",
+  appId: "1:306416395027:web:0211f420e2ec773d8970e6"
+};
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+const HOLIDAY_COLLECTION = "holidayStats";
+const HOLIDAY_EVENT = "konstkvall";
+const FIRST_ENTRY_YEAR = 2026;
+const DAILY_DATA_START = "2026-09-01";
+const VISIT_SOURCE_TYPES = ["school", "group", "other"];
+const LUND_VENUES = new Set(["kulturenilund", "kulturen", "lund", "ovrigt"]);
+const VISIT_CATEGORIES = new Set(["vuxen", "pensionär", "student", "rabatt", "fri-vuxen", "barn", "medlem", "konferens", "skola-barn", "skola-vuxen"]);
+
+const BASE_YEAR_COUNT = yearsList.length;
+const eventDates = {};      // år → datum för kvällen (bara Firebase-år)
+let firebaseAnswered = false;
+
+function num(v) { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 0; }
+function longDate(iso) {
+    return new Intl.DateTimeFormat("sv-SE", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(iso + "T12:00:00Z"));
+}
+
+// Skola, grupper och övrig data på kvällens datum
+async function loadAutoTotal(date) {
+    if (date < DAILY_DATA_START) return 0;
+    const snap = await db.collection("visitStats").where("date", "==", date).get();
+    let sum = 0;
+    snap.docs.forEach(doc => {
+        const r = doc.data();
+        if (!VISIT_SOURCE_TYPES.includes(r.sourceType)) return;
+        if (!LUND_VENUES.has(String(r.venue || "kulturenilund").toLowerCase())) return;
+        Object.entries(r.metrics?.counts || {}).forEach(([cat, value]) => { if (VISIT_CATEGORIES.has(cat)) sum += num(value); });
+    });
+    return sum;
+}
+
+async function rebuildFromFirebase(docs) {
+    const years = Object.keys(docs).map(Number)
+        .filter(y => y >= FIRST_ENTRY_YEAR && !yearsList.slice(0, BASE_YEAR_COUNT).includes(y))
+        .sort((a, b) => a - b);
+
+    const totals = {};
+    await Promise.all(years.map(async y => {
+        const d = docs[y];
+        const days = Array.isArray(d.days) ? d.days : [];
+        const date = (Array.isArray(d.dates) && d.dates[0]) || days[0]?.date;
+        const manual = days.reduce((s, day) => s + Object.values(day?.counts || {}).reduce((t, v) => t + num(v), 0), 0);
+        let auto = 0;
+        if (date) {
+            try { auto = await loadAutoTotal(date); }
+            catch (error) { console.error(`Kunde inte hämta dagsregistreringen för ${y}:`, error); }
+        }
+        totals[y] = { total: manual + auto, date };
+    }));
+
+    yearsList.length = BASE_YEAR_COUNT;
+    katData.forEach(r => { r.data.length = BASE_YEAR_COUNT; });
+    Object.keys(eventDates).forEach(k => delete eventDates[k]);
+    years.forEach(y => {
+        yearsList.push(y);
+        katData[0].data.push(totals[y].total);
+        if (totals[y].date) eventDates[y] = totals[y].date;
+    });
+    firebaseAnswered = true;
+    updateTable();
+}
+
+function startHolidaySubscription() {
+    db.collection(HOLIDAY_COLLECTION).where("event", "==", HOLIDAY_EVENT).onSnapshot(snap => {
+        const docs = {};
+        snap.docs.forEach(d => { const r = d.data(); if (Number.isInteger(r.year)) docs[r.year] = r; });
+        rebuildFromFirebase(docs);
+    }, err => {
+        console.error("Kunde inte hämta Konstkvällens siffror från Firestore:", err);
+        firebaseAnswered = true;
+        updateTable(); // visa åtminstone de fasta åren
+    });
+}
+
+
 function formatSwedishNumber(v) {
     if (v === null || v === undefined) return 'n/a<i class="fa-solid fa-circle-info na-info-icon"></i>';
     return new Intl.NumberFormat("sv-SE").format(v);
@@ -301,7 +402,7 @@ function updateTable() {
 
     let headerHtml = `<tr>
         <th style="background:#f5f5f5 !important; color:#000 !important; font-weight:700; text-align:left;">&nbsp;</th>`;
-    yearsInScope.forEach(y => { headerHtml += `<th>${y}</th>`; });
+    yearsInScope.forEach(y => { headerHtml += eventDates[y] ? `<th title="${longDate(eventDates[y])}">${y}</th>` : `<th>${y}</th>`; });
     headerHtml += `</tr>`;
 
     thead.innerHTML = headerHtml;
@@ -359,7 +460,11 @@ document.getElementById("saveImage").onclick = async function() {
     });
 };
 
-updateTable();
+// Tabellen visas först när Firebase har svarat. Svarar Firebase inte
+// inom 4 sekunder visas de fasta åren ändå.
+document.getElementById("tableHeaderDisplay").textContent = "Hämtar statistik …";
+setTimeout(() => { if (!firebaseAnswered) updateTable(); }, 4000);
+startHolidaySubscription();
 </script>
 </body>
 </html>
