@@ -48,6 +48,24 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); font-weight: 700; letter-spac
 .view-selector { display: flex; gap: 4px; margin: 20px 0 25px 0; background: #f0f0f0; padding: 4px; border-radius: 10px; width: 100%; }
 .view-btn { flex: 1; padding: 8px 12px; border: none; border-radius: 7px; background: transparent; font-size: 13px; font-weight: 600; color: #666; cursor: pointer; transition: all 0.2s; }
 .view-btn.active { background: #2f2f2f; color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+.view-selector { display: grid; grid-template-columns: repeat(3, 1fr); }
+.view-selector .view-btn { padding: 8px 4px; white-space: nowrap; }
+.year-picker { display: none; margin-top: -6px; }
+.year-picker.visible { display: block; }
+.year-picker-label { font-size: 12px; font-weight: 700; color: #888; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 8px 2px; }
+.year-picker-btns { display: flex; flex-direction: column; gap: 2px; background: #f0f0f0; padding: 4px; border-radius: 10px; }
+.year-picker-btns button { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 12px; border: none; border-radius: 7px; background: transparent; font-size: 14px; font-weight: 600; color: #444; cursor: pointer; font-family: inherit; transition: background .15s, color .15s; }
+.year-picker-btns button:hover { background: #e4e4e4; }
+.year-picker-btns button .yp-total { font-size: 12px; font-weight: 500; color: #888; font-variant-numeric: tabular-nums; }
+.year-picker-btns button.active { background: #2f2f2f; color: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+.year-picker-btns button.active .yp-total { color: #f2b56b; }
+#statsTable th .th-date { display: block; font-size: 11px; font-weight: 500; opacity: .75; margin-top: 2px; }
+.dagkat-mode .highlight-controls .toggle { display: none; }
+#tableView.dagkat-table { max-width: 600px !important; }
+/* Rubriken bryts inte medan bredden ändras, så att tabellen inte hoppar */
+#tableView.resizing #tableHeaderDisplay { white-space: nowrap; }
+.dagkat-table #statsTable { min-width: 0; }
+.dagkat-table #statsTable th:first-child, .dagkat-table #statsTable td:first-child { width: 120px; }
 
 /* =========================================================
    5. HÖGERPANEL
@@ -238,8 +256,13 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 44px); font-weight: 700; letter-spac
   <h1>Julstöket</h1>
   <!-- Vyväljare -->
   <div class="view-selector">
-    <button class="view-btn active" id="btnDag" onclick="switchTable('dag', this)">Dagligt utfall</button>
-    <button class="view-btn" id="btnKat" onclick="switchTable('kat', this)">Kategorier</button>
+    <button class="view-btn active" id="btnDag" onclick="switchTable('dag', this)">Per dag</button>
+    <button class="view-btn" id="btnKat" onclick="switchTable('kat', this)">Kategori</button>
+    <button class="view-btn" id="btnDagKat" onclick="switchTable('dagkat', this)">Kombo</button>
+  </div>
+  <div class="year-picker" id="yearPicker">
+    <div class="year-picker-label">År</div>
+    <div class="year-picker-btns" id="yearPickerBtns"></div>
   </div>
 </div>
 
@@ -419,6 +442,7 @@ async function rebuildFromFirebase() {
     katData.forEach(r => { r.data.length = BASE_YEAR_COUNT; });
 
     const catTotals = {};   // år → {kategori: antal}
+    Object.keys(dagKatData).forEach(y => { if (dagKatData[y].fromFirebase) delete dagKatData[y]; });
     years.forEach(y => {
         const days = Array.isArray(holidayDocs[y].days) ? holidayDocs[y].days : [];
         const auto = autos[y] || [];
@@ -426,6 +450,11 @@ async function rebuildFromFirebase() {
         yearsList.push(y);
         dagData.forEach((row, i) => row.data.push(CATS.reduce((s, c) => s + dayCat(i, c.key), 0)));
         catTotals[y] = Object.fromEntries(CATS.map(c => [c.key, dagData.reduce((s, _, i) => s + dayCat(i, c.key), 0)]));
+        dagKatData[y] = {
+            dates: holidayDates(y),
+            rows: Object.fromEntries(CATS.map(c => [c.label, [0, 1, 2].map(i => dayCat(i, c.key))])),
+            fromFirebase: true
+        };
     });
 
     // Konferens och Skola får egna rader bara om de förekommer
@@ -456,6 +485,21 @@ function startHolidaySubscription() {
     });
 }
 
+/* =========================================================
+   DAG OCH KATEGORI (från 2022)
+   2022–2025 är fasta. Från 2026 räknas fördelningen fram ur
+   holidayStats (inmatning) plus visitStats (övrig data), dag för dag.
+   ========================================================= */
+const dagKatData = {
+    2022: { dates: ["2022-11-25", "2022-11-26", "2022-11-27"], rows: { "Vuxen": [457, 1254, 1533], "Barn": [266, 1018, 1242], "Medlem": [345, 637, 725], "Student": [381, 485, 625], "Pensionär": [184, 388, 325], "Fri vuxen": [199, 242, 221], "Rabatt": [22, 30, 17] } },
+    2023: { dates: ["2023-12-01", "2023-12-02", "2023-12-03"], rows: { "Vuxen": [443, 1314, 1112], "Barn": [267, 691, 1020], "Medlem": [341, 584, 874], "Student": [319, 470, 465], "Pensionär": [127, 317, 260], "Fri vuxen": [215, 229, 248], "Rabatt": [15, 37, 45] } },
+    2024: { dates: ["2024-11-29", "2024-11-30", "2024-12-01"], rows: { "Vuxen": [463, 1216, 1265], "Barn": [301, 975, 1154], "Medlem": [429, 868, 962], "Student": [320, 400, 454], "Pensionär": [106, 373, 308], "Fri vuxen": [230, 254, 265], "Rabatt": [34, 40, 31] } },
+    2025: { dates: ["2025-11-28", "2025-11-29", "2025-11-30"], rows: { "Vuxen": [657, 1702, 1486], "Barn": [329, 1307, 1155], "Medlem": [489, 929, 947], "Student": [347, 507, 489], "Pensionär": [165, 376, 260], "Fri vuxen": [288, 310, 341], "Rabatt": [14, 50, 24] } }
+};
+const DAGKAT_FIRST_YEAR = 2022;
+const DAY_LABELS = ["Fredag", "Lördag", "Söndag"];
+let dagKatYear = null;
+
 let currentMode = "dag";
 let selectedRows = new Set();
 
@@ -472,11 +516,91 @@ function switchTable(mode, btn) {
     currentMode = mode;
     document.querySelectorAll(".view-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
-    selectedRows = new Set([...Array(getCurrentDataset().length).keys()]);
+    if (mode !== "dagkat") selectedRows = new Set([...Array(getCurrentDataset().length).keys()]);
     updateTable();
 }
 
+function dagKatYears() {
+    return Object.keys(dagKatData).map(Number).filter(y => y >= DAGKAT_FIRST_YEAR).sort((a, b) => b - a);   // senaste först
+}
+
+function renderYearPicker() {
+    const years = dagKatYears();
+    if (!years.includes(dagKatYear)) dagKatYear = years[0];
+    const yearTotal = y => Object.values(dagKatData[y].rows).flat().reduce((a, b) => a + b, 0);
+    document.getElementById("yearPickerBtns").innerHTML = years
+        .map(y => `<button type="button" class="${y === dagKatYear ? "active" : ""}" data-year="${y}"><span>${y}</span><span class="yp-total">${new Intl.NumberFormat("sv-SE").format(yearTotal(y))} besök</span></button>`).join("");
+    document.querySelectorAll("#yearPickerBtns button").forEach(b => b.onclick = () => { dagKatYear = Number(b.dataset.year); updateTable(); });
+}
+
+function shortDayDate(iso) {
+    return new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(iso + "T12:00:00Z"));
+}
+
+// Tabell för ett år: kategorier × fredag, lördag, söndag, totalt
+function renderDagKat() {
+    renderYearPicker();
+    const table = document.getElementById("statsTable");
+    const thead = table.querySelector("thead");
+    const tbody = table.querySelector("tbody");
+    const data = dagKatData[dagKatYear];
+    document.getElementById("tableView").classList.add("dagkat-table");
+    document.getElementById("tableHeaderDisplay").textContent = `Julstöket ${dagKatYear}: Dag och kategori`;
+    if (!data) { thead.innerHTML = ""; tbody.innerHTML = ""; return; }
+
+    // Konferens och Skola visas bara om de förekommer
+    const baseLabels = katData.slice(0, BASE_KAT_ROWS).map(r => r.label);
+    const rows = Object.entries(data.rows).filter(([label, vals]) => baseLabels.includes(label) || vals.some(v => v > 0));
+
+    thead.innerHTML = `<tr><th style="background:#f5f5f5 !important; color:#000 !important; font-weight:700; text-align:left;">Kategori</th>` +
+        DAY_LABELS.map((d, i) => `<th>${d}<span class="th-date">${shortDayDate(data.dates[i])}</span></th>`).join("") +
+        `<th>Totalt</th></tr>`;
+
+    const fmt = v => new Intl.NumberFormat("sv-SE").format(v);
+    const dayTotals = [0, 0, 0];
+    tbody.innerHTML = rows.map(([label, vals]) => {
+        vals.forEach((v, i) => dayTotals[i] += v);
+        const sum = vals.reduce((a, b) => a + b, 0);
+        return `<tr><td>${label}</td>${vals.map(v => `<td>${fmt(v)}</td>`).join("")}<td><strong>${fmt(sum)}</strong></td></tr>`;
+    }).join("") +
+    `<tr class="total-row"><td>TOTALT</td>${dayTotals.map(v => `<td>${fmt(v)}</td>`).join("")}<td>${fmt(dayTotals.reduce((a, b) => a + b, 0))}</td></tr>`;
+}
+
+// Ritar om tabellen och låter höjden glida mjukt till den nya, på samma sätt
+// som bredden ändras mjukt (0,4 s). Första gången visas tabellen direkt.
 function updateTable() {
+    const view = document.getElementById("tableView");
+    view.classList.add("resizing");
+    clearTimeout(view._resizeTimer);
+    view._resizeTimer = setTimeout(() => view.classList.remove("resizing"), 450);
+    const box = document.querySelector(".table-scroll");
+    const from = box.getBoundingClientRect().height;
+    renderTable();
+    const to = box.scrollHeight;
+    if (!from || Math.abs(to - from) < 2) return;
+    clearTimeout(box._heightTimer);
+    const table = document.getElementById("statsTable");
+    box.style.transition = "none";
+    box.style.overflow = "hidden";
+    box.style.height = from + "px";
+    // Den nya tabellen tonar in medan höjden glider, så att radbytet inte syns som ett hopp.
+    table.style.transition = "none";
+    table.style.opacity = "0";
+    box.offsetHeight;   // låt webbläsaren registrera starthöjden
+    box.style.transition = "height 0.4s cubic-bezier(0.4, 0, 0.2, 1)";
+    box.style.height = to + "px";
+    table.style.transition = "opacity 0.4s ease";
+    table.style.opacity = "1";
+    box._heightTimer = setTimeout(() => {
+        box.style.transition = "";
+        box.style.height = "";
+        box.style.overflow = "";
+        table.style.transition = "";
+        table.style.opacity = "";
+    }, 420);
+}
+
+function renderTable() {
     const activeData = getCurrentDataset();
     const table = document.getElementById("statsTable");
     const thead = table.querySelector("thead");
@@ -484,9 +608,25 @@ function updateTable() {
     const headerDisplay = document.getElementById("tableHeaderDisplay");
     const infoCard = document.getElementById("infoCard");
 
+    document.body.classList.toggle("dagkat-mode", currentMode === "dagkat");
+    document.getElementById("tableView").classList.toggle("dagkat-table", currentMode === "dagkat");
+    document.getElementById("yearPicker").classList.toggle("visible", currentMode === "dagkat");
+    if (currentMode === "dagkat") {
+        if (infoCard) infoCard.style.display = "none";
+        renderDagKat();
+        return;
+    }
+
     // Visa/dölj infotextkortet baserat på vald flik
     if (infoCard) {
-        infoCard.style.display = (currentMode === "dag") ? "block" : "none";
+        const show = currentMode === "dag";
+        if (show && infoCard.style.display === "none") {
+            infoCard.style.opacity = "0";
+            infoCard.style.display = "block";
+            requestAnimationFrame(() => { infoCard.style.transition = "opacity 0.4s ease"; infoCard.style.opacity = "1"; });
+        } else {
+            infoCard.style.display = show ? "block" : "none";
+        }
     }
 
     const showOlder = document.getElementById("toggleOlderData").checked;
@@ -713,7 +853,7 @@ document.getElementById("saveImage").onclick = async function() {
     html2canvas(target, { backgroundColor: "#ffffff", scale: 2 }).then(canvas => {
         const link = document.createElement("a");
         const timestamp = new Date().toISOString().slice(0, 10);
-        link.download = `julstoket_${currentMode}_${timestamp}.jpg`;
+        link.download = `julstoket_${currentMode === "dagkat" ? "dagkat_" + dagKatYear : currentMode}_${timestamp}.jpg`;
         link.href = canvas.toDataURL("image/jpeg", 0.95);
         link.click();
         hiddenCbs.forEach(cb => { if(cb) cb.style.visibility = ""; });
