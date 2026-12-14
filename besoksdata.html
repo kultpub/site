@@ -1770,7 +1770,7 @@ const MONTH_EVENT_SOURCES=[
     {key:'midsommarafton',label:'Midsommarafton',page:'statistik-midsommarafton.html',cancelled:[2020,2021]},
     {key:'kulturnatten',label:'Kulturnatten',page:'statistik-kulturnatten.html',cancelled:[2020]},
     // Konstkvällens datum varierar. Den visas alltid i oktober; datumet finns bara för år som matats in på reg-storadagar.html.
-    {key:'konstkvall',label:'Konstkvällen',page:'statistik-konstkvall.html',month:9},
+    {key:'konstkvall',label:'Konstkvällen',page:'statistik-konstkvall.html',month:9,noAuto:true},
     {key:'hostlov',label:'Höstlovet',page:'statistik-hostlov.html',days:9},
     {key:'julstok',label:'Julstöket',page:'statistik-julstok.html',days:3,cancelled:[2020]}
 ];
@@ -1834,7 +1834,8 @@ async function loadMonthEventFirebase(source,staticYears){
         const dates=Array.isArray(record.dates)&&record.dates.length?record.dates:days.map(day=>day.date);
         if(!dates.length)continue;
         const perDay=dates.map((_,index)=>Object.values(days[index]?.counts||{}).reduce((sum,value)=>sum+positive(value),0));
-        if(dates[0]>=FIREBASE_START_DATE){
+        // Konstkvällen (kl. 17–22) räknar inte dagsregistreringen, som gäller hela dagen.
+        if(!source.noAuto&&dates[0]>=FIREBASE_START_DATE){
             const visits=await db.collection(VISIT_STATS_COLLECTION).where('date','>=',dates[0]).where('date','<=',dates.at(-1)).get();
             visits.docs.forEach(visitDoc=>{
                 const visit=visitDoc.data(),index=dates.indexOf(visit.date);

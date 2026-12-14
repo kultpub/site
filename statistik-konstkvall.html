@@ -265,11 +265,11 @@ const katData = [ { label: "Besök", data: [null, null, 270, 392, 384, 251, 381,
    Siffrorna ovan (2010–2025) är fasta och ska stå kvar som de är:
    besoksdata.html läser dem direkt ur den här filens källkod.
 
-   Från 2026 räknas kvällen ihop av två källor:
-   1. Siffror som matas in på reg-storadagar.html och sparas i
-      holidayStats, ett dokument per år ("konstkvall-2026").
-      Där finns också datumet, som väljs vid inmatningen.
-   2. Dagsregistreringen i visitStats: skola, grupper och övrig data.
+   Från 2026 hämtas kvällens siffror från reg-storadagar.html, som
+   sparar dem i holidayStats, ett dokument per år ("konstkvall-2026").
+   Där finns också datumet, som väljs vid inmatningen. Dagsregistreringen
+   (visitStats) räknas inte med: Konstkvällen är kl. 17–22, och
+   dagsregistreringen gäller hela dagen. 0 betyder att Kulturen inte deltog.
    Sidan läser bara, den skriver ingenting. holidayStats läses inte
    av någon annan statistik, så inget räknas dubbelt.
    ========================================================= */
@@ -287,10 +287,6 @@ const db = firebase.firestore();
 const HOLIDAY_COLLECTION = "holidayStats";
 const HOLIDAY_EVENT = "konstkvall";
 const FIRST_ENTRY_YEAR = 2026;
-const DAILY_DATA_START = "2026-09-01";
-const VISIT_SOURCE_TYPES = ["school", "group", "other"];
-const LUND_VENUES = new Set(["kulturenilund", "kulturen", "lund", "ovrigt"]);
-const VISIT_CATEGORIES = new Set(["vuxen", "pensionär", "student", "rabatt", "fri-vuxen", "barn", "medlem", "konferens", "skola-barn", "skola-vuxen"]);
 
 const BASE_YEAR_COUNT = yearsList.length;
 const eventDates = {};      // år → datum för kvällen (bara Firebase-år)
@@ -301,38 +297,19 @@ function longDate(iso) {
     return new Intl.DateTimeFormat("sv-SE", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(iso + "T12:00:00Z"));
 }
 
-// Skola, grupper och övrig data på kvällens datum
-async function loadAutoTotal(date) {
-    if (date < DAILY_DATA_START) return 0;
-    const snap = await db.collection("visitStats").where("date", "==", date).get();
-    let sum = 0;
-    snap.docs.forEach(doc => {
-        const r = doc.data();
-        if (!VISIT_SOURCE_TYPES.includes(r.sourceType)) return;
-        if (!LUND_VENUES.has(String(r.venue || "kulturenilund").toLowerCase())) return;
-        Object.entries(r.metrics?.counts || {}).forEach(([cat, value]) => { if (VISIT_CATEGORIES.has(cat)) sum += num(value); });
-    });
-    return sum;
-}
-
 async function rebuildFromFirebase(docs) {
     const years = Object.keys(docs).map(Number)
         .filter(y => y >= FIRST_ENTRY_YEAR && !yearsList.slice(0, BASE_YEAR_COUNT).includes(y))
         .sort((a, b) => a - b);
 
     const totals = {};
-    await Promise.all(years.map(async y => {
+    years.forEach(y => {
         const d = docs[y];
         const days = Array.isArray(d.days) ? d.days : [];
         const date = (Array.isArray(d.dates) && d.dates[0]) || days[0]?.date;
         const manual = days.reduce((s, day) => s + Object.values(day?.counts || {}).reduce((t, v) => t + num(v), 0), 0);
-        let auto = 0;
-        if (date) {
-            try { auto = await loadAutoTotal(date); }
-            catch (error) { console.error(`Kunde inte hämta dagsregistreringen för ${y}:`, error); }
-        }
-        totals[y] = { total: manual + auto, date };
-    }));
+        totals[y] = { total: manual, date };
+    });
 
     yearsList.length = BASE_YEAR_COUNT;
     katData.forEach(r => { r.data.length = BASE_YEAR_COUNT; });
